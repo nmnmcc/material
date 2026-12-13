@@ -4,29 +4,50 @@
  * State: aria-current on navigation links
  */
 
-/* ---------- Frame ---------- */
+/* ---------- Frame ----------
+ * Material's window size classes: compact (< 600px) has a top app bar and a
+ * navigation bar; medium (600-1199px) the rail and the top app bar; expanded
+ * (>= 1200px) the rail with the section's pages beside it.
+ */
 .site {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.site-chrome {
+.site-side {
   position: sticky;
   top: 0;
   z-index: 3;
   display: flex;
   height: 100vh;
+  height: 100dvh;
 }
 
-.site-chrome .md-navigation-rail {
+.site-side .md-navigation-rail {
   background: var(--md-sys-color-surface-container);
 }
 
 .site-drawer {
+  display: none;
   width: 280px;
   overflow-y: auto;
   border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.site-column {
+  min-width: 0;
+}
+
+.site-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.site-bottom {
+  display: none;
 }
 
 .site-main {
@@ -40,6 +61,50 @@
   top: 8px;
   left: 104px;
   width: min(720px, calc(100vw - 112px));
+}
+
+/* Medium windows: the rail already holds search and the theme toggle. */
+@media (min-width: 600px) {
+  .site-top .md-top-app-bar__trailing {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .site-drawer {
+    display: block;
+  }
+
+  .site-top {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-side {
+    display: none;
+  }
+
+  .site-main {
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .site-bottom {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 3;
+    display: block;
+  }
+
+  .site-search {
+    left: 8px;
+    width: calc(100vw - 16px);
+  }
 }
 
 /* ---------- Page ---------- */
@@ -69,6 +134,10 @@
   margin: 0;
   max-width: 40ch;
   color: var(--md-sys-color-on-surface-variant);
+}
+
+.page-header__import {
+  max-width: 100%;
 }
 
 .page-header__import .doc-code {
@@ -337,18 +406,36 @@
 }
 
 /* ---------- Compact windows ---------- */
-@media (max-width: 839px) {
-  .site {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 599px) {
+  .page-header {
+    border-radius: 0 0 var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large);
   }
 
-  .site-chrome {
-    position: static;
-    height: auto;
+  .page-header__title {
+    font-size: 2.75rem;
   }
 
-  .site-drawer {
+  .page-body,
+  .page-section,
+  .page-demo {
+    padding-inline: 16px;
+  }
+
+  .page-body {
+    padding-top: 24px;
+  }
+
+  .doc-heading__anchor {
     display: none;
+  }
+
+  .doc-example__live {
+    padding: 24px 16px;
+  }
+
+  .doc-code {
+    padding: 12px 16px;
+    font-size: 0.8125rem;
   }
 }
 

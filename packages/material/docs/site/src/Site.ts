@@ -14,7 +14,7 @@ import { renderDemo } from "../../demos/registry.ts"
 import { ApiModulePage, ApiPage, ComponentPage, ComponentsPage, GuidePage, HomePage, NotFoundPage } from "./Pages.ts"
 import { ComponentTab, SiteRoute } from "./routes.ts"
 import { guides } from "./content.ts"
-import { Shell, type Section } from "./Shell.ts"
+import { BottomBar, Overlays, type Section, type ShellOptions, SideNavigation, TopBar } from "./Shell.ts"
 
 const Navigation = Router.navigable(SiteRoute)
 
@@ -25,6 +25,8 @@ export const SiteMessage = UiSchema.TaggedEnum({
   SelectedTab: { slug: Schema.String, tab: ComponentTab },
   SelectedSection: { section: Schema.String },
   ClickedSearch: {},
+  ClickedMenu: {},
+  ClosedDrawer: {},
   ClosedSearch: {},
   TypedQuery: { query: Schema.String },
   PickedResult: { href: Schema.String }
@@ -62,17 +64,24 @@ const currentOf = (route: SiteRoute) =>
 export const Site = Html.component({
   name: "Site",
   props: Schema.Struct({ route: SiteRoute }),
-  model: Schema.Struct({ route: SiteRoute, theme: ThemeConfig, searchOpen: Schema.Boolean, query: Schema.String }),
+  model: Schema.Struct({
+    route: SiteRoute,
+    theme: ThemeConfig,
+    searchOpen: Schema.Boolean,
+    drawerOpen: Schema.Boolean,
+    query: Schema.String
+  }),
   message: SiteMessage
 }).make({
   init: ($) => ({
     route: $.props.route,
     theme: { ...defaultConfig, typeface: "googleSansFlex" },
     searchOpen: false,
+    drawerOpen: false,
     query: ""
   }),
   update: {
-    ChangedRoute: ($, { route }) => $.evolve({ route, searchOpen: false, query: "" }),
+    ChangedRoute: ($, { route }) => $.evolve({ route, searchOpen: false, drawerOpen: false, query: "" }),
     PickedMode: ($, { mode }) => $.evolve({ theme: { ...$.model.theme, mode } }),
     PickedTypeface: ($, { typeface }) => $.evolve({ theme: { ...$.model.theme, typeface } }),
     SelectedTab: ($, { slug, tab }) => $.run(Navigation.Component.push({ params: { slug, tab } }).pipe(Command.asNoop)),
@@ -91,7 +100,9 @@ export const Site = Html.component({
           return $.run(Navigation.Home.push().pipe(Command.asNoop))
       }
     },
-    ClickedSearch: ($) => $.evolve({ searchOpen: true }),
+    ClickedSearch: ($) => $.evolve({ searchOpen: true, drawerOpen: false }),
+    ClickedMenu: ($) => $.evolve({ drawerOpen: true }),
+    ClosedDrawer: ($) => $.evolve({ drawerOpen: false }),
     ClosedSearch: ($) => $.evolve({ searchOpen: false, query: "" }),
     TypedQuery: ($, { query }) => $.evolve({ query }),
     PickedResult: ($, { href }) => {
@@ -105,35 +116,44 @@ export const Site = Html.component({
   view: (h, model) => {
     const route = model.route
     if (route._tag === "Demo") return DemoFrame(h, model.theme, route.params.id)
+    const frame: ShellOptions<typeof SiteMessage.Type> = {
+      section: sectionOf(route),
+      current: currentOf(route),
+      searchOpen: model.searchOpen,
+      drawerOpen: model.drawerOpen,
+      query: model.query,
+      dark: model.theme.mode === "dark",
+      onSection: (section) => SiteMessage.SelectedSection({ section }),
+      onSearch: SiteMessage.ClickedSearch(),
+      onCloseSearch: SiteMessage.ClosedSearch(),
+      onOpenDrawer: SiteMessage.ClickedMenu(),
+      onCloseDrawer: SiteMessage.ClosedDrawer(),
+      onQuery: (query) => SiteMessage.TypedQuery({ query }),
+      onPick: (href) => SiteMessage.PickedResult({ href }),
+      onDark: (dark) => SiteMessage.PickedMode({ mode: dark ? "dark" : "light" })
+    }
     return Theme(h, { ...model.theme, color: siteColor })
       .class("site")
       .children(
-        Shell(h, {
-          section: sectionOf(route),
-          current: currentOf(route),
-          searchOpen: model.searchOpen,
-          query: model.query,
-          dark: model.theme.mode === "dark",
-          onSection: (section) => SiteMessage.SelectedSection({ section }),
-          onSearch: SiteMessage.ClickedSearch(),
-          onCloseSearch: SiteMessage.ClosedSearch(),
-          onQuery: (query) => SiteMessage.TypedQuery({ query }),
-          onPick: (href) => SiteMessage.PickedResult({ href }),
-          onDark: (dark) => SiteMessage.PickedMode({ mode: dark ? "dark" : "light" })
-        }),
-        h.main.class("site-main").children(
-          SiteRoute.match(route, {
-            Home: () => HomePage(h),
-            Guide: ({ params }) => GuidePage(h, params.slug),
-            Components: () => ComponentsPage(h),
-            Component: ({ params }) =>
-              ComponentPage(h, { ...params, onTab: (tab) => SiteMessage.SelectedTab({ slug: params.slug, tab }) }),
-            Api: () => ApiPage(h),
-            ApiModule: ({ params }) => ApiModulePage(h, params.module),
-            Demo: () => null,
-            NotFound: () => NotFoundPage(h)
-          })
-        )
+        SideNavigation(h, frame),
+        h.div.class("site-column").children(
+          TopBar(h, frame),
+          h.main.class("site-main").children(
+            SiteRoute.match(route, {
+              Home: () => HomePage(h),
+              Guide: ({ params }) => GuidePage(h, params.slug),
+              Components: () => ComponentsPage(h),
+              Component: ({ params }) =>
+                ComponentPage(h, { ...params, onTab: (tab) => SiteMessage.SelectedTab({ slug: params.slug, tab }) }),
+              Api: () => ApiPage(h),
+              ApiModule: ({ params }) => ApiModulePage(h, params.module),
+              Demo: () => null,
+              NotFound: () => NotFoundPage(h)
+            })
+          )
+        ),
+        BottomBar(h, frame),
+        Overlays(h, frame)
       )
   }
 })

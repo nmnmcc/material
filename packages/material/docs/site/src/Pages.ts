@@ -158,7 +158,7 @@ export const ComponentsPage = <M>(h: Html.H<M>) =>
 const tabs = [
   { value: "overview", label: "Overview", icon: "info" },
   { value: "api", label: "API", icon: "code" },
-  { value: "demo", label: "All variants", icon: "widgets" }
+  { value: "demo", label: "Variants", icon: "widgets" }
 ] as const
 
 export const ComponentPage = <M>(

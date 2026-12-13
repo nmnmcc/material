@@ -9,6 +9,8 @@ import { ToggleIconButton } from "@nmnmcc/material/IconButton"
 import type { NavigationSection } from "@nmnmcc/material/NavigationBar"
 import { NavigationDrawer } from "@nmnmcc/material/NavigationDrawer"
 import { NavigationRail } from "@nmnmcc/material/NavigationRail"
+import { NavigationBar } from "@nmnmcc/material/NavigationBar"
+import { TopAppBar } from "@nmnmcc/material/TopAppBar"
 import { Search } from "@nmnmcc/material/Search"
 import { api, categories, components, guides } from "./content.ts"
 import { SiteRoute } from "./routes.ts"
@@ -91,11 +93,14 @@ export interface ShellOptions<M> {
   readonly section: Section
   readonly current: string | null
   readonly searchOpen: boolean
+  readonly drawerOpen: boolean
   readonly query: string
   readonly dark: boolean
   readonly onSection: (section: string) => M
   readonly onSearch: M
   readonly onCloseSearch: M
+  readonly onOpenDrawer: M
+  readonly onCloseDrawer: M
   readonly onQuery: (query: string) => M
   readonly onPick: (href: string) => M
   readonly onDark: (dark: boolean) => M
@@ -103,25 +108,31 @@ export interface ShellOptions<M> {
 
 const labels: Record<Section, string> = { home: "Home", guides: "Guides", components: "Components", api: "API" }
 
-export const Shell = <M>(h: Html.H<M>, options: ShellOptions<M>) => {
+const sections = [
+  { value: "home", label: "Home", icon: "home" },
+  { value: "guides", label: "Guides", icon: "menu_book" },
+  { value: "components", label: "Components", icon: "widgets" },
+  { value: "api", label: "API", icon: "code" }
+] as const
+
+/*
+ * The frame follows Material's window size classes (site.css switches them):
+ * compact windows get a top app bar and a navigation bar, medium ones the rail
+ * and the top app bar, and expanded ones the rail with the section's pages
+ * beside it. The top app bar's menu opens those pages in a modal drawer.
+ */
+
+/** The rail, and on expanded windows the pages of the section beside it. */
+export const SideNavigation = <M>(h: Html.H<M>, options: ShellOptions<M>) => {
   const list = sectionList(options.section)
-  return h.div.class("site-chrome").children(
+  return h.div.class("site-side").children(
     NavigationRail(h, {
       key: "site",
       label: "Main",
       expanded: false,
       value: options.section,
       onSelect: options.onSection,
-      sections: [
-        {
-          destinations: [
-            { value: "home", label: "Home", icon: "home" },
-            { value: "guides", label: "Guides", icon: "menu_book" },
-            { value: "components", label: "Components", icon: "widgets" },
-            { value: "api", label: "API", icon: "code" }
-          ]
-        }
-      ],
+      sections: [{ destinations: sections }],
       fab: () => [
         Fab(h, {
           icon: "search",
@@ -153,7 +164,58 @@ export const Shell = <M>(h: Html.H<M>, options: ShellOptions<M>) => {
             sections: list,
             value: options.current
           })
-        ),
+        )
+  )
+}
+
+/** The top app bar of compact and medium windows. */
+export const TopBar = <M>(h: Html.H<M>, options: ShellOptions<M>) =>
+  h.div.class("site-top").children(
+    TopAppBar(h, {
+      title: labels[options.section],
+      headingLevel: 2,
+      navigation:
+        sectionList(options.section).length === 0
+          ? undefined
+          : { icon: "menu", label: "Pages", onPress: options.onOpenDrawer },
+      actions: [
+        { icon: "search", label: "Search the documentation", onPress: options.onSearch },
+        {
+          icon: options.dark ? "light_mode" : "dark_mode",
+          label: options.dark ? "Light theme" : "Dark theme",
+          onPress: options.onDark(!options.dark)
+        }
+      ]
+    })
+  )
+
+/** The navigation bar of compact windows. */
+export const BottomBar = <M>(h: Html.H<M>, options: ShellOptions<M>) =>
+  h.div.class("site-bottom").children(
+    NavigationBar(h, {
+      key: "site-bar",
+      label: "Main",
+      destinations: sections,
+      value: options.section,
+      onSelect: options.onSection
+    })
+  )
+
+/** The section's pages in a modal drawer, and search: what the frame opens. */
+export const Overlays = <M>(h: Html.H<M>, options: ShellOptions<M>) => {
+  const list = sectionList(options.section)
+  return h.div.class("site-overlays").children(
+    list.length === 0
+      ? null
+      : NavigationDrawer(h, {
+          key: "pages",
+          label: labels[options.section],
+          headline: labels[options.section],
+          icons: false,
+          sections: list,
+          value: options.current,
+          modal: { open: options.drawerOpen, onRequestClose: options.onCloseDrawer }
+        }),
     options.searchOpen
       ? h.div
           .key("search")
