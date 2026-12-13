@@ -61,6 +61,10 @@ with the values that differ in dark mode and at medium and high contrast:
   mode and contrast, type scale, corners, elevation, state, motion) and the
   baseline schemes of `Color` are generated from the pinned token sets. They
   are not written by hand.
+- **Translations.** The site has none, so the date pickers' words come from
+  Google's translations in Compose Material 3 and Material Components for
+  Android, pinned at a commit of each in `spec/strings/date-pickers.json`
+  and generated into the library.
 - **Tests.** A test checks that `specVersion` is the pinned version and that
   the baseline schemes, the type scale, the corner radii, the state layer
   opacities and the motion springs equal the pinned tokens.
@@ -78,7 +82,8 @@ does it in steps that keep the change reviewable:
 
 ```sh
 pnpm m3 fetch --latest   # download the site as it is now into spec/, and move the pin
-pnpm m3 generate         # regenerate the tokens and baseline schemes from it
+pnpm m3 strings --latest # move the translations' pins to Compose's and MDC's heads
+pnpm m3 generate         # regenerate the tokens, baseline schemes and translations from them
 pnpm m3 tokens md.comp.button.filled   # print a token set, to compare values
 ```
 

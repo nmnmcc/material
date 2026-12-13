@@ -7,7 +7,13 @@ export default defineConfig({
   categories: { correctness: "error", suspicious: "error", perf: "error" },
   options: { typeAware: true },
   env: { browser: true, es2024: true },
-  ignorePatterns: ["**/dist/**", "**/spec/**", "**/internal/baseline.ts", "**/docs/api/**"],
+  ignorePatterns: [
+    "**/dist/**",
+    "**/spec/**",
+    "**/internal/baseline.ts",
+    "**/internal/datePickerStrings.ts",
+    "**/docs/api/**"
+  ],
   rules: {
     // `effect/ui` is experimental as a whole, and the library is built on it.
     "effecttsgo/experimental-api-usage": "off",

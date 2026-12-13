@@ -11,12 +11,13 @@ import { Command } from "effect/cli"
 import packageJson from "../package.json" with { type: "json" }
 import { fetch } from "./commands/fetch.ts"
 import { generate } from "./commands/generate.ts"
+import { strings } from "./commands/strings.ts"
 import { tokens } from "./commands/tokens.ts"
 import { Spec } from "./Spec.ts"
 
 const m3 = Command.make("m3").pipe(
   Command.withDescription("Follow the pinned version of m3.material.io"),
-  Command.withSubcommands([fetch, tokens, generate])
+  Command.withSubcommands([fetch, tokens, strings, generate])
 )
 
 const services = Layer.provideMerge(Spec.layer, NodeServices.layer)

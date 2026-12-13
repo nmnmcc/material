@@ -3,6 +3,7 @@
  * token sets in their committed, compact form.
  */
 import { Context, Effect, FileSystem, Layer, Path, type PlatformError, Schema } from "effect"
+import { Strings } from "./Strings.ts"
 
 /** `spec/version.json`: the site and the content version the library follows. */
 export const Version = Schema.Struct({ site: Schema.String, content: Schema.String })
@@ -31,6 +32,7 @@ export class UnknownTokenSet extends Schema.TaggedError<UnknownTokenSet, { reado
 
 const decodeVersion = Schema.decodeEffect(Schema.fromJsonString(Version))
 const decodeTokenSet = Schema.decodeEffect(Schema.fromJsonString(TokenSet))
+const decodeStrings = Schema.decodeEffect(Schema.fromJsonString(Strings))
 
 /** Reads and writes the pinned spec of the package these scripts belong to. */
 export class Spec extends Context.Service<
@@ -48,6 +50,9 @@ export class Spec extends Context.Service<
     readonly tokenSets: Effect.Effect<ReadonlyMap<string, TokenSet>, SpecError>
     readonly tokenSet: (name: string) => Effect.Effect<TokenSet, SpecError | UnknownTokenSet>
     readonly writeTokenSet: (name: string, set: TokenSet) => Effect.Effect<void, SpecError>
+    /** `spec/strings/date-pickers.json`: the official translations of the date pickers' words. */
+    readonly strings: Effect.Effect<Strings, SpecError>
+    readonly writeStrings: (strings: Strings) => Effect.Effect<void, SpecError>
   }
 >()("m3/Spec") {
   static readonly layer = Layer.effect(
@@ -59,6 +64,7 @@ export class Spec extends Context.Service<
       const directory = path.join(root, "spec")
       const tokens = path.join(directory, "tokens")
       const versionFile = path.join(directory, "version.json")
+      const stringsFile = path.join(directory, "strings", "date-pickers.json")
 
       const readTokenSet = (file: string) =>
         fs.readFileString(path.join(tokens, file)).pipe(Effect.flatMap(decodeTokenSet))
@@ -88,7 +94,12 @@ export class Spec extends Context.Service<
         ),
         tokenSet,
         writeTokenSet: (name, set) =>
-          fs.writeFileString(path.join(tokens, `${name}.json`), `${JSON.stringify(set, null, 1)}\n`)
+          fs.writeFileString(path.join(tokens, `${name}.json`), `${JSON.stringify(set, null, 1)}\n`),
+        strings: fs.readFileString(stringsFile).pipe(Effect.flatMap(decodeStrings)),
+        writeStrings: (strings) =>
+          fs
+            .makeDirectory(path.dirname(stringsFile), { recursive: true })
+            .pipe(Effect.andThen(fs.writeFileString(stringsFile, `${JSON.stringify(strings, null, 1)}\n`)))
       })
     })
   )
