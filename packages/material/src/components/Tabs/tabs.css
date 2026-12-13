@@ -2,7 +2,8 @@
  * Tabs — https://m3.material.io/components/tabs/specs
  * Parts: .md-tabs, __bar, __list, __tab, __content, __icon, __label, __badge,
  *   __indicator, __panel
- * State: aria-selected, data-disabled; data-placed on the indicator
+ * State: aria-selected, data-disabled; data-placed on the indicator;
+ *   data-ending-style on a leaving panel
  * Theming (defaults are the variant's spec values):
  *   --md-tabs-container-color, --md-tabs-container-shape, --md-tabs-height,
  *   --md-tabs-divider-color, --md-tabs-active-color,
@@ -82,7 +83,7 @@
   line-height: var(--md-sys-typescale-title-small-line-height);
   letter-spacing: var(--md-sys-typescale-title-small-tracking);
   white-space: nowrap;
-  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: color var(--md-motion-fast-effects);
 }
 
 .md-tabs__tab > .md-ripple {
@@ -210,6 +211,13 @@
 /* ---------- Panel ---------- */
 .md-tabs__panel {
   outline: none;
+}
+
+/* Panels have no exit (the spec moves only the indicator), so a leaving panel
+   goes at once instead of sharing a frame with its successor while the kit
+   waits for an exit to finish. */
+.md-tabs__panel[data-ending-style] {
+  display: none;
 }
 
 .md-tabs__panel:focus-visible {

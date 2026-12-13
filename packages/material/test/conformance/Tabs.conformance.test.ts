@@ -191,8 +191,32 @@ layer(Gallery.layer)("Tabs conformance", (it) => {
       yield* Effect.promise(() => panels.locator(`[role="tab"]`, { hasText: "Flights" }).focus())
       yield* Effect.promise(() => g.page.keyboard.press("ArrowRight"))
       assert.strictEqual(yield* Effect.promise(() => panels.locator(`[role="tabpanel"]`).innerText()), "Panel: flights")
-      yield* Effect.promise(() => g.page.keyboard.press(" "))
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      // Every frame of the switch draws one panel: the old one leaves as the new one arrives.
+      const [counts] = yield* Effect.all(
+        [
+          Effect.promise(() =>
+            panels.evaluate(
+              (root) =>
+                new Promise<Array<number>>((resolve) => {
+                  const drawn: Array<number> = []
+                  const sample = () => {
+                    drawn.push(
+                      [...root.querySelectorAll(`[role="tabpanel"]`)].filter(
+                        (panel) => panel.getClientRects().length > 0
+                      ).length
+                    )
+                    if (drawn.length < 30) requestAnimationFrame(sample)
+                    else resolve(drawn)
+                  }
+                  requestAnimationFrame(sample)
+                })
+            )
+          ),
+          Effect.promise(() => g.page.keyboard.press(" "))
+        ],
+        { concurrency: "unbounded" }
+      )
+      assert.deepStrictEqual(counts, Array(30).fill(1))
       assert.strictEqual(yield* Effect.promise(() => panels.locator(`[role="tabpanel"]`).innerText()), "Panel: trips")
       const disabled = yield* g.style(`[data-demo="panels"] [role="tab"][data-disabled]`, ["color"])
       assert.strictEqual(hex(disabled.color), "#1d1b2061")
