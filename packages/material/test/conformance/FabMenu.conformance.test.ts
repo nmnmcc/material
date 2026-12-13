@@ -128,6 +128,44 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
     })
   )
 
+  // A font-size animation re-lays the glyph out each frame and rounds its
+  // baseline to the pixel, so the icon hops up and down as the spring starts
+  // and settles: the icons keep their layout size and only scale.
+  it.effect("the FAB's icons scale in place, centred, while the button changes", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("fab-menu")
+      yield* settle(g)
+      const root = `[data-demo="many"]`
+      yield* Effect.promise(() => g.page.locator(`${root} .md-fab-menu__fab`).scrollIntoViewIfNeeded())
+      const sample = () =>
+        g.page.evaluate((menu) => {
+          const fab = document.querySelector(`${menu} .md-fab-menu__fab`)!.getBoundingClientRect()
+          return [".md-fab-menu__fab-icon", ".md-fab-menu__close-icon"].map((part) => {
+            const icon = document.querySelector<HTMLElement>(`${menu} ${part}`)!
+            const box = icon.getBoundingClientRect()
+            return {
+              layout: icon.offsetHeight,
+              dy: box.top + box.height / 2 - (fab.top + fab.height / 2),
+              dx: box.left + box.width / 2 - (fab.left + fab.width / 2)
+            }
+          })
+        }, root)
+      // The large FAB: a 36dp icon that becomes a 20dp close icon.
+      yield* Effect.promise(() => g.page.locator(`${root} .md-fab-menu__fab`).click())
+      for (let frame = 0; frame < 12; frame++) {
+        const [fabIcon, closeIcon] = yield* Effect.promise(sample)
+        assert.strictEqual(fabIcon!.layout, 36, "the FAB's icon keeps its layout size")
+        assert.strictEqual(closeIcon!.layout, 20, "the close icon keeps its layout size")
+        for (const icon of [fabIcon!, closeIcon!]) {
+          assert.approximately(icon.dy, 0, 0.05, "centred vertically")
+          assert.approximately(icon.dx, 0, 0.05, "centred horizontally")
+        }
+        yield* Effect.promise(() => g.page.waitForTimeout(16))
+      }
+    })
+  )
+
   it.effect("keyboard: focus stays on the button, Tab goes through the items, Escape returns", () =>
     Effect.gen(function* () {
       const g = yield* Gallery

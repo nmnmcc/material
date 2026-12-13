@@ -6,6 +6,8 @@
  */
 .md-fab-menu {
   --_fab-size: 56px;
+  /* The closed FAB's icon over the close button's 20dp one. */
+  --_icon-scale: 1.2;
   --_item-container: var(--md-sys-color-primary-container);
   --_item-content: var(--md-sys-color-on-primary-container);
   --_close-container: var(--md-sys-color-primary);
@@ -23,9 +25,11 @@
 }
 .md-fab-menu--m {
   --_fab-size: 80px;
+  --_icon-scale: 1.4;
 }
 .md-fab-menu--l {
   --_fab-size: 96px;
+  --_icon-scale: 1.8;
 }
 
 .md-fab-menu--secondary {
@@ -45,22 +49,20 @@
 .md-fab-menu__fab {
   grid-area: 1 / 1;
   transition:
-    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    width var(--md-motion-fast-spatial),
+    height var(--md-motion-fast-spatial),
+    border-radius var(--md-motion-fast-spatial),
+    box-shadow var(--md-motion-default-effects),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 /* Open: a 56dp round button in the solid role. */
 .md-fab-menu__fab.md-fab[aria-expanded="true"] {
   --_size: 56px;
   --_radius: var(--md-sys-shape-corner-extra-large);
-  --_icon-size: 20px;
   --_container-color: var(--_close-container);
   --_content-color: var(--_close-content);
-  --md-icon-optical-size: 20;
 }
 
 /* Both icons share one cell, so the button's flex box centres them. */
@@ -73,15 +75,31 @@
 
 /*
  * The icon shrinks or grows with the button and becomes the other one halfway
- * through, when the fast spatial spring passes 0.5 (48ms).
+ * through, when the fast spatial spring passes 0.5 (48ms). Each icon is laid
+ * out at the size it rests at (the FAB's icon closed, 20dp open) and only
+ * scales in between: an animated font-size re-lays the glyph out every frame
+ * and rounds its baseline to the pixel, so it hops up and down as the spring
+ * starts and settles.
  */
 .md-fab-menu__fab-icon,
 .md-fab-menu__close-icon {
   grid-area: 1 / 1;
   transition:
-    font-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    scale var(--md-motion-fast-spatial),
     opacity 0s linear var(--_swap-delay),
-    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    font-variation-settings var(--md-motion-fast-effects);
+}
+
+.md-fab-menu__close-icon {
+  --md-icon-size: 20px;
+  --md-icon-optical-size: 20;
+  scale: var(--_icon-scale);
+}
+.md-fab-menu__fab[aria-expanded="true"] .md-fab-menu__fab-icon {
+  scale: calc(1 / var(--_icon-scale));
+}
+.md-fab-menu__fab[aria-expanded="true"] .md-fab-menu__close-icon {
+  scale: 1;
 }
 
 .md-fab-menu__close-icon,
@@ -144,11 +162,9 @@
   white-space: nowrap;
   clip-path: inset(0 0 0 0% round var(--md-sys-shape-corner-extra-large));
   transition:
-    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial)
-      var(--_enter-delay),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects)
-      var(--_enter-delay),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    clip-path var(--md-motion-fast-spatial) var(--_enter-delay),
+    opacity var(--md-motion-fast-effects) var(--_enter-delay),
+    box-shadow var(--md-motion-default-effects);
 }
 
 /*
@@ -162,8 +178,7 @@
   inset-inline: 0% 0;
   border-radius: inherit;
   background-color: var(--_item-container);
-  transition: inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
-    var(--md-sys-motion-spring-fast-spatial) var(--_enter-delay);
+  transition: inset-inline-start var(--md-motion-fast-spatial) var(--_enter-delay);
 }
 
 /* At rest the clip comes off, so the focus indicator and the raised shadow
