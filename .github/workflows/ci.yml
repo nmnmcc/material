@@ -1,4 +1,5 @@
-# Every push and pull request: the full check, then the browser specs.
+# Every push and pull request: the full check, then the browser specs, in the
+# devenv shell of devenv.nix, as on a laptop.
 name: CI
 
 on:
@@ -9,18 +10,18 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - uses: ./.github/actions/devenv
+      - run: devenv test
+        shell: bash
 
   conformance:
     runs-on: ubuntu-latest
@@ -30,14 +31,13 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/devenv
+      - id: playwright
+        run: echo "version=$(node -p 'require("./packages/material/node_modules/playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @nmnmcc/material exec playwright install --with-deps ${{ matrix.browser }}
-      - run: pnpm --filter @nmnmcc/material docgen
-      - run: pnpm conformance
-        env:
-          GALLERY_BROWSER: ${{ matrix.browser }}
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+      # The browser's system libraries come from apt; the browser from the cache.
+      - run: browsers ${{ matrix.browser }} --with-deps
+      - run: conformance ${{ matrix.browser }}

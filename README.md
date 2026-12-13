@@ -83,11 +83,11 @@ Foundation modules are exported alongside components: `Color`, `Elevation`, `Ico
 
 Browser support is organized into three tiers (defined in `.browserslistrc`):
 
-| Tier       | Browsers                                                                                          | Guarantee                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Tier A** | Last 2 major versions of Chrome, Edge, Firefox (and Firefox ESR), and Safari (desktop and mobile) | Full visual and behavioral fidelity.                              |
-| **Tier B** | Chrome / Edge 123+, Firefox 128+, Safari 17.5+                                                    | Full functionality; newer visual enhancements degrade gracefully. |
-| **Tier C** | Older browsers missing `light-dark()`, `CSS.registerProperty`, or the Popover API                 | Unsupported.                                                      |
+| Tier  | Browsers                                                                                          | Guarantee                                                         |
+| ----- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **A** | Last 2 major versions of Chrome, Edge, Firefox (and Firefox ESR), and Safari (desktop and mobile) | Full visual and behavioral fidelity.                              |
+| **B** | Chrome / Edge 123+, Firefox 128+, Safari 17.5+                                                    | Full functionality; newer visual enhancements degrade gracefully. |
+| **C** | Older browsers missing `light-dark()`, `CSS.registerProperty`, or the Popover API                 | Unsupported.                                                      |
 
 ## Specification
 

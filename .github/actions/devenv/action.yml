@@ -1,0 +1,34 @@
+# The devenv shell of devenv.nix, as on a laptop, with its caches: the Nix
+# store, keyed by the devenv files, and pnpm's store, keyed by the lockfile.
+name: devenv
+description: Install Nix and devenv, restore the caches and enter the shell once.
+
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      with:
+        extra_nix_config: |
+          keep-env-derivations = true
+          keep-outputs = true
+    - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
+      with:
+        name: devenv
+    - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
+      with:
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('devenv.nix', 'devenv.yaml', 'devenv.lock') }}
+        restore-prefixes-first-match: nix-${{ runner.os }}-
+        gc-max-store-size-linux: 3G
+    # devenv itself, from the nixpkgs devenv.lock pins.
+    - shell: bash
+      run: |
+        rev=$(jq -r '.nodes["nixpkgs-src"].locked.rev' devenv.lock)
+        nix profile add "github:NixOS/nixpkgs/$rev#devenv"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/pnpm/store
+        key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-${{ runner.os }}-
+    # Entering the shell builds it and installs the packages (CI=true: frozen).
+    - shell: bash
+      run: devenv shell -- pnpm store path

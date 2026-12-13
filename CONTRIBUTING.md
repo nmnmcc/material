@@ -1,0 +1,83 @@
+# Material 3 Expressive for Effect UI
+
+Exact implementation of [Material Design 3 (Expressive)](https://m3.material.io) for the web with `effect/ui`.
+
+## Principles
+
+1. **Single authority.** `https://m3.material.io`, pinned in `packages/material/spec/`, is the only source of truth. Every dimension, color, shape, state, motion, and interaction matches it with no approximations and no third-party kits. When the site is silent, follow material-web or Compose Material 3 and state so.
+2. **Generated artifacts are read-only.** Never hand-edit `packages/material/src/styles/tokens.css`, `src/internal/baseline.ts`, or `docs/api/`. Regenerate with `pnpm m3 generate` or `pnpm --filter @nmnmcc/material docgen`. Keep `specVersion` in `src/index.ts` equal to `spec/version.json`.
+3. **Effect is the language.** State is `Schema` data. Behavior is pure `init` / `update` / `view`. Effects are Commands, Subscriptions, and Mounts (visual effects and measurement only). No DOM access outside Mounts; no throwing; `Effect.fnUntraced` in library code, `Effect.gen` inline.
+4. **Simplest pattern that fits.** Prefer in order:
+   1. Stateless view function returning the builder (`(h, options) => builder`).
+   2. `Html.component` with slots (component owns markup).
+   3. Headless `Html.component` with `parts` wrapping `effect/ui/kit` (caller owns markup).
+   4. Internal Model only for state the component truly owns; caller-controlled values are props with `Requested*`/`Toggled*` events.
+5. **Semantics and tokens over ad-hoc code.** Reuse `effect/ui/kit` for ARIA, keyboard handling, and focus (see `node_modules/.pnpm/effect@4.2.1/node_modules/effect/ai-docs/src/90_ui/` and `dist/ui/kit/*.d.ts`). Drive styles from ARIA and `data-*` attributes, not dynamic classes. Use system tokens only—never hard-code colors.
+6. **Progressive fidelity within the floor.** Tier A (last 2 majors) gets full fidelity; Tier B (Chrome/Edge 123, Firefox 128, Safari 17.5; see `.browserslistrc`) must work with graceful degradation. Newer platform features require fallbacks.
+7. **Comments explain what code cannot.** Purpose, contract, anatomy, and _why_—no history, no restating code.
+8. **Proof over claims.** Behavior, geometry, appearance, and motion are verified automatically and visually. Fix findings; never disable lint rules.
+
+## Setup & Commands
+
+The environment is defined by [devenv](https://devenv.sh) (`devenv.nix`, pinned by `devenv.lock`): Node.js 26, pnpm 12.9.0 and the commands below. CI enters the same shell, so a command that passes here passes there.
+
+```sh
+devenv shell   # or direnv: .envrc enters it on cd; installs packages on entry
+devenv test    # the full gate, exactly as CI runs it
+```
+
+Inside the shell:
+
+| Command                                   | Purpose                                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| `check`                                   | Same as `pnpm check`                                                             |
+| `conformance [chromium\|firefox\|webkit]` | Install that browser if missing, generate the API docs, run the Playwright specs |
+| `browsers [names...]`                     | Install Playwright's browsers (all three by default)                             |
+| `docs-site`                               | Build the GitHub Pages site into `packages/material/dist/docs`                   |
+
+| Command                        | Purpose                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| `pnpm dev`                     | Generate API docs and start the docs dev server         |
+| `pnpm format` / `format:check` | Format / verify formatting (Oxfmt)                      |
+| `pnpm lint`                    | Type-aware Effect TSGO lint (Oxlint)                    |
+| `pnpm lint:compat`             | CSS Baseline check (Stylelint)                          |
+| `pnpm typecheck`               | Type-check library and docs (`tsc`)                     |
+| `pnpm test`                    | Unit, Story, and Scene tests (Vitest)                   |
+| `pnpm build`                   | Bundle (`tsdown`), docs build, `publint`, `attw`        |
+| `pnpm check`                   | Full gate: format, lint, compat, typecheck, test, build |
+| `pnpm conformance`             | Playwright specs (Chromium; `:firefox`, `:webkit`)      |
+| `pnpm m3 --help`               | Spec CLI (`fetch`, `tokens`, `generate`)                |
+
+## Layout
+
+- `packages/material/src/components/<Component>/` — `<Component>.ts` + `<component>.css` (also wired in `src/index.ts` and `src/styles/index.css`).
+- `packages/material/src/*.ts` — foundations (need entries in `packages/material/package.json` `exports`).
+- `packages/material/spec/` — pinned spec pages, diagrams (`img/`), and official tokens (`tokens/*.json`).
+- `packages/material/docs/` — Markdown docs, live `examples/`, measured `demos/`, generated `api/`, and `site/`.
+- `packages/material/test/` — Scene/Story tests and `conformance/` Playwright specs.
+
+Upgrading the pinned spec is deliberate: `pnpm m3 fetch --latest`, review diff, update library, `pnpm m3 generate`, bump `specVersion`.
+
+## Conventions
+
+- **Data & messages**: `Schema.Literals` + matching type for option enums; `UiSchema.TaggedEnum` for messages. Messages are past-tense facts (`ClickedClose`); events notify parents (`RequestedClose`); no `Noop`.
+- **Styling**: `md-<component>`, `__<part>`, `--<modifier>`, private `--_<name>`. Typescale via `Typography.className(role)`. Interactive surfaces use `md-interactive`, first child `Ripple(h)` (`--md-ripple-color`), and `TouchTarget(h)` if smaller than 48×48. Focus ring comes from `md-interactive:focus-visible` or `md-focus-ring-within` (`--md-focus-ring-offset` when inset). Icons use `Icon(h, "name", { filled })`.
+- **Motion**: spatial springs for size/position/shape; effects springs for color/opacity. Respect `prefers-reduced-motion` and `forced-colors`.
+- **Docs & JSDoc**: every export has a one-sentence description, `@category` (`components`, `schemas`, `models`, `events`, `mounts`, `utils`, `tokens`), and `@since 0.1.0`. Module headers state purpose, `@see`, Anatomy, Behaviour, Accessibility, Deviations (if any), and a complete `@example` (type-checked and run by `docgen`). Stylesheets start with spec URL, Parts, and State, using `/* ---------- Name ---------- */` dividers. Tests state what is checked and the spec URL for measured values.
+- **Web guidance**: verify platform APIs with `npx -y modern-web-guidance@latest search "<need>" --telemetry=false` and `retrieve <id> --telemetry=false`; the support floor wins on conflicts.
+
+## Verification & CI
+
+Every module ships with:
+
+1. Scene/Story tests (`packages/material/test/<Module>.*.test.ts`; use `acknowledgeRipples(scene, n)`).
+2. Demo page (`packages/material/docs/demos/<Family>.ts`) with `data-demo="..."` markers.
+3. Conformance spec (`packages/material/test/conformance/<Module>.conformance.test.ts`).
+4. Visual check (`node packages/material/test/conformance/shot.ts <route> <out.png> [light|dark] [selector]`) — light and dark, zero console errors.
+5. Motion check (`node packages/material/test/conformance/film.ts <route> <out.png> --act click:<selector> --clip <selector>`) — entrances, exits, and small parts at 20× slow-motion.
+
+Run `devenv test` before opening a PR. CI (`.github/workflows/ci.yml`) runs `devenv test` and `conformance` for `chromium`, `firefox` and `webkit` in the devenv shell (`.github/actions/devenv`), caching the Nix store, the pnpm store and the browsers; Pages and Release build in the same shell.
+
+## Parallel Work
+
+When working alongside others, edit only files you own. Leave shared wiring files (`src/index.ts`, `styles/index.css`, `foundation.css`, `tokens.css`, `Button.ts`, `Ripple.ts`, `Icon.ts`, `Theme.ts`, `Testing.ts`, `docs/site/`, `catalog.ts`, `registry.ts`, `DemoPage.ts`, `conformance/Gallery.ts`, `shot.ts`) alone—report needed changes instead. Do not commit.

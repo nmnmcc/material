@@ -4,6 +4,20 @@
  * State: aria-current on navigation links
  */
 
+/* ---------- Page ----------
+ * Mobile browsers enlarge text in blocks wider than the screen (font boosting,
+ * text inflation), which is every long code line: keep the sizes as written.
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports (text-size-adjust: 100%) {
+  html {
+    text-size-adjust: 100%;
+  }
+}
+
 /* ---------- Frame ----------
  * Material's window size classes: compact (< 600px) has a top app bar and a
  * navigation bar; medium (600-1199px) the rail and the top app bar; expanded
