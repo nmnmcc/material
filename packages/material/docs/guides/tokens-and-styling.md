@@ -15,14 +15,14 @@ the theme, the mode and the contrast level exactly as the components do.
 
 ## The system tokens
 
-| Group     | Custom properties                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Color     | `--md-sys-color-<role>`: `primary`, `on-primary`, `surface-container-high`, `outline-variant`, ...                        |
-| Type      | `--md-sys-typescale-<role>-font`, `-weight`, `-weight-emphasized`, `-size`, `-line-height`, `-tracking`                   |
-| Shape     | `--md-sys-shape-corner-none` ... `-extra-small` (4px) ... `-extra-large` (28px) ... `-full`                               |
-| Elevation | `--md-sys-elevation-level0` to `-level5`: whole `box-shadow` values, tinted by the `shadow` role                          |
-| State     | `--md-sys-state-hover-state-layer-opacity` (0.08), `focus` and `pressed` (0.1), `dragged` (0.16), `disabled-*`            |
-| Motion    | `--md-sys-motion-spring-{fast,default,slow}-{spatial,effects}` and `-duration`, `--md-sys-motion-easing-*`, `-duration-*` |
+| Group     | Custom properties                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color     | `--md-sys-color-<role>`: `primary`, `on-primary`, `surface-container-high`, `outline-variant`, ...                                                      |
+| Type      | `--md-sys-typescale-<role>-font`, `-weight`, `-weight-emphasized`, `-size`, `-line-height`, `-tracking`                                                 |
+| Shape     | `--md-sys-shape-corner-none` ... `-extra-small` (4px) ... `-extra-large` (28px) ... `-full`                                                             |
+| Elevation | `--md-sys-elevation-level0` to `-level5`: whole `box-shadow` values, tinted by the `shadow` role                                                        |
+| State     | `--md-sys-state-hover-state-layer-opacity` (0.08), `focus` and `pressed` (0.1), `dragged` (0.16), `disabled-*`                                          |
+| Motion    | `--md-motion-{fast,default,slow}-{spatial,effects}` (the pair of `--md-sys-motion-spring-*` and `-duration`), `--md-sys-motion-easing-*`, `-duration-*` |
 
 Type roles have classes as well: `md-typescale-body-large`, or
 `md-typescale-body-large-emphasized` for the emphasized weight. Get the name

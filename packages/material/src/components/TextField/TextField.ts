@@ -5,7 +5,8 @@
  * @see https://m3.material.io/components/text-fields/specs
  *
  * **Anatomy** `md-text-field` holds the container (active indicator, or an
- * outline with a notch), the label, icons or `IconButton`s, prefix, native
+ * outline and the notch its floating label sits in), the label, icons or
+ * `IconButton`s, prefix, native
  * control and suffix, then the supporting or error text and the counter. The
  * label has two copies, at rest and floated, so each is set in real type.
  *
@@ -51,6 +52,7 @@ import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Field, Input } from "effect/ui/kit"
 import { Icon, type IconInput } from "../../Icon.ts"
+import { textFieldFrame, textFieldSupporting } from "../../internal/textFieldFrame.ts"
 import { IconButton, ToggleIconButton } from "../IconButton/IconButton.ts"
 
 /**
@@ -268,7 +270,6 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
   // A trailing icon gives way to the error icon; a trailing button, or the
   // picker, stays.
   const errorIcon = showError && !trailingIsAction && pickerIcon === undefined
-  const hasTrailing = trailing !== undefined || errorIcon || pickerIcon !== undefined
   const onUpdate = options.onUpdate
 
   const labelText = () => [
@@ -286,13 +287,6 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
       described: supporting !== undefined
     },
     view: (field) => {
-      const floatingLabel = hasLabel
-        ? h.span
-            .class("md-text-field__floating-label")
-            .attr("aria-hidden", "true")
-            .children(...labelText())
-        : null
-
       const nativeAttrs = {
         placeholder: options.placeholder,
         maxlength: options.maxLength === undefined ? undefined : String(options.maxLength),
@@ -337,71 +331,41 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
           .class(`md-text-field__${side}`)
           .children(isAction(input) ? ActionButton(h, input, disabled) : Icon(h, input).class("md-text-field__icon"))
 
-      return field
-        .root(
-          h.div.class(
-            "md-text-field",
-            `md-text-field--${style}`,
-            multiline && "md-text-field--multiline",
-            !hasLabel && "md-text-field--no-label",
-            leading !== undefined && "md-text-field--with-leading",
-            hasTrailing && "md-text-field--with-trailing",
-            alwaysFloats.has(type) && "md-text-field--always-float",
-            pickerIcon !== undefined && "md-text-field--picker",
-            options.fullWidth === true && "md-text-field--full-width"
-          )
-        )
-        .children(
-          h.div.class("md-text-field__container").children(
-            style === "outlined"
-              ? h.span
-                  .class("md-text-field__outline")
-                  .attr("aria-hidden", "true")
-                  .children(
-                    h.span.class("md-text-field__outline-start"),
-                    hasLabel ? h.span.class("md-text-field__outline-notch").children(floatingLabel) : null,
-                    h.span.class("md-text-field__outline-end")
-                  )
-              : h.span.class("md-text-field__active-indicator").attr("aria-hidden", "true"),
-            style === "filled" ? floatingLabel : null,
-            hasLabel
-              ? field
-                  .label(h.label.class("md-text-field__label"))
-                  .children(h.span.class("md-text-field__label-text").children(...labelText()))
-              : null,
-            leading === undefined ? null : icon(leading, "leading"),
-            h.div
-              .class("md-text-field__body")
-              .children(
-                options.prefix === undefined ? null : affix("prefix", options.prefix, options.prefixLabel),
-                control,
-                options.suffix === undefined ? null : affix("suffix", options.suffix, options.suffixLabel)
-              ),
-            errorIcon
-              ? h.span
-                  .class("md-text-field__trailing")
-                  .attrs({ role: "img", "aria-label": options.errorIconLabel ?? "Error" })
-                  .children(
-                    Icon(h, "error", { filled: true }).class("md-text-field__icon", "md-text-field__error-icon")
-                  )
-              : pickerIcon !== undefined
-                ? h.span
-                    .class("md-text-field__trailing")
-                    .attr("aria-hidden", "true")
-                    .children(Icon(h, pickerIcon).class("md-text-field__icon", "md-text-field__picker-icon"))
-                : trailing === undefined
-                  ? null
-                  : icon(trailing, "trailing")
-          ),
+      return textFieldFrame(h, field, {
+        style,
+        label: hasLabel ? labelText : undefined,
+        classes: [
+          multiline && "md-text-field--multiline",
+          alwaysFloats.has(type) && "md-text-field--always-float",
+          pickerIcon !== undefined && "md-text-field--picker",
+          options.fullWidth === true && "md-text-field--full-width"
+        ],
+        leading: leading === undefined ? undefined : icon(leading, "leading"),
+        body: [
+          options.prefix === undefined ? null : affix("prefix", options.prefix, options.prefixLabel),
+          control,
+          options.suffix === undefined ? null : affix("suffix", options.suffix, options.suffixLabel)
+        ],
+        trailing: errorIcon
+          ? h.span
+              .class("md-text-field__trailing")
+              .attrs({ role: "img", "aria-label": options.errorIconLabel ?? "Error" })
+              .children(Icon(h, "error", { filled: true }).class("md-text-field__icon", "md-text-field__error-icon"))
+          : pickerIcon !== undefined
+            ? h.span
+                .class("md-text-field__trailing")
+                .attr("aria-hidden", "true")
+                .children(Icon(h, pickerIcon).class("md-text-field__icon", "md-text-field__picker-icon"))
+            : trailing === undefined
+              ? undefined
+              : icon(trailing, "trailing"),
+        supporting:
           supporting === undefined && errorText === undefined && !counter
-            ? null
-            : h.div.class("md-text-field__supporting").children(
-                errorText !== undefined
-                  ? field.error(h.div.class("md-text-field__supporting-text"))?.children(errorText)
-                  : supporting !== undefined
-                    ? field.description(h.div.class("md-text-field__supporting-text")).children(supporting)
-                    : null,
-                counter
+            ? undefined
+            : textFieldSupporting(h, field, {
+                text: supporting,
+                error: errorText,
+                counter: counter
                   ? h.span
                       .class("md-text-field__counter")
                       .attr("id", counterId)
@@ -409,9 +373,9 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
                         h.span.class("md-visually-hidden").children(`${options.counterLabel ?? "Character count"}, `),
                         h.span.children(`${options.value.length} / ${options.maxLength}`)
                       )
-                  : null
-              )
-        )
+                  : undefined
+              })
+      })
     }
   })
 }

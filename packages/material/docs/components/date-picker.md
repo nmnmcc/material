@@ -31,10 +31,11 @@ fixed day. The other calendar settings are shared by all pickers:
   are disabled and the year lists stop there.
 - `unavailable`: days that can be focused but not picked, such as holidays.
 - `firstDayOfWeek`: `0` (Sunday) to `6`.
-- `locale`: the language of month and weekday names, the date pattern of
-  typed dates and the headline.
+- `locale`: the language of month and weekday names, the headline, the
+  date pattern of typed dates, the first day of the week and the picker's
+  own words. Left out, it is the browser's.
 - `labels`: every word of the picker, for localization; each one left out
-  is the English default.
+  is the locale's built-in word (see Localization).
 
 ## Modal date picker
 
@@ -67,11 +68,45 @@ dialog.
 
 ::Example{id="date-picker/range"}
 
+## Localization
+
+Pass `locale` and the picker speaks the language: month and weekday names,
+the headline, the date pattern, the first day of the week and every word of
+the picker. Left out, it is the browser's language.
+
+The words are built in for 81 languages and regional variants. Most are the
+official translations of Compose Material 3 and Material Components for
+Android, pinned in `spec/strings/date-pickers.json`. The names of the year
+and month lists come from the browser's CLDR data. Neither source has Clear,
+Previous year, Next year or Open calendar, so those are this library's own
+translations. A locale takes its nearest translation: `zh-SG` the simplified
+Chinese one, `es-MX` the Latin American Spanish one, `pt-AO` Portugal's.
+Without a translation, as for English, the words are English. Any word
+passed in `labels` wins over the built-in one.
+
+```ts
+DatePicker(h, { props: { value, today, locale: "zh-CN" } })
+DatePicker(h, { props: { value, today, locale: "de-DE", labels: { confirm: "Übernehmen" } } })
+```
+
+In `invalidDate`, `%1$s` stands for the date typed, as in Compose: "Date not
+allowed: Sep 3, 2025".
+
+Days and years are bare numbers in the locale's digits: a Chinese calendar
+shows 21, not 21日, and an Egyptian Arabic one ٢١. Dates are always
+Gregorian, as the grid is, even for a locale such as `th-TH` whose own
+calendar is another. Each picker sets `lang` to `locale`, so that screen
+readers speak its words and Han characters take the glyphs of the language.
+Set `dir="rtl"` on the page, or around the picker, for a right-to-left
+language: the layout follows it and the previous and next buttons point the
+other way.
+
 ## Typed dates
 
 The docked field and input mode accept the locale's date pattern, which the
-supporting text shows. The parts may be separated by spaces, dashes, slashes
-or dots, or typed as 8 digits. A date outside `min` and `max`, or
+supporting text shows. The parts may be separated by spaces, dashes, slashes,
+dots or the date suffixes of Chinese, Japanese and Korean (2025年8月21日), or
+typed as 8 digits. A date outside `min` and `max`, or
 unavailable, is reported as invalid. In the docked picker, a date typed and
 left with :Kbd[Tab] is picked at once; clearing the field picks `null`.
 

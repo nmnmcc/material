@@ -65,8 +65,7 @@
   pointer-events: auto;
   background-color: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
-  transition: background-color var(--md-sys-motion-spring-default-effects-duration)
-    var(--md-sys-motion-spring-default-effects);
+  transition: background-color var(--md-motion-default-effects);
 }
 
 /* On scroll the container turns surface container. */
@@ -207,8 +206,7 @@
   border-radius: var(--md-sys-shape-corner-full);
   overflow: hidden;
   background-color: var(--_container-color);
-  transition: background-color var(--md-sys-motion-spring-default-effects-duration)
-    var(--md-sys-motion-spring-default-effects);
+  transition: background-color var(--md-motion-default-effects);
 }
 
 .md-top-app-bar[data-scrolled] .md-top-app-bar__search {

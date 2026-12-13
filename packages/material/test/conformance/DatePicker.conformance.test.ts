@@ -209,11 +209,12 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       assert.deepStrictEqual([surface.width, surface.height], [328, 278])
       const header = yield* box(g, `${single} .md-date-picker__header`)
       assert.strictEqual(header.height, 128)
-      const container = `${single} .md-date-picker__field-container`
+      // The date field is an outlined text field.
+      const container = `${single} .md-text-field__container`
       const field = yield* box(g, container)
       assert.deepStrictEqual([field.width, field.height], [280, 56])
       assert.deepStrictEqual([field.x - surface.x, field.y - surface.y], [24, 128 + 18])
-      const outline = yield* g.style(`${single} .md-date-picker__field-outline`, [
+      const outline = yield* g.style(`${single} .md-text-field__outline`, [
         "border-top-left-radius",
         "border-top-width",
         "border-top-color"
@@ -221,30 +222,28 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       assert.strictEqual(px(outline["border-top-left-radius"]), 4)
       assert.strictEqual(px(outline["border-top-width"]), 1)
       assert.strictEqual(hex(outline["border-top-color"]), "#79747e")
-      const input = yield* g.style(`${single} .md-date-picker__field-input`, ["font-size", "padding-left", "color"])
+      const input = yield* g.style(`${single} .md-text-field__input`, ["font-size", "color"])
       assert.strictEqual(px(input["font-size"]), 16)
-      assert.strictEqual(px(input["padding-left"]), 16)
       assert.strictEqual(hex(input.color), "#1d1b20")
+      const inputBox = yield* box(g, `${single} .md-text-field__input`)
+      assert.strictEqual(inputBox.x - field.x, 16)
       // A filled field floats its label: body-small, centred on the top edge.
-      const label = yield* box(g, `${single} .md-date-picker__field-label`)
+      const label = yield* box(g, `${single} .md-text-field__floating-label`)
       near(label.y + label.height / 2, field.y, "floating label centre")
-      const ls = yield* g.style(`${single} .md-date-picker__field-label`, ["font-size", "color"])
+      const ls = yield* g.style(`${single} .md-text-field__floating-label`, ["font-size", "color"])
       assert.strictEqual(px(ls["font-size"]), 12)
-      const supporting = yield* g.style(`${single} .md-date-picker__field-supporting`, [
-        "font-size",
-        "color",
-        "padding-left"
-      ])
+      const supporting = yield* g.style(`${single} .md-text-field__supporting-text`, ["font-size", "color"])
       assert.strictEqual(px(supporting["font-size"]), 12)
       assert.strictEqual(hex(supporting.color), "#49454f")
-      assert.strictEqual(px(supporting["padding-left"]), 16)
+      const supportingBox = yield* box(g, `${single} .md-text-field__supporting-text`)
+      assert.strictEqual(supportingBox.x - field.x, 16)
 
       const range = `[data-demo="range-input"] .md-date-picker`
       const rangeSurface = yield* box(g, range)
       assert.deepStrictEqual([rangeSurface.width, rangeSurface.height], [328, 278])
       const fields = yield* Effect.promise(() =>
         g.page
-          .locator(`${range} .md-date-picker__field-container`)
+          .locator(`${range} .md-text-field__container`)
           .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))
       )
       assert.deepStrictEqual(fields, [134, 134])
@@ -283,7 +282,7 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("date-pickers")
       const docked = `[data-demo="docked-selected"]`
-      const field = yield* box(g, `${docked} .md-date-picker__field-container`)
+      const field = yield* box(g, `${docked} .md-text-field__container`)
       assert.deepStrictEqual([field.width, field.height], [312, 56])
       yield* Effect.promise(() => g.page.locator(`${docked} .md-date-picker__field-trailing`).click())
       const popup = `.md-docked-date-picker__popup[data-open]`
@@ -370,7 +369,7 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       assert.deepStrictEqual([page1, popupTop], [page0, 0])
       assert.isAbove(listTop!, 0)
       // Choosing closes the list and returns focus to the month button.
-      // By position: the month names are the browser's locale's.
+      // By position, whatever the month names are.
       yield* Effect.promise(() => popup.getByRole("option").nth(8).click())
       const focused = yield* Effect.promise(() =>
         g.page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
@@ -388,13 +387,13 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       yield* g.open("date-pickers")
       const docked = g.page.locator(`[data-demo="docked-selected"]`)
       yield* Effect.promise(() => docked.locator(`.md-date-picker__field-trailing`).click())
-      const input = docked.locator(`input.md-date-picker__field-input`)
+      const input = docked.locator(`input.md-text-field__input`)
       yield* Effect.promise(async () => {
         await g.page.keyboard.press("Escape")
         await g.page.locator(".md-docked-date-picker__popup[data-open]").waitFor({ state: "detached" })
-        // The order the browser's locale writes dates in.
+        // The order the demo's locale, en-US, writes dates in.
         const order = await g.page.evaluate(() =>
-          new Intl.DateTimeFormat(undefined)
+          new Intl.DateTimeFormat("en-US")
             .formatToParts(new Date(2025, 8, 3))
             .map((p) => p.type)
             .filter((type) => type !== "literal")
@@ -405,7 +404,7 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
         await input.blur()
         await g.page.waitForTimeout(200)
       })
-      // Read in the browser locale's order, then written in its pattern.
+      // Read in the locale's order, then written in its pattern.
       assert.match(yield* Effect.promise(() => input.inputValue()), /(09\D+03\D+2025|2025\D+09\D+03|03\D+09\D+2025)/)
     })
   )

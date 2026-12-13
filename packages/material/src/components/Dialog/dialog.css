@@ -13,7 +13,7 @@
   position: fixed;
   inset: 0;
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-dialog__scrim[data-starting-style],
@@ -22,8 +22,7 @@
 }
 
 .md-dialog__scrim[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* ---------- Viewport ---------- */
@@ -56,9 +55,9 @@
   /* Cuts the content at the growing container's bottom edge, clear of its shadow. */
   clip-path: inset(-48px -48px -16px -48px);
   transition:
-    clip-path var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    clip-path var(--md-motion-default-spatial),
+    translate var(--md-motion-default-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 /* The surface is its own layer: it grows while the content holds still. */
@@ -70,7 +69,7 @@
   border-radius: var(--_radius);
   background-color: var(--md-sys-color-surface-container-high);
   box-shadow: var(--md-sys-elevation-level3);
-  transition: bottom var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: bottom var(--md-motion-default-spatial);
 }
 
 /*
@@ -90,20 +89,18 @@
 
 .md-dialog[data-ending-style] {
   transition:
-    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    clip-path var(--md-motion-fast-spatial),
+    translate var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 .md-dialog[data-ending-style]::before {
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+  transition: bottom var(--md-motion-fast-spatial);
 }
 
 /* The content fades in after the container starts to grow, and out first. */
 .md-dialog > * {
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects)
-    var(--md-sys-motion-duration-short2);
+  transition: opacity var(--md-motion-default-effects) var(--md-sys-motion-duration-short2);
 }
 
 .md-dialog:is([data-starting-style], [data-ending-style]) > * {
@@ -111,15 +108,14 @@
 }
 
 .md-dialog[data-ending-style] > * {
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* Actions ride the bottom edge of the growing container. */
 .md-dialog--basic > .md-dialog__actions {
   transition:
-    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects)
-      var(--md-sys-motion-duration-short2);
+    translate var(--md-motion-default-spatial),
+    opacity var(--md-motion-default-effects) var(--md-sys-motion-duration-short2);
 }
 
 .md-dialog--basic:is([data-starting-style], [data-ending-style]) > .md-dialog__actions {
@@ -128,8 +124,8 @@
 
 .md-dialog--basic[data-ending-style] > .md-dialog__actions {
   transition:
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    translate var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 /* ---------- Header ---------- */
@@ -252,7 +248,7 @@
   opacity: 0;
   pointer-events: none;
   z-index: 1;
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 .md-dialog__body::before {
@@ -308,8 +304,8 @@
   min-width: 0;
   clip-path: none;
   transition:
-    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    translate var(--md-motion-default-spatial),
+    opacity var(--md-motion-default-effects);
 }
 
 .md-dialog--full-screen::before {
@@ -331,8 +327,8 @@
 
 .md-dialog--full-screen[data-ending-style] {
   transition:
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    translate var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 .md-dialog--full-screen > * {
@@ -354,8 +350,8 @@
   padding-inline: 12px 24px;
   background-color: var(--md-sys-color-surface);
   transition:
-    background-color var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    background-color var(--md-motion-default-effects),
+    box-shadow var(--md-motion-default-effects);
 }
 
 .md-dialog--full-screen:has(> .md-dialog__body[data-overflow-top]) > .md-dialog__top-bar {

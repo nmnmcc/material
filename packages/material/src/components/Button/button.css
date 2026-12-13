@@ -47,12 +47,12 @@
   white-space: nowrap;
   vertical-align: middle;
   transition:
-    padding-inline var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    padding-inline var(--md-motion-fast-spatial),
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    border-color var(--md-motion-fast-effects),
+    box-shadow var(--md-motion-default-effects);
 }
 
 /* The state layer and ripple cover the border too, which is transparent on

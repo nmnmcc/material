@@ -15,6 +15,9 @@ import { DemoPage, DemoSection } from "./DemoPage.ts"
 
 // A fixed today keeps the demo, its screenshots and the conformance specs stable.
 const today = DateTime.makeUnsafe({ year: 2025, month: 8, day: 17 })
+// The measured pickers are English wherever the browser's language is not;
+// the locale demos set their own.
+const locale = "en-US"
 const day = (month: number, date: number) => DateTime.makeUnsafe({ year: 2025, month, day: date })
 
 const DatePickersDemoMessage = UiSchema.TaggedEnum({
@@ -49,6 +52,8 @@ export const DatePickersDemo = Html.component({
       "modal-input": day(8, 21),
       "modal-constrained": day(8, 21),
       "modal-locale": day(8, 21),
+      "modal-chinese": day(8, 21),
+      "modal-arabic": day(8, 21),
       dialog: day(8, 21)
     },
     ranges: {
@@ -84,7 +89,7 @@ export const DatePickersDemo = Html.component({
       h.div.attr("data-demo", id).children(
         DockedDatePicker(h, {
           key: id,
-          props: { value: model.dates[id] ?? null, today, ...extra },
+          props: { value: model.dates[id] ?? null, today, locale, ...extra },
           onEmit: { Picked: ({ date }) => DatePickersDemoMessage.PickedDocked({ id, date }) }
         })
       )
@@ -92,7 +97,7 @@ export const DatePickersDemo = Html.component({
       h.div.attr("data-demo", id).children(
         DatePicker(h, {
           key: id,
-          props: { value: model.dates[id] ?? null, today, ...extra },
+          props: { value: model.dates[id] ?? null, today, locale, ...extra },
           onEmit: {
             Confirmed: ({ date }) => DatePickersDemoMessage.ConfirmedModal({ id, date }),
             Cancelled: () => DatePickersDemoMessage.CancelledModal({ id })
@@ -103,7 +108,7 @@ export const DatePickersDemo = Html.component({
       h.div.attr("data-demo", id).children(
         DateRangePicker(h, {
           key: id,
-          props: { value: model.ranges[id] ?? null, today, ...extra },
+          props: { value: model.ranges[id] ?? null, today, locale, ...extra },
           onEmit: {
             Confirmed: ({ range }) => DatePickersDemoMessage.ConfirmedRange({ id, range }),
             Cancelled: () => DatePickersDemoMessage.CancelledRange({ id })
@@ -142,7 +147,9 @@ export const DatePickersDemo = Html.component({
             max: day(9, 26),
             unavailable: [day(8, 9), day(8, 10), day(8, 16)]
           }),
-          modal("modal-locale", { locale: "de-DE", firstDayOfWeek: 1 })
+          modal("modal-locale", { locale: "de-DE", firstDayOfWeek: 1 }),
+          modal("modal-chinese", { locale: "zh-CN", clearable: true }),
+          h.div.attr("dir", "rtl").children(modal("modal-arabic", { locale: "ar-EG", clearable: true }))
         ]
       }),
       DemoSection(h, {
@@ -176,14 +183,14 @@ export const DatePickersDemo = Html.component({
             onPress: DatePickersDemoMessage.ClickedOpenDialog({ dialog: "range" })
           }).attrs({ "data-demo": "open-range-dialog" }),
           DatePickerDialog(h, {
-            props: { open: model.dialog === "date", value: model.dates["dialog"] ?? null, today },
+            props: { open: model.dialog === "date", value: model.dates["dialog"] ?? null, today, locale },
             onEmit: {
               Confirmed: ({ date }) => DatePickersDemoMessage.ConfirmedModal({ id: "dialog", date }),
               RequestedClose: () => DatePickersDemoMessage.RequestedCloseDialog()
             }
           }),
           DateRangePickerDialog(h, {
-            props: { open: model.dialog === "range", value: model.ranges["dialog"] ?? null, today },
+            props: { open: model.dialog === "range", value: model.ranges["dialog"] ?? null, today, locale },
             onEmit: {
               Confirmed: ({ range }) => DatePickersDemoMessage.ConfirmedRange({ id: "dialog", range }),
               RequestedClose: () => DatePickersDemoMessage.RequestedCloseDialog()

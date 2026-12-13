@@ -14,8 +14,8 @@
 
 /* ---------- Container ---------- */
 .md-navigation-rail {
-  --_spatial: var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
-  --_effects: var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  --_spatial: var(--md-motion-default-spatial);
+  --_effects: var(--md-motion-default-effects);
 
   box-sizing: border-box;
   position: relative;
@@ -212,7 +212,7 @@
   transition:
     grid-template-columns var(--_spatial),
     height var(--_spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    color var(--md-motion-fast-effects);
 }
 
 .md-navigation-rail[data-expanded]:not(
@@ -292,7 +292,7 @@
   transition:
     inset-inline-start var(--_spatial),
     top var(--_spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    color var(--md-motion-fast-effects);
 }
 
 .md-navigation-rail[data-expanded]:not(
@@ -426,7 +426,7 @@
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: -3px;
   border-radius: 15px;
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+  animation: var(--md-focus-ring-animation);
 }
 
 .md-navigation-rail[data-expanded]:not(
@@ -444,7 +444,7 @@
   .md-navigation-item__indicator {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: 2px;
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+  animation: var(--md-focus-ring-animation);
 }
 
 /* ---------- Modal ---------- */
@@ -461,8 +461,7 @@
   inset: 0;
   background-color: var(--md-sys-color-scrim);
   opacity: 0.32;
-  transition: opacity
-    var(--_effects, var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects));
+  transition: opacity var(--_effects, var(--md-motion-default-effects));
 }
 
 .md-navigation-rail__scrim:is([data-starting-style], [data-ending-style]) {
@@ -484,7 +483,7 @@
   /* The popup stays mounted as long as its own transitions run: the colour
    * takes the spatial spring's duration so the rail can shrink all the way. */
   transition:
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    box-shadow var(--md-motion-default-effects),
     background-color var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-effects);
 }
 
@@ -510,7 +509,7 @@
 
 /* Without a collapsed rail it slides in from the edge. */
 .md-navigation-rail__popup--slide {
-  transition: translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: translate var(--md-motion-default-spatial);
 }
 
 .md-navigation-rail__popup--slide:is([data-starting-style], [data-ending-style]) {

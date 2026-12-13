@@ -6,40 +6,49 @@
  *   aria-pressed, aria-disabled, :disabled
  */
 
-/* ---------- Frame ---------- */
+/* ---------- Frame ----------
+ * Hiding slides the toolbar off screen past its 16dp margin (24dp beside a
+ * vertical one). `--_hidden` is how far, 0 to 1, held within those bounds as
+ * Compose's coerceIn holds it, so no spring lifts a toolbar off its edge. A
+ * floating toolbar moves on Compose's FloatingToolbarDefaults snap spring,
+ * default effects; a docked one is Compose's FlexibleBottomAppBar, on the
+ * bottom app bar's fast spatial spring.
+ */
+@property --_hidden {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .md-toolbar-frame {
+  --_hidden: 0;
+  --_hide-motion: var(--md-motion-default-effects);
+  --_away: clamp(0, var(--_hidden), 1);
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  transition: transform var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate);
+  transform: translateY(calc(var(--_away) * (100% + 16px)));
+  transition: --_hidden var(--_hide-motion);
+}
+
+.md-toolbar-frame[data-hidden] {
+  --_hidden: 1;
 }
 
 .md-toolbar-frame--docked {
+  --_hide-motion: var(--md-motion-fast-spatial);
   display: flex;
   width: 100%;
+  transform: translateY(calc(var(--_away) * 100%));
 }
 
 .md-toolbar-frame--vertical {
   flex-direction: column;
+  transform: translateX(calc(var(--_away) * (100% + 24px)));
 }
 
-/* Off screen past the 16dp margin (24dp beside a vertical toolbar). Eased, not
-   sprung: an overshoot would lift a docked toolbar off the edge. */
-.md-toolbar-frame[data-hidden] {
-  transform: translateY(calc(100% + 16px));
-  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-accelerate);
-}
-
-.md-toolbar-frame--docked[data-hidden] {
-  transform: translateY(100%);
-}
-
-.md-toolbar-frame--vertical[data-hidden] {
-  transform: translateX(calc(100% + 24px));
-}
-
-.md-toolbar-frame--vertical[data-hidden]:dir(rtl) {
-  transform: translateX(calc(-100% - 24px));
+.md-toolbar-frame--vertical:dir(rtl) {
+  transform: translateX(calc(var(--_away) * (-100% - 24px)));
 }
 
 /* ---------- Folding into the FAB ---------- */
@@ -50,11 +59,10 @@
   margin-inline-end: 8px;
   opacity: 1;
   transition:
-    grid-template-columns var(--md-sys-motion-spring-default-spatial-duration)
-      var(--md-sys-motion-spring-default-spatial),
-    grid-template-rows var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    grid-template-columns var(--md-motion-default-spatial),
+    grid-template-rows var(--md-motion-default-spatial),
+    margin var(--md-motion-default-spatial),
+    opacity var(--md-motion-default-effects);
 }
 
 .md-toolbar-frame--vertical > .md-toolbar-frame__collapsible {
@@ -85,7 +93,7 @@
    the track instead would cut the toolbar's shadow. */
 .md-toolbar-frame--with-fab .md-toolbar {
   overflow: clip;
-  transition: padding var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: padding var(--md-motion-default-spatial);
 }
 
 .md-toolbar-frame--with-fab:not([data-expanded]) .md-toolbar {
@@ -184,9 +192,9 @@
   --md-icon-optical-size: 24;
   font: inherit;
   transition:
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 .md-toolbar-button--narrow {
@@ -261,10 +269,10 @@
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   white-space: nowrap;
   transition:
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    box-shadow var(--md-motion-default-effects);
 }
 
 .md-toolbar-toggle-button[aria-pressed="true"] {
@@ -312,8 +320,7 @@
   --md-ripple-color: var(--_content-color);
   --md-icon-size: 24px;
   --md-icon-optical-size: 24;
-  transition: box-shadow var(--md-sys-motion-spring-default-effects-duration)
-    var(--md-sys-motion-spring-default-effects);
+  transition: box-shadow var(--md-motion-default-effects);
 }
 
 .md-toolbar-fab--vibrant {
@@ -338,10 +345,11 @@
   }
 }
 
+/* The floating toolbar's spring is an effects one, which reduced motion
+ * keeps running, so its slide stops here. */
 @media (prefers-reduced-motion: reduce) {
-  .md-toolbar-frame,
-  .md-toolbar-frame[data-hidden] {
-    transition-duration: 0ms;
+  .md-toolbar-frame {
+    --_hide-motion: 0s;
   }
 }
 

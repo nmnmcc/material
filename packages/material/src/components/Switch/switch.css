@@ -53,8 +53,8 @@
   /* A horizontal drag moves the handle; a vertical one still scrolls. */
   touch-action: pan-y;
   transition:
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    background-color var(--md-motion-fast-effects),
+    box-shadow var(--md-motion-fast-effects);
 }
 
 .md-switch[data-checked] {
@@ -168,8 +168,8 @@
   box-shadow: var(--md-sys-elevation-level1);
   scale: calc(var(--_handle-size) / 28);
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    scale var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects);
 }
 
 .md-switch__icon {
@@ -182,8 +182,8 @@
   /* The leaving glyph fades before the arriving one shows, as in material-web. */
   transition:
     opacity var(--md-sys-motion-duration-short1) linear,
-    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    rotate var(--md-motion-fast-spatial),
+    color var(--md-motion-fast-effects);
 }
 
 .md-switch[data-checked] .md-switch__icon--selected,
@@ -192,8 +192,8 @@
   rotate: 0deg;
   transition:
     opacity var(--md-sys-motion-duration-short1) linear var(--md-sys-motion-duration-short1),
-    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    rotate var(--md-motion-fast-spatial),
+    color var(--md-motion-fast-effects);
 }
 
 /* ---------- Travel ---------- */
@@ -208,8 +208,7 @@
   animation: md-switch-travel-off var(--md-sys-motion-duration-long2) linear;
 }
 
-.md-switch[data-travel],
-.md-switch[data-travel] .md-switch__handle::before {
+.md-switch[data-travel] {
   transition-duration: var(--md-sys-motion-duration-short1);
   transition-delay: var(--md-sys-motion-duration-short2);
   transition-timing-function: linear;
@@ -217,10 +216,9 @@
 
 /* The size still springs at once; only the color waits. */
 .md-switch[data-travel] .md-switch__handle::before {
-  transition-property: scale, background-color;
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-duration-short1);
-  transition-delay: 0ms, var(--md-sys-motion-duration-short2);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial), linear;
+  transition:
+    scale var(--md-motion-fast-spatial),
+    background-color var(--md-sys-motion-duration-short1) linear var(--md-sys-motion-duration-short2);
 }
 
 @keyframes md-switch-travel-on {

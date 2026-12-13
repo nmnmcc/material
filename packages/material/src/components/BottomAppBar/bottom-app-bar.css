@@ -3,6 +3,14 @@
  * Parts: md-bottom-app-bar (__actions, __fab)
  * State: data-hidden
  */
+
+/* How far the bar has slid away, 0 to 1. A number, so it can spring. */
+@property --_hidden {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .md-bottom-app-bar {
   position: sticky;
   bottom: 0;
@@ -16,21 +24,16 @@
   padding: 0 16px 0 4px;
   /* Level 2 is the surface container tone; the site draws no shadow. */
   background-color: var(--md-sys-color-surface-container);
-  transform: translateY(0);
-  /* Eased, not sprung: an overshoot would lift the bar off the bottom edge. */
-  transition: transform var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate);
+  /* Compose's BottomAppBarDefaults.snapAnimationSpec, the fast spatial
+   * spring, with the offset held within the bar's height as Compose's
+   * coerceIn holds it: the overshoot never lifts the bar off the edge. */
+  --_hidden: 0;
+  transform: translateY(calc(clamp(0, var(--_hidden), 1) * 100%));
+  transition: --_hidden var(--md-motion-fast-spatial);
 }
 
 .md-bottom-app-bar[data-hidden] {
-  transform: translateY(100%);
-  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-accelerate);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-bottom-app-bar,
-  .md-bottom-app-bar[data-hidden] {
-    transition-duration: 0ms;
-  }
+  --_hidden: 1;
 }
 
 .md-bottom-app-bar__actions {

@@ -53,9 +53,9 @@
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   white-space: nowrap;
   transition:
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    border-color var(--md-motion-fast-effects);
 }
 
 .md-segmented-button__segment:first-child {
@@ -94,10 +94,10 @@
 .md-segmented-button__segment:has(> .md-segmented-button__check) {
   padding-inline: calc(12px + (26px - max(0px, 18px * var(--_check)) - 8px * var(--_check)) / 2);
   transition:
-    --_check var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    --_check var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    border-color var(--md-motion-fast-effects);
 }
 
 .md-segmented-button__segment[data-pressed] {
@@ -110,9 +110,9 @@
   flex-shrink: 0;
   overflow: hidden;
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    clip-path var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    opacity var(--md-motion-fast-effects),
+    clip-path var(--md-motion-fast-spatial),
+    font-variation-settings var(--md-motion-fast-effects);
 }
 
 .md-segmented-button__check {
@@ -171,14 +171,6 @@
 /* The spec has no disabled selected color: it keeps a disabled container. */
 .md-segmented-button__segment[data-pressed]:is(:disabled, [aria-disabled="true"]) {
   --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-segmented-button__segment.md-segmented-button__segment,
-  .md-segmented-button__check,
-  .md-segmented-button__icon {
-    transition: none;
-  }
 }
 
 @media (forced-colors: active) {

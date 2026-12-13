@@ -109,6 +109,11 @@
 }
 
 /* The input header's toggle. */
+/* Previous and next point towards where they go, so mirror right to left. */
+.md-date-picker__icon-button--directional:dir(rtl) .md-icon {
+  scale: -1 1;
+}
+
 .md-date-picker__icon-button--wide {
   width: 52px;
   margin-inline: 0;
@@ -148,7 +153,7 @@
 .md-date-picker__menu-arrow {
   --md-icon-size: 18px;
   color: var(--md-sys-color-on-surface);
-  transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  transition: rotate var(--md-motion-fast-spatial);
 }
 
 .md-date-picker__menu-button[aria-expanded="true"] .md-date-picker__menu-arrow {
@@ -241,8 +246,8 @@
   font-variant-numeric: tabular-nums;
   vertical-align: middle;
   transition:
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 .md-date-picker__day[data-today] {
@@ -390,9 +395,8 @@
 .md-date-picker__grid:is([data-motion="previous"], [data-motion="next"]) {
   --_from: 48px;
   animation:
-    md-date-picker-slide var(--md-sys-motion-spring-default-spatial-duration)
-      var(--md-sys-motion-spring-default-spatial),
-    md-date-picker-fade var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    md-date-picker-slide var(--md-motion-default-spatial),
+    md-date-picker-fade var(--md-motion-default-effects);
 }
 
 .md-date-picker__grid[data-motion="previous"],
@@ -407,8 +411,7 @@
 .md-date-picker[data-motion="fade"]
   :is(.md-date-picker__grid, .md-date-picker__years-container, .md-date-picker__input-section),
 .md-docked-date-picker__body[data-motion="fade"] :is(.md-date-picker__grid, .md-docked-date-picker__list) {
-  animation: md-date-picker-fade var(--md-sys-motion-spring-default-effects-duration)
-    var(--md-sys-motion-spring-default-effects);
+  animation: md-date-picker-fade var(--md-motion-default-effects);
 }
 
 @keyframes md-date-picker-slide {
@@ -455,178 +458,11 @@
   padding: 18px 24px 16px;
 }
 
+/* The date fields are outlined text fields (text-field.css); here they only
+ * share the section's row. */
 .md-date-picker__field {
-  --_outline-width: 1px;
-  --_outline-color: var(--md-sys-color-outline);
-  --_label-color: var(--md-sys-color-on-surface-variant);
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.md-date-picker__field-container {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 56px;
-  border-radius: var(--md-sys-shape-corner-extra-small);
-}
-
-.md-date-picker__field-input {
-  box-sizing: border-box;
   flex: 1;
   min-width: 0;
-  height: 100%;
-  margin: 0;
-  padding: 0 16px;
-  border: none;
-  border-radius: inherit;
-  outline: none;
-  background: none;
-  color: var(--md-sys-color-on-surface);
-  caret-color: var(--md-sys-color-primary);
-  font-family: var(--md-sys-typescale-body-large-font);
-  font-weight: var(--md-sys-typescale-body-large-weight);
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line-height);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
-}
-
-.md-date-picker__field-input::placeholder {
-  color: transparent;
-  opacity: 1;
-}
-
-.md-date-picker__field[data-focused] .md-date-picker__field-input::placeholder {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-/* The outline is a fieldset whose legend cuts the notch for the floating label. */
-.md-date-picker__field-outline {
-  position: absolute;
-  inset: calc(-8px + var(--_outline-width) / 2) 0 0;
-  box-sizing: border-box;
-  min-width: 0;
-  margin: 0;
-  padding: 0 calc(12px - var(--_outline-width));
-  border: var(--_outline-width) solid var(--_outline-color);
-  border-radius: inherit;
-  pointer-events: none;
-  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-}
-
-.md-date-picker__field-notch {
-  visibility: hidden;
-  float: none;
-  width: auto;
-  max-width: 0.01px;
-  height: 16px;
-  padding: 0;
-  overflow: hidden;
-  font-family: var(--md-sys-typescale-body-small-font);
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: 16px;
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
-  white-space: nowrap;
-  transition: max-width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
-}
-
-.md-date-picker__field-notch > span {
-  display: inline-block;
-  padding: 0 4px;
-}
-
-.md-date-picker__field-label {
-  position: absolute;
-  top: 50%;
-  inset-inline-start: 16px;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  color: var(--_label-color);
-  font-family: var(--md-sys-typescale-body-large-font);
-  font-weight: var(--md-sys-typescale-body-large-weight);
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line-height);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-  translate: 0 -50%;
-  transition:
-    top var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    font-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    line-height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-}
-
-/* Floating: body-small, centred on the top edge, in the notch. */
-.md-date-picker__field:is([data-focused], :has(.md-date-picker__field-input:not(:placeholder-shown)))
-  .md-date-picker__field-label {
-  top: 0;
-  font-family: var(--md-sys-typescale-body-small-font);
-  font-weight: var(--md-sys-typescale-body-small-weight);
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line-height);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
-}
-
-.md-date-picker__field:is([data-focused], :has(.md-date-picker__field-input:not(:placeholder-shown)))
-  .md-date-picker__field-notch {
-  max-width: 100%;
-}
-
-@media (hover: hover) {
-  .md-date-picker__field:not([data-disabled], [data-focused]):hover {
-    --_outline-color: var(--md-sys-color-on-surface);
-    --_label-color: var(--md-sys-color-on-surface);
-  }
-}
-
-.md-date-picker__field[data-focused] {
-  --_outline-width: 3px;
-  --_outline-color: var(--md-sys-color-primary);
-  --_label-color: var(--md-sys-color-primary);
-}
-
-/* The 3dp focused outline grows inward; the text stays where it was. */
-.md-date-picker__field[data-focused] .md-date-picker__field-outline {
-  inset: calc(-8px + var(--_outline-width) / 2) 0 0;
-}
-
-.md-date-picker__field[data-invalid] {
-  --_outline-color: var(--md-sys-color-error);
-  --_label-color: var(--md-sys-color-error);
-}
-
-.md-date-picker__field[data-invalid] .md-date-picker__field-input {
-  caret-color: var(--md-sys-color-error);
-}
-
-.md-date-picker__field[data-disabled] {
-  --_outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-  --_label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
-.md-date-picker__field[data-disabled] .md-date-picker__field-input {
-  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
-.md-date-picker__field-supporting {
-  box-sizing: border-box;
-  height: 20px;
-  padding: 4px 16px 0;
-  overflow: hidden;
-  color: var(--md-sys-color-on-surface-variant);
-  font-family: var(--md-sys-typescale-body-small-font);
-  font-weight: var(--md-sys-typescale-body-small-weight);
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line-height);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* In the input dialogs the supporting text hangs under the field, inside the
@@ -635,27 +471,10 @@
   position: relative;
 }
 
-.md-date-picker__input-section .md-date-picker__field-supporting {
+.md-date-picker__input-section .md-date-picker__field .md-text-field__supporting {
   position: absolute;
   top: 56px;
   inset-inline: 0;
-}
-
-.md-date-picker__field[data-invalid] .md-date-picker__field-supporting {
-  color: var(--md-sys-color-error);
-}
-
-.md-date-picker__field[data-disabled] .md-date-picker__field-supporting {
-  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
-/* The trailing calendar button of the docked field. */
-.md-date-picker__field-trailing {
-  margin: 0 8px 0 0;
-}
-
-.md-date-picker__field-trailing:disabled {
-  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
 }
 
 /* ---------- Full-screen range picker ---------- */
@@ -768,10 +587,6 @@
   max-width: 100%;
 }
 
-.md-date-picker__field--docked .md-date-picker__field-input {
-  padding-inline-end: 0;
-}
-
 /* The positioner is a popover in the top layer: drop the UA's box. */
 .md-docked-date-picker__positioner {
   margin: 0;
@@ -794,8 +609,8 @@
   overflow: hidden;
   transform-origin: top center;
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    scale var(--md-motion-fast-spatial);
 }
 
 /* The kit toggles the popover at once: the entrance starts from
@@ -857,7 +672,7 @@
   /* The weekdays, the month's weeks and 4dp under them. */
   height: calc(52px + var(--_weeks, 6) * 48px);
   overflow: hidden;
-  transition: height var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: height var(--md-motion-default-spatial);
 }
 
 .md-docked-date-picker__list {
@@ -916,7 +731,7 @@
   position: fixed;
   inset: 0;
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-date-picker-dialog__scrim:is([data-starting-style], [data-ending-style]) {
@@ -924,8 +739,7 @@
 }
 
 .md-date-picker-dialog__scrim[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 .md-date-picker-dialog__viewport {
@@ -944,8 +758,8 @@
   box-shadow: var(--md-sys-elevation-level3);
   outline: none;
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+    opacity var(--md-motion-fast-effects),
+    translate var(--md-motion-default-spatial);
 }
 
 .md-date-picker-dialog__popup:is([data-starting-style], [data-ending-style]) {
@@ -955,8 +769,8 @@
 
 .md-date-picker-dialog__popup[data-ending-style] {
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    translate var(--md-motion-fast-spatial);
 }
 
 /* The full-screen range picker fills a compact window; in a larger one it
@@ -984,27 +798,6 @@
 }
 
 /* ---------- Accessibility ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .md-date-picker__grid,
-  .md-docked-date-picker__calendar,
-  .md-date-picker__day,
-  .md-date-picker__menu-arrow,
-  .md-date-picker__field-label,
-  .md-date-picker__field-notch,
-  .md-docked-date-picker__popup,
-  .md-date-picker-dialog__popup {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-date-picker__grid[data-motion],
-  .md-date-picker [data-motion],
-  .md-date-picker[data-motion] *,
-  .md-docked-date-picker__body[data-motion] * {
-    animation: none !important;
-  }
-}
 
 @media (forced-colors: active) {
   .md-date-picker,
@@ -1034,9 +827,5 @@
   .md-date-picker__day:is(:disabled, [data-unavailable]) {
     color: GrayText;
     opacity: 1;
-  }
-
-  .md-date-picker__field-outline {
-    border-color: CanvasText;
   }
 }

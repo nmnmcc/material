@@ -85,7 +85,7 @@
 .md-checkbox__outline {
   box-sizing: border-box;
   border: 2px solid var(--_outline-color);
-  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: border-color var(--md-motion-fast-effects);
 }
 
 /* A translucent disabled fill would show the outline through it. */
@@ -99,8 +99,8 @@
   opacity: 0;
   scale: 0.6;
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    scale var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 .md-checkbox__background {
@@ -120,8 +120,8 @@
 .md-checkbox__icon {
   display: none;
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    scale var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects),
     display var(--md-sys-motion-spring-fast-spatial-duration) allow-discrete;
 }
 
@@ -137,8 +137,8 @@
   translate: 7px 13.4px;
   rotate: -45deg;
   transition:
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    translate var(--md-motion-fast-spatial),
+    rotate var(--md-motion-fast-spatial);
 }
 
 .md-checkbox__short,
@@ -147,7 +147,7 @@
   bottom: 0;
   left: 0;
   background-color: var(--_icon-color);
-  transition: scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  transition: scale var(--md-motion-fast-spatial);
 }
 
 /* The short stroke of the checkmark: 4 × 4 diagonally, 2dp wide, scaling from the corner. */

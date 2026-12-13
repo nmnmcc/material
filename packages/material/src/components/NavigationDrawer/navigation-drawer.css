@@ -103,8 +103,8 @@
   line-height: var(--md-sys-typescale-label-large-line-height);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   transition:
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 .md-navigation-drawer__item:not([aria-current]):is(:hover, :focus-visible, :active) {
@@ -157,7 +157,7 @@
   inset: 0;
   background-color: var(--md-sys-color-scrim);
   opacity: calc(0.32 * (1 - var(--drawer-swipe-progress, 0)));
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-navigation-drawer__scrim:is([data-starting-style], [data-ending-style]) {
@@ -165,8 +165,7 @@
 }
 
 .md-navigation-drawer__scrim[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 .md-navigation-drawer__popup {
@@ -177,7 +176,7 @@
   max-width: calc(100vw - 56px);
   outline: none;
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
-  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: transform var(--md-motion-default-spatial);
 }
 
 .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]) {
@@ -189,8 +188,7 @@
 }
 
 .md-navigation-drawer__popup[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+  transition: transform var(--md-motion-fast-spatial);
 }
 
 .md-navigation-drawer--modal {
@@ -201,7 +199,7 @@
 @media (prefers-reduced-motion: reduce) {
   .md-navigation-drawer__popup,
   .md-navigation-drawer__popup[data-ending-style] {
-    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    transition: opacity var(--md-motion-fast-effects);
   }
   .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]),
   [dir="rtl"] .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]) {
@@ -233,12 +231,15 @@
 }
 
 /* The spatial spring overshoots: extend the sheet past the start edge so
- * the overshoot never uncovers the scrim. */
+ * the overshoot never uncovers the scrim. The extension starts 2px under the
+ * drawer: one that only touches the edge leaves a hairline at a fractional
+ * offset. */
 .md-navigation-drawer__popup::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset-block: 0;
-  inset-inline-end: 100%;
-  width: 32px;
+  inset-inline-end: calc(100% - 2px);
+  width: calc(32px + 2px);
   background-color: var(--md-sys-color-surface-container-low);
 }

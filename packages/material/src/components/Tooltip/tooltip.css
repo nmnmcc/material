@@ -36,8 +36,8 @@
 .md-rich-tooltip {
   transform-origin: var(--transform-origin, center);
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    scale var(--md-motion-fast-spatial);
 }
 
 /* ---------- Plain tooltip ---------- */

@@ -32,9 +32,9 @@
   --md-icon-optical-size: 24;
   vertical-align: middle;
   transition:
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    box-shadow var(--md-motion-default-effects),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 /* ---------- Sizes ---------- */
@@ -118,10 +118,10 @@
   letter-spacing: var(--md-sys-typescale-title-medium-tracking);
   white-space: nowrap;
   transition:
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    padding var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+    box-shadow var(--md-motion-default-effects),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    padding var(--md-motion-default-spatial);
 }
 
 .md-fab--extended.md-fab--m {
@@ -144,10 +144,9 @@
   display: grid;
   grid-template-columns: 1fr;
   transition:
-    grid-template-columns var(--md-sys-motion-spring-default-spatial-duration)
-      var(--md-sys-motion-spring-default-spatial),
-    margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    grid-template-columns var(--md-motion-default-spatial),
+    margin var(--md-motion-default-spatial),
+    opacity var(--md-motion-default-effects);
 }
 
 .md-fab__icon + .md-fab__label-box {

@@ -33,8 +33,8 @@
   box-shadow: var(--_shadow);
   --md-ripple-color: var(--md-sys-color-on-surface);
   transition:
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    background-color var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    box-shadow var(--md-motion-default-effects),
+    background-color var(--md-motion-default-effects);
 }
 
 /* Layers, bottom up: content, action with its state layer, the card's own
@@ -113,17 +113,7 @@
 .md-card:has(> .md-card__action:focus-visible) {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: var(--md-focus-ring-offset, 2px);
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-card {
-    transition-duration: 0s;
-  }
-
-  .md-card:has(> .md-card__action:focus-visible) {
-    animation: none;
-  }
+  animation: var(--md-focus-ring-animation);
 }
 
 /* The content stacks in the card, so its controls can rise above the action. */

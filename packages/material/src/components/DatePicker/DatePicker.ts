@@ -9,12 +9,25 @@
  * full-screen surface with a scrolling list of months. `DockedDatePicker` is
  * an outlined field with a calendar popup whose month and year lists replace
  * the grid. The `*Dialog` components put the modal surfaces in a kit `Dialog`.
+ * Every date input, typed in the input modes or docked, is an outlined text
+ * field drawn by the same frame and stylesheet as `TextField`.
  *
  * **Behaviour** The caller owns the committed value; a picker edits a draft
  * and reports it on confirm. Dates are emitted as `DateTime.Utc` at midnight;
  * pass `today` from `DateTime.nowInCurrentZone`.
  *
- * Typed dates may use spaces, dashes, slashes, dots or 8 bare digits.
+ * Typed dates may use spaces, dashes, slashes, dots, CJK date suffixes or 8
+ * bare digits.
+ *
+ * **Localization** `locale` sets the month and weekday names, the headline,
+ * the date pattern, the first day of the week and the built-in words, in 81
+ * languages and variants: Compose Material 3's and MDC's translations, pinned
+ * in `spec/strings/date-pickers.json`, CLDR's names of the year and month
+ * fields, and this library's own words for Clear, Previous and Next year and
+ * Open calendar. `labels` overrides any word. Days and years are written as
+ * bare numbers in the locale's digits, and every date is Gregorian. The
+ * picker sets `lang` to `locale`, so that screen readers speak its words and
+ * Han characters take the glyphs of the language.
  *
  * **Accessibility** The kit calendars own the grid and its arrow and page
  * keys; Enter on a day confirms it, and Shift+M and Shift+Y open the docked
@@ -64,6 +77,10 @@ import {
   Field,
   RangeCalendar
 } from "effect/ui/kit"
+import { keys as officialKeys, locales as officialWords } from "../../internal/datePickerStrings.ts"
+import { words as libraryWords } from "../../internal/datePickerWords.ts"
+import { textFieldFrame, textFieldSupporting } from "../../internal/textFieldFrame.ts"
+import { IconButton as FieldIconButton } from "../IconButton/IconButton.ts"
 import { Button } from "../Button/Button.ts"
 import { Icon } from "../../Icon.ts"
 import { Ripple, TouchTarget } from "../../Ripple.ts"
@@ -188,8 +205,9 @@ export const DayOfWeek = Schema.Literals([0, 1, 2, 3, 4, 5, 6])
 export type DayOfWeek = typeof DayOfWeek.Type
 
 /**
- * The words of a picker, for localization. Each one left out is the English
- * default.
+ * The words of a picker, for localization. Each one left out is the built-in
+ * word of the picker's `locale`: one of 81 translations, else English. In
+ * `invalidDate`, `%1$s` stands for the date typed.
  *
  * @category schemas
  * @since 0.1.0
@@ -221,7 +239,8 @@ export const DatePickerLabels = Schema.Struct({
 })
 
 /**
- * The localized words of a picker; each one left out is the English default.
+ * The localized words of a picker; each one left out is the locale's
+ * built-in word.
  *
  * @category models
  * @since 0.1.0
@@ -251,13 +270,77 @@ const defaultLabels = {
   switchToInput: "Switch to text input mode",
   switchToCalendar: "Switch to calendar input mode",
   openCalendar: "Open calendar",
-  invalidDate: "Date out of expected range"
+  invalidDate: "Date not allowed: %1$s"
 } satisfies Required<DatePickerLabels>
 
 type Labels = typeof defaultLabels
 
-const labelsOf = (labels: DatePickerLabels | undefined): Labels => {
-  const merged: Labels = { ...defaultLabels }
+const latinAmerica = new Set("AR BO BR BZ CL CO CR CU DO EC GT HN MX NI PA PE PR PY SV UY VE".split(" ").concat("419"))
+
+const maximizedTags = new Map(Object.keys(officialWords).map((tag) => [tag, new Intl.Locale(tag).maximize()]))
+
+/**
+ * The translation for a locale, by BCP 47 tag: the same language in the same
+ * script, from the same region if there is one, else the plain language. As
+ * Android does, Spanish of the Americas takes `es-419` and Portuguese outside
+ * Brazil `pt-PT`. English and a language without one have none.
+ */
+const translationOf = (locale: string): string | undefined => {
+  const wanted = new Intl.Locale(locale).maximize()
+  const language = wanted.language === "no" ? "nb" : wanted.language
+  if (language === "es" && wanted.region !== "US" && latinAmerica.has(wanted.region ?? "")) return "es-419"
+  if (language === "pt" && wanted.region !== "BR") return "pt-PT"
+  let best: string | undefined
+  let bestScore = 0
+  for (const [tag, have] of maximizedTags) {
+    if (have.language !== language || have.script !== wanted.script) continue
+    const score = have.region === wanted.region ? 3 : new Intl.Locale(tag).region === undefined ? 2 : 1
+    if (score > bestScore) {
+      best = tag
+      bestScore = score
+    }
+  }
+  return best
+}
+
+/** "Year" or "Month" in the locale's words, from its Unicode CLDR data, capitalized. */
+const fieldName = (locale: string, field: "year" | "month"): string | undefined => {
+  const name = new Intl.DisplayNames(locale, { type: "dateTimeField", fallback: "none" }).of(field)
+  return name === undefined ? undefined : name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
+}
+
+const builtIn = new Map<string, Labels>()
+
+/**
+ * The words built in for a locale, the runtime's when unset: Compose Material
+ * 3's and MDC's translations (`spec/strings/date-pickers.json`), the year and
+ * month field names of CLDR, and the library's own for the words neither has
+ * (`datePickerWords.ts`). English, and any word missing, is the default.
+ */
+const builtInLabels = (locale: string | undefined): Labels => {
+  const key = locale ?? ""
+  const cached = builtIn.get(key)
+  if (cached !== undefined) return cached
+  const resolved = formatter(locale, {}).resolvedOptions().locale
+  const tag = translationOf(resolved)
+  const labels: { -readonly [K in keyof Labels]: Labels[K] } = { ...defaultLabels }
+  if (tag !== undefined) {
+    const official = officialWords[tag] ?? []
+    for (const [index, word] of officialKeys.entries()) {
+      const text = official[index]
+      if (text != null) labels[word] = text
+    }
+    const own = libraryWords[tag]
+    if (own !== undefined) Object.assign(labels, own)
+    labels.year = fieldName(resolved, "year") ?? labels.year
+    labels.month = fieldName(resolved, "month") ?? labels.month
+  }
+  builtIn.set(key, labels)
+  return labels
+}
+
+const labelsOf = (labels: DatePickerLabels | undefined, locale: string | undefined): Labels => {
+  const merged: Labels = { ...builtInLabels(locale) }
   if (labels === undefined) return merged
   for (const key of Struct.keys(defaultLabels)) {
     const label = labels[key]
@@ -297,12 +380,16 @@ const sameDay = (a: DateTime.DateTime, b: DateTime.DateTime): boolean => keyOf(a
 
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
-/** An `Intl.DateTimeFormat` in UTC, which the normalized days are in. */
+/**
+ * An `Intl.DateTimeFormat` in UTC, which the normalized days are in, and in
+ * the Gregorian calendar of the grid, which a locale such as `th-TH` or
+ * `ar-SA` would otherwise replace.
+ */
 const formatter = (locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
   const key = `${locale ?? ""}|${JSON.stringify(options)}`
   const cached = formatters.get(key)
   if (cached !== undefined) return cached
-  const created = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })
+  const created = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC", calendar: "gregory" })
   formatters.set(key, created)
   return created
 }
@@ -333,7 +420,7 @@ export const formatRangeHeadline = (
   start: DateTime.DateTime | null,
   end: DateTime.DateTime | null,
   locale?: string,
-  labels: { readonly startDate: string; readonly endDate: string } = defaultLabels
+  labels: { readonly startDate: string; readonly endDate: string } = builtInLabels(locale)
 ): string =>
   `${start === null ? labels.startDate : formatShort(start, locale)} – ${
     end === null ? labels.endDate : formatShort(end, locale)
@@ -346,11 +433,33 @@ const formatRangeCompact = (start: DateTime.DateTime, end: DateTime.DateTime, lo
     DateTime.toDateUtc(dayOf(end))
   )
 
+/** The error under a date input, with the date typed in place of `%1$s`, as Compose writes it. */
+const invalidText = (labels: Labels, date: DateTime.DateTime | null, locale: string | undefined): string =>
+  labels.invalidDate.replace(
+    "%1$s",
+    date === null ? "" : format(date, locale, { year: "numeric", month: "short", day: "numeric" })
+  )
+
 const monthName = (monthIndex: number, locale: string | undefined, width: "long" | "short") =>
   format(DateTime.makeUnsafe({ year: 2023, month: monthIndex + 1, day: 1 }), locale, { month: width })
 
-const yearName = (year: number, locale: string | undefined) =>
-  format(DateTime.makeUnsafe({ year, month: 1, day: 1 }), locale, { year: "numeric" })
+const numberFormats = new Map<string, Intl.NumberFormat>()
+
+/**
+ * A day or a year as a bare number in the locale's digits, as Compose writes
+ * them: a date format would add the 日 or 年 of Chinese, Japanese and Korean.
+ */
+const numberName = (value: number, locale: string | undefined): string => {
+  const key = locale ?? ""
+  let numbers = numberFormats.get(key)
+  if (numbers === undefined) {
+    numbers = new Intl.NumberFormat(locale, { useGrouping: false })
+    numberFormats.set(key, numbers)
+  }
+  return numbers.format(value)
+}
+
+const yearName = (year: number, locale: string | undefined) => numberName(year, locale)
 
 /** The one-letter weekday names M3 shows, for the kit's weekdays in order. */
 const narrowWeekdays = (
@@ -474,16 +583,25 @@ export const CenterSelected = Mount.make("CenterSelected", {}, (node: HTMLElemen
   })
 )
 
-/** A standard icon button: a 40dp circle in a 48dp touch target. */
+/**
+ * A standard icon button: a 40dp circle in a 48dp touch target. A
+ * `directional` one points to where it goes, so its icon mirrors right to left.
+ */
 const IconButton = <M>(
   h: Html.H<M>,
-  options: { readonly icon: string; readonly label: string; readonly wide?: boolean | undefined }
+  options: {
+    readonly icon: string
+    readonly label: string
+    readonly wide?: boolean | undefined
+    readonly directional?: boolean | undefined
+  }
 ) =>
   h.button
     .class(
       "md-date-picker__icon-button",
       "md-interactive",
-      options.wide === true && "md-date-picker__icon-button--wide"
+      options.wide === true && "md-date-picker__icon-button--wide",
+      options.directional === true && "md-date-picker__icon-button--directional"
     )
     .attrs({ type: "button", "aria-label": options.label })
     .children(Ripple(h), TouchTarget(h), Icon(h, options.icon))
@@ -527,7 +645,8 @@ const Actions = <M>(
 /** The day button's content: the state layer and ripple, then the day number. */
 /**
  * A typed date read leniently: month, day and a 4-digit year in the locale's
- * order, separated by spaces, dashes, slashes or dots, or as 8 digits.
+ * order, separated by spaces, dashes, slashes, dots or the 年, 月 and 日 of
+ * Chinese and Japanese (년, 월 and 일 in Korean), or as 8 digits.
  *
  * @category utils
  * @since 0.1.0
@@ -538,7 +657,8 @@ export const parseTypedDate = (text: string, locale: string | undefined): DateTi
     .flatMap((part) => (part.type === "year" || part.type === "month" || part.type === "day" ? [part.type] : []))
   let tokens = text
     .trim()
-    .split(/[\s./-]+/)
+    // The CJK suffixes let "2026年8月17日" and "2026년 8월 17일" through.
+    .split(/[\s./\-年月日년월일]+/u)
     .filter((token) => token !== "")
   const digits = tokens.length === 1 ? tokens[0]! : ""
   if (/^\d{8}$/.test(digits)) {
@@ -562,7 +682,7 @@ export const parseTypedDate = (text: string, locale: string | undefined): DateTi
 const dayContent = <M>(h: Html.H<M>, date: DateTime.DateTime, locale: string | undefined) => [
   Ripple(h),
   TouchTarget(h),
-  h.span.class("md-date-picker__day-label").children(format(date, locale, { day: "numeric" }))
+  h.span.class("md-date-picker__day-label").children(numberName(DateTime.getPartUtc(dayOf(date), "day"), locale))
 ]
 
 const unavailableSet = (dates: ReadonlyArray<DateTime.DateTime> | undefined) => new Set((dates ?? []).map(keyOf))
@@ -591,15 +711,6 @@ const onTyped =
     const date = parseTypedDate(payload.value, locale)
     return date === null ? undefined : onCommit(date)
   }
-
-/** An outlined text field frame: the outline with its notch, the label and the supporting text. */
-const OutlinedField = <M>(h: Html.H<M>) => h.div.class("md-date-picker__field")
-
-const fieldOutline = <M>(h: Html.H<M>, label: string) =>
-  h.fieldset
-    .class("md-date-picker__field-outline")
-    .attr("aria-hidden", "true")
-    .children(h.legend.class("md-date-picker__field-notch").children(h.span(label)))
 
 // ---------------------------------------------------------------------------
 // DatePicker: the modal surface
@@ -865,7 +976,7 @@ export const DatePicker = Html.component({
   },
   view: (h, model) => {
     const props = h.props
-    const labels = labelsOf(props.labels)
+    const labels = labelsOf(props.labels, props.locale)
     const locale = props.locale
     const unavailable = unavailableSet(props.unavailable)
     const invalid = model.mode === "input" && model.typed !== null && !isSelectable(model.typed, props)
@@ -881,7 +992,7 @@ export const DatePicker = Html.component({
     if (model.mode === "input") {
       return h.div
         .class("md-date-picker")
-        .attrs({ "data-mode": "input", "data-motion": motionAttr(model.motion) })
+        .attrs({ "data-mode": "input", "data-motion": motionAttr(model.motion), lang: locale })
         .children(
           h.div.class("md-date-picker__header", "md-date-picker__header--input").children(
             h.span.class("md-date-picker__supporting-text").children(labels.selectDate),
@@ -902,8 +1013,8 @@ export const DatePicker = Html.component({
               value: model.typed,
               locale,
               invalid,
-              error: labels.invalidDate,
-              inputRef: true,
+              error: invalidText(labels, model.typed, locale),
+              ref: DateInput,
               onCommit: (date) => DatePickerMessage.CommittedDateField({ date })
             })
           ),
@@ -918,7 +1029,8 @@ export const DatePicker = Html.component({
       .attrs({
         "data-mode": "calendar",
         "data-view": model.view,
-        "data-motion": motionAttr(model.motion)
+        "data-motion": motionAttr(model.motion),
+        lang: locale
       })
       .children(
         h.div.class("md-date-picker__header").children(
@@ -973,8 +1085,12 @@ export const DatePicker = Html.component({
                   ? h.div
                       .class("md-date-picker__controls")
                       .children(
-                        calendar.previous(IconButton(h, { icon: "chevron_left", label: labels.previousMonth })),
-                        calendar.next(IconButton(h, { icon: "chevron_right", label: labels.nextMonth }))
+                        calendar.previous(
+                          IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                        ),
+                        calendar.next(
+                          IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true })
+                        )
                       )
                   : null
               ),
@@ -1064,8 +1180,10 @@ export const DatePicker = Html.component({
 // ---------------------------------------------------------------------------
 
 /**
- * An outlined date field: the kit `DateField` in a `Field`, with the
- * locale's pattern as the supporting text and the placeholder.
+ * An outlined date field: the kit `DateField` drawn as an outlined text
+ * field, with the locale's pattern as the supporting text and the
+ * placeholder. The field reads as filled while its input holds text, typed
+ * or committed.
  */
 const DateInputField = <M>(
   h: Html.H<M>,
@@ -1076,42 +1194,38 @@ const DateInputField = <M>(
     readonly locale: string | undefined
     readonly invalid: boolean
     readonly error: string
-    readonly inputRef?: boolean | undefined
+    readonly ref?: typeof DateInput | undefined
     readonly onCommit: (date: DateTime.Utc | null) => M
   }
 ) =>
-  Field(h, {
+  DateField(h, {
     key: options.key,
-    props: { invalid: options.invalid, described: true },
-    view: (field) =>
-      DateField(h, {
+    props: { value: options.value, locale: options.locale },
+    onEmit: { Committed: ({ date }) => options.onCommit(date) },
+    view: (dateField) =>
+      Field(h, {
         key: options.key,
-        props: { value: options.value, locale: options.locale },
-        onEmit: { Committed: ({ date }) => options.onCommit(date) },
-        view: (dateField) =>
-          field
-            .root(OutlinedField(h))
-            .children(
-              h.div
-                .class("md-date-picker__field-container")
-                .children(
-                  dateField.input(
-                    field.control(
-                      (options.inputRef === true ? h.input.ref(DateInput) : h.input)
-                        .class("md-date-picker__field-input")
-                        .attrs({ placeholder: dateField.pattern.toUpperCase() })
-                        .on("change", onTyped(options.locale, options.onCommit))
-                    )
-                  ),
-                  field.label(h.label.class("md-date-picker__field-label")).children(options.label),
-                  fieldOutline(h, options.label)
-                ),
-              options.invalid
-                ? field.error(h.div.class("md-date-picker__field-supporting"))?.children(options.error)
-                : field
-                    .description(h.div.class("md-date-picker__field-supporting"))
-                    .children(dateField.pattern.toUpperCase())
-            )
+        props: { invalid: options.invalid, described: true, filled: dateField.inputValue !== "" },
+        view: (field) =>
+          textFieldFrame(h, field, {
+            style: "outlined",
+            label: () => [options.label],
+            classes: ["md-text-field--full-width", "md-date-picker__field"],
+            body: [
+              dateField.input(
+                field.control(
+                  (options.ref === undefined ? h.input : h.input.ref(options.ref))
+                    .class("md-text-field__input")
+                    .attrs({ placeholder: dateField.pattern.toUpperCase() })
+                    .on("change", onTyped(options.locale, options.onCommit))
+                )
+              )
+            ],
+            supporting: textFieldSupporting(h, field, {
+              text: dateField.pattern.toUpperCase(),
+              error: options.invalid ? options.error : undefined
+            })
+          })
       })
   })
 
@@ -1212,7 +1326,9 @@ export const DatePickerDialog = Html.component({
             dialog.viewport(h.div.class("md-date-picker-dialog__viewport")).children(
               dialog
                 .popup(
-                  h.div.class("md-date-picker-dialog__popup").attr("aria-label", labelsOf(h.props.labels).selectDate)
+                  h.div
+                    .class("md-date-picker-dialog__popup")
+                    .attrs({ "aria-label": labelsOf(h.props.labels, h.props.locale).selectDate, lang: h.props.locale })
                 )
                 .children(
                   DatePicker(h, {
@@ -1395,7 +1511,7 @@ export const DateRangePicker = Html.component({
   },
   view: (h, model) => {
     const props = h.props
-    const labels = labelsOf(props.labels)
+    const labels = labelsOf(props.labels, props.locale)
     const locale = props.locale
     const unavailable = unavailableSet(props.unavailable)
 
@@ -1407,7 +1523,7 @@ export const DateRangePicker = Html.component({
           (model.typedStart !== null && DateTime.isLessThan(model.typedEnd, model.typedStart)))
       return h.div
         .class("md-date-picker", "md-date-range-picker")
-        .attrs({ "data-mode": "input" })
+        .attrs({ "data-mode": "input", lang: locale })
         .children(
           h.div.class("md-date-picker__header", "md-date-picker__header--input").children(
             h.span.class("md-date-picker__supporting-text").children(labels.selectDates),
@@ -1426,24 +1542,23 @@ export const DateRangePicker = Html.component({
             )
           ),
           h.div.class("md-date-picker__input-section", "md-date-picker__input-section--range").children(
-            RangeInputField(h, {
+            DateInputField(h, {
               key: "start",
               label: labels.startDate,
               value: model.typedStart,
               locale,
               invalid: startInvalid,
-              error: labels.invalidDate,
-              start: true,
+              error: invalidText(labels, model.typedStart, locale),
+              ref: RangeStartInput,
               onCommit: (date) => DateRangePickerMessage.CommittedStartField({ date })
             }),
-            RangeInputField(h, {
+            DateInputField(h, {
               key: "end",
               label: labels.endDate,
               value: model.typedEnd,
               locale,
               invalid: endInvalid,
-              error: labels.invalidDate,
-              start: false,
+              error: invalidText(labels, model.typedEnd, locale),
               onCommit: (date) => DateRangePickerMessage.CommittedEndField({ date })
             })
           ),
@@ -1492,7 +1607,7 @@ export const DateRangePicker = Html.component({
               : formatRangeHeadline(model.draft.start, model.draft.end, locale, labels)
         return h.div
           .class("md-date-picker", "md-date-range-picker")
-          .attrs({ "data-mode": "calendar" })
+          .attrs({ "data-mode": "calendar", lang: locale })
           .children(
             h.div.class("md-date-range-picker__header").children(
               h.div.class("md-date-range-picker__top-bar").children(
@@ -1581,55 +1696,6 @@ export const DateRangePicker = Html.component({
     })
   }
 })
-
-/** One end of the range input: an outlined date field. */
-const RangeInputField = <M>(
-  h: Html.H<M>,
-  options: {
-    readonly key: string
-    readonly label: string
-    readonly value: DateTime.Utc | null
-    readonly locale: string | undefined
-    readonly invalid: boolean
-    readonly error: string
-    readonly start: boolean
-    readonly onCommit: (date: DateTime.Utc | null) => M
-  }
-) =>
-  Field(h, {
-    key: options.key,
-    props: { invalid: options.invalid, described: true },
-    view: (field) =>
-      DateField(h, {
-        key: options.key,
-        props: { value: options.value, locale: options.locale },
-        onEmit: { Committed: ({ date }) => options.onCommit(date) },
-        view: (dateField) =>
-          field
-            .root(OutlinedField(h))
-            .children(
-              h.div
-                .class("md-date-picker__field-container")
-                .children(
-                  dateField.input(
-                    field.control(
-                      (options.start ? h.input.ref(RangeStartInput) : h.input)
-                        .class("md-date-picker__field-input")
-                        .attrs({ placeholder: dateField.pattern.toUpperCase() })
-                        .on("change", onTyped(options.locale, options.onCommit))
-                    )
-                  ),
-                  field.label(h.label.class("md-date-picker__field-label")).children(options.label),
-                  fieldOutline(h, options.label)
-                ),
-              options.invalid
-                ? field.error(h.div.class("md-date-picker__field-supporting"))?.children(options.error)
-                : field
-                    .description(h.div.class("md-date-picker__field-supporting"))
-                    .children(dateField.pattern.toUpperCase())
-            )
-      })
-  })
 
 // ---------------------------------------------------------------------------
 // DateRangePickerDialog
@@ -1720,7 +1786,9 @@ export const DateRangePickerDialog = Html.component({
             dialog.viewport(h.div.class("md-date-picker-dialog__viewport")).children(
               dialog
                 .popup(
-                  h.div.class("md-date-picker-dialog__popup").attr("aria-label", labelsOf(h.props.labels).selectDates)
+                  h.div
+                    .class("md-date-picker-dialog__popup")
+                    .attrs({ "aria-label": labelsOf(h.props.labels, h.props.locale).selectDates, lang: h.props.locale })
                 )
                 .children(
                   DateRangePicker(h, {
@@ -1959,7 +2027,7 @@ export const DockedDatePicker = Html.component({
   },
   view: (h, model) => {
     const props = h.props
-    const labels = labelsOf(props.labels)
+    const labels = labelsOf(props.labels, props.locale)
     const locale = props.locale
     const label = props.label ?? labels.date
     const unavailable = unavailableSet(props.unavailable)
@@ -1967,32 +2035,33 @@ export const DockedDatePicker = Html.component({
     const years = dockedYears(props)
     const shownMonth = monthIndexOf(model.month)
     const shownYear = yearOf(model.month)
-    return Field(h, {
-      props: { disabled: props.disabled === true, described: true },
-      view: (field) =>
-        KitDatePicker(h, {
-          props: {
-            value: model.open ? model.draft : props.value,
-            open: model.open,
-            month: model.month,
-            today: props.today,
-            min: props.min,
-            max: props.max,
-            firstDayOfWeek: props.firstDayOfWeek,
-            locale,
-            disabled: field.disabled,
-            anchor: fieldId,
-            // 27dp under the 56dp field, aligned with its start.
-            sideOffset: 27,
-            align: "start"
-          },
-          onEmit: {
-            Picked: ({ date }) => DockedDatePickerMessage.PickedPicker({ date }),
-            RequestedOpen: () => DockedDatePickerMessage.RequestedOpenPicker(),
-            RequestedClose: ({ reason }) => DockedDatePickerMessage.RequestedClosePicker({ reason }),
-            RequestedMonth: ({ month }) => DockedDatePickerMessage.RequestedMonthPicker({ month })
-          },
-          view: (datePicker) => {
+    return KitDatePicker(h, {
+      props: {
+        value: model.open ? model.draft : props.value,
+        open: model.open,
+        month: model.month,
+        today: props.today,
+        min: props.min,
+        max: props.max,
+        firstDayOfWeek: props.firstDayOfWeek,
+        locale,
+        disabled: props.disabled === true,
+        anchor: fieldId,
+        // 27dp under the 56dp field, aligned with its start.
+        sideOffset: 27,
+        align: "start"
+      },
+      onEmit: {
+        Picked: ({ date }) => DockedDatePickerMessage.PickedPicker({ date }),
+        RequestedOpen: () => DockedDatePickerMessage.RequestedOpenPicker(),
+        RequestedClose: ({ reason }) => DockedDatePickerMessage.RequestedClosePicker({ reason }),
+        RequestedMonth: ({ month }) => DockedDatePickerMessage.RequestedMonthPicker({ month })
+      },
+      view: (datePicker) =>
+        // Inside the picker, so the field reads as filled while its input holds text.
+        Field(h, {
+          props: { disabled: props.disabled === true, described: true, filled: datePicker.inputValue !== "" },
+          view: (field) => {
             const [month] = datePicker.months
             const narrow = narrowWeekdays(datePicker.weekdays, locale)
             const option = (
@@ -2033,7 +2102,9 @@ export const DockedDatePicker = Html.component({
             const slot = h.span.class("md-date-picker__slot")
             const monthGroup = h.div.class("md-date-picker__menu-group").children(
               model.view === "day"
-                ? datePicker.previous(IconButton(h, { icon: "chevron_left", label: labels.previousMonth }))
+                ? datePicker.previous(
+                    IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                  )
                 : slot,
               MenuButton(h)
                 .ref(MonthMenu)
@@ -2049,12 +2120,12 @@ export const DockedDatePicker = Html.component({
                   menuArrow(h)
                 ),
               model.view === "day"
-                ? datePicker.next(IconButton(h, { icon: "chevron_right", label: labels.nextMonth }))
+                ? datePicker.next(IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true }))
                 : slot
             )
             const yearGroup = h.div.class("md-date-picker__menu-group").children(
               model.view === "day"
-                ? IconButton(h, { icon: "chevron_left", label: labels.previousYear })
+                ? IconButton(h, { icon: "chevron_left", label: labels.previousYear, directional: true })
                     .attr("disabled", props.min !== undefined && shownYear <= yearOf(props.min) ? "" : undefined)
                     .on("click", DockedDatePickerMessage.ClickedPreviousYear())
                 : slot,
@@ -2072,168 +2143,178 @@ export const DockedDatePicker = Html.component({
                   menuArrow(h)
                 ),
               model.view === "day"
-                ? IconButton(h, { icon: "chevron_right", label: labels.nextYear })
+                ? IconButton(h, { icon: "chevron_right", label: labels.nextYear, directional: true })
                     .attr("disabled", props.max !== undefined && shownYear >= yearOf(props.max) ? "" : undefined)
                     .on("click", DockedDatePickerMessage.ClickedNextYear())
                 : slot
             )
-            return h.div.class("md-docked-date-picker").children(
-              field.root(field.focusWithin(OutlinedField(h).class("md-date-picker__field--docked"))).children(
-                h.div
-                  .class("md-date-picker__field-container")
-                  .attr("id", fieldId)
-                  .children(
+            return h.div
+              .class("md-docked-date-picker")
+              .attr("lang", locale)
+              .children(
+                textFieldFrame(h, field, {
+                  style: "outlined",
+                  label: () => [label],
+                  classes: ["md-text-field--full-width", "md-date-picker__field"],
+                  wrapRoot: field.focusWithin,
+                  containerId: fieldId,
+                  body: [
                     datePicker.input(
                       field.control(
                         h.input
-                          .class("md-date-picker__field-input")
+                          .class("md-text-field__input")
                           .attrs({ placeholder: datePicker.pattern.toUpperCase() })
                           .on(
                             "change",
                             onTyped(locale, (date) => DockedDatePickerMessage.PickedPicker({ date }))
                           )
                       )
-                    ),
-                    datePicker.trigger(
-                      IconButton(h, { icon: "calendar_today", label: labels.openCalendar }).class(
-                        "md-date-picker__field-trailing"
-                      )
-                    ),
-                    field.label(h.label.class("md-date-picker__field-label")).children(label),
-                    fieldOutline(h, label)
-                  ),
-                field
-                  .description(h.div.class("md-date-picker__field-supporting"))
-                  .children(props.supportingText ?? datePicker.pattern.toUpperCase()),
-                datePicker.positioner(h.div.class("md-docked-date-picker__positioner")).children(
-                  datePicker
-                    .popup(
-                      h.div
-                        .class("md-docked-date-picker__popup")
-                        .attr("aria-label", label)
-                        .on(
-                          "keydown",
-                          ({ key, shift }) =>
-                            shift && key.toLowerCase() === "m"
-                              ? DockedDatePickerMessage.PressedShortcut({ view: "month" })
-                              : shift && key.toLowerCase() === "y"
-                                ? DockedDatePickerMessage.PressedShortcut({ view: "year" })
-                                : undefined,
-                          { preventDefault: true }
-                        )
                     )
-                    .children(
+                  ],
+                  trailing: h.span.class("md-text-field__trailing").children(
+                    // The text field's own trailing icon button, as TextField's actions are.
+                    datePicker.trigger(
+                      FieldIconButton(h, {
+                        icon: "calendar_today",
+                        ariaLabel: labels.openCalendar,
+                        disabled: props.disabled === true
+                      }).class("md-date-picker__field-trailing")
+                    )
+                  ),
+                  supporting: textFieldSupporting(h, field, {
+                    text: props.supportingText ?? datePicker.pattern.toUpperCase()
+                  }),
+                  after: [
+                    datePicker.positioner(h.div.class("md-docked-date-picker__positioner")).children(
                       datePicker
-                        .root(
+                        .popup(
                           h.div
-                            .class("md-docked-date-picker__body")
-                            .attrs({ "data-view": model.view, "data-motion": motionAttr(model.motion) })
+                            .class("md-docked-date-picker__popup")
+                            .attr("aria-label", label)
+                            .on(
+                              "keydown",
+                              ({ key, shift }) =>
+                                shift && key.toLowerCase() === "m"
+                                  ? DockedDatePickerMessage.PressedShortcut({ view: "month" })
+                                  : shift && key.toLowerCase() === "y"
+                                    ? DockedDatePickerMessage.PressedShortcut({ view: "year" })
+                                    : undefined,
+                              { preventDefault: true }
+                            )
                         )
                         .children(
-                          h.div
-                            .class("md-docked-date-picker__selection")
-                            .attr("data-view", model.view)
-                            .children(monthGroup, yearGroup),
-                          model.view === "day"
-                            ? // As tall as the month's weeks, which CSS eases between.
+                          datePicker
+                            .root(
                               h.div
-                                .class("md-docked-date-picker__calendar")
-                                .style({ "--_weeks": String(month.weeks.length) })
-                                .children(
-                                  month.heading(h.span.class("md-visually-hidden")).children(month.title),
-                                  month
-                                    .grid(
-                                      h.table
-                                        .class("md-date-picker__grid")
-                                        .key(keyOf(month.month))
-                                        .attr("data-motion", motionAttr(model.motion))
-                                    )
+                                .class("md-docked-date-picker__body")
+                                .attrs({ "data-view": model.view, "data-motion": motionAttr(model.motion) })
+                            )
+                            .children(
+                              h.div
+                                .class("md-docked-date-picker__selection")
+                                .attr("data-view", model.view)
+                                .children(monthGroup, yearGroup),
+                              model.view === "day"
+                                ? // As tall as the month's weeks, which CSS eases between.
+                                  h.div
+                                    .class("md-docked-date-picker__calendar")
+                                    .style({ "--_weeks": String(month.weeks.length) })
                                     .children(
-                                      h.thead(
-                                        h.tr.class("md-date-picker__weekdays").children(
-                                          datePicker.weekdays.map((_, index) =>
-                                            datePicker
-                                              .weekday({
-                                                element: h.th
-                                                  .class("md-date-picker__weekday")
-                                                  .attr("title", datePicker.weekdays[index]!.long),
-                                                index
-                                              })
-                                              .children(narrow[index] ?? "")
-                                          )
+                                      month.heading(h.span.class("md-visually-hidden")).children(month.title),
+                                      month
+                                        .grid(
+                                          h.table
+                                            .class("md-date-picker__grid")
+                                            .key(keyOf(month.month))
+                                            .attr("data-motion", motionAttr(model.motion))
                                         )
-                                      ),
-                                      h.tbody(
-                                        month.weeks.map((week) =>
-                                          h.tr.key(keyOf(week[0]!)).children(
-                                            week.map((date) =>
-                                              month
-                                                .cell({ element: h.td.class("md-date-picker__cell"), date })
-                                                .children(
+                                        .children(
+                                          h.thead(
+                                            h.tr.class("md-date-picker__weekdays").children(
+                                              datePicker.weekdays.map((_, index) =>
+                                                datePicker
+                                                  .weekday({
+                                                    element: h.th
+                                                      .class("md-date-picker__weekday")
+                                                      .attr("title", datePicker.weekdays[index]!.long),
+                                                    index
+                                                  })
+                                                  .children(narrow[index] ?? "")
+                                              )
+                                            )
+                                          ),
+                                          h.tbody(
+                                            month.weeks.map((week) =>
+                                              h.tr.key(keyOf(week[0]!)).children(
+                                                week.map((date) =>
                                                   month
-                                                    .day({
-                                                      element: h.button
-                                                        .class("md-date-picker__day", "md-interactive")
-                                                        .on(
-                                                          "keydown",
-                                                          ({ key }) =>
-                                                            key === "Enter"
-                                                              ? DockedDatePickerMessage.PressedEnterOnDay({ date })
-                                                              : undefined,
-                                                          { preventDefault: true }
-                                                        ),
-                                                      date,
-                                                      unavailable: unavailable.has(keyOf(date))
-                                                    })
-                                                    .children(...dayContent(h, date, locale))
+                                                    .cell({ element: h.td.class("md-date-picker__cell"), date })
+                                                    .children(
+                                                      month
+                                                        .day({
+                                                          element: h.button
+                                                            .class("md-date-picker__day", "md-interactive")
+                                                            .on(
+                                                              "keydown",
+                                                              ({ key }) =>
+                                                                key === "Enter"
+                                                                  ? DockedDatePickerMessage.PressedEnterOnDay({ date })
+                                                                  : undefined,
+                                                              { preventDefault: true }
+                                                            ),
+                                                          date,
+                                                          unavailable: unavailable.has(keyOf(date))
+                                                        })
+                                                        .children(...dayContent(h, date, locale))
+                                                    )
                                                 )
+                                              )
                                             )
                                           )
                                         )
-                                      )
                                     )
-                                )
-                            : h.div
-                                .key(model.view)
-                                .class("md-docked-date-picker__list")
-                                .onMount(CenterSelected())
-                                .attrs({
-                                  role: "listbox",
-                                  "aria-label": model.view === "month" ? labels.month : labels.year
-                                })
-                                .children(
-                                  model.view === "month"
-                                    ? Array.from({ length: 12 }, (_, index) =>
-                                        option(
-                                          `m${index}`,
-                                          index,
-                                          index === shownMonth,
-                                          monthName(index, locale, "long"),
-                                          DockedDatePickerMessage.ClickedMonth({ month: index })
-                                        )
-                                      )
-                                    : Array.from({ length: years.last - years.first + 1 }, (_, index) =>
-                                        option(
-                                          `y${index}`,
-                                          index,
-                                          years.first + index === shownYear,
-                                          yearName(years.first + index, locale),
-                                          DockedDatePickerMessage.ClickedYear({ year: years.first + index })
-                                        )
-                                      )
-                                ),
-                          model.view === "day"
-                            ? Actions(h, {
-                                labels,
-                                onCancel: DockedDatePickerMessage.ClickedCancel(),
-                                onConfirm: DockedDatePickerMessage.ClickedConfirm()
-                              })
-                            : null
+                                : h.div
+                                    .key(model.view)
+                                    .class("md-docked-date-picker__list")
+                                    .onMount(CenterSelected())
+                                    .attrs({
+                                      role: "listbox",
+                                      "aria-label": model.view === "month" ? labels.month : labels.year
+                                    })
+                                    .children(
+                                      model.view === "month"
+                                        ? Array.from({ length: 12 }, (_, index) =>
+                                            option(
+                                              `m${index}`,
+                                              index,
+                                              index === shownMonth,
+                                              monthName(index, locale, "long"),
+                                              DockedDatePickerMessage.ClickedMonth({ month: index })
+                                            )
+                                          )
+                                        : Array.from({ length: years.last - years.first + 1 }, (_, index) =>
+                                            option(
+                                              `y${index}`,
+                                              index,
+                                              years.first + index === shownYear,
+                                              yearName(years.first + index, locale),
+                                              DockedDatePickerMessage.ClickedYear({ year: years.first + index })
+                                            )
+                                          )
+                                    ),
+                              model.view === "day"
+                                ? Actions(h, {
+                                    labels,
+                                    onCancel: DockedDatePickerMessage.ClickedCancel(),
+                                    onConfirm: DockedDatePickerMessage.ClickedConfirm()
+                                  })
+                                : null
+                            )
                         )
                     )
-                )
+                  ]
+                })
               )
-            )
           }
         })
     })

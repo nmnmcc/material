@@ -19,8 +19,7 @@ const dot = (moved: boolean) => ({
   borderRadius: "50%",
   backgroundColor: "var(--md-sys-color-primary)",
   transform: moved ? "translateX(192px)" : "none",
-  transition:
-    "transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial)"
+  transition: "transform var(--md-motion-default-spatial)"
 })
 
 export const Example = Html.component({

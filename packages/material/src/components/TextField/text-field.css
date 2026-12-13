@@ -1,6 +1,6 @@
 /*
  * Text fields — https://m3.material.io/components/text-fields/specs
- * Parts: md-text-field and __container, __active-indicator, __outline,
+ * Parts: md-text-field and __container, __active-indicator, __outline, __notch,
  *   __label, __floating-label, __leading, __trailing, __body, __input,
  *   __prefix, __suffix, __supporting, __counter
  * State: data-focused, data-filled, data-invalid, data-disabled
@@ -31,6 +31,10 @@
   --_supporting-color: var(--md-sys-color-on-surface-variant);
   --_caret-color: var(--md-sys-color-primary);
   --_state-layer-opacity: 0;
+
+  /* Motion. The stroke thickens on the fast spatial spring and recolors on
+   * the fast effects spring, as Compose's text field does, in both styles. */
+  --_stroke-motion: border-width var(--md-motion-fast-spatial), border-color var(--md-motion-fast-effects);
 
   box-sizing: border-box;
   display: inline-flex;
@@ -68,8 +72,7 @@
   box-sizing: border-box;
   background-color: var(--_container-color);
   cursor: text;
-  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
-    var(--md-sys-motion-spring-fast-effects);
+  transition: background-color var(--md-motion-fast-effects);
 }
 
 .md-text-field--with-leading .md-text-field__container {
@@ -118,97 +121,76 @@
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 2;
-  block-size: var(--_indicator-height);
-  background-color: var(--_indicator-color);
+  /* A stroke like the outline's, so both styles share its motion. */
+  border-block-end: var(--_indicator-height) solid var(--_indicator-color);
   pointer-events: none;
-  transition:
-    block-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: var(--_stroke-motion);
 }
 
 /* ---------- Outline (outlined) ----------
- * Start, notch and end; the notch's top edge is two halves that part from the
- * centre. No spatial spring here: borders snap to whole pixels, so an
- * overshoot would flicker, and a scale below zero would mirror.
+ * One element draws the whole rounded outline, so the stroke is a single
+ * shape at any sub-pixel offset: pieces that met at a fractional pixel would
+ * antialias to a hairline, and rounded and square pieces rasterize the same
+ * edge to different depths. The notch is cut out of its top edge with a
+ * clip-path, not a mask, which Chromium resamples at fractional scales. Every
+ * clip edge but the notch's two lies 4px outside the box, clear of the stroke.
+ *
+ * The notch is --_notch-width wide (the label and 4dp each side, measured by
+ * NotchWidth) and opens from its centre by that width times --_notch, as
+ * Compose cuts its outline by the label's width times the label's progress.
  */
 .md-text-field__outline {
+  --_notch: 0;
+  --_notch-gap: calc(var(--_notch-width, 0px) * clamp(0, var(--_notch), 1));
+  --_notch-from: calc(12px + (var(--_notch-width, 0px) - var(--_notch-gap)) / 2);
+  --_notch-to: calc(12px + (var(--_notch-width, 0px) + var(--_notch-gap)) / 2);
+
   position: absolute;
   inset: 0;
   z-index: 2;
-  display: flex;
-  pointer-events: none;
-  direction: inherit;
-}
-
-.md-text-field__outline-start,
-.md-text-field__outline-end {
   box-sizing: border-box;
   border: var(--_outline-width) solid var(--_outline-color);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  pointer-events: none;
+  clip-path: polygon(
+    -4px -4px,
+    var(--_notch-from) -4px,
+    var(--_notch-from) 8px,
+    var(--_notch-to) 8px,
+    var(--_notch-to) -4px,
+    calc(100% + 4px) -4px,
+    calc(100% + 4px) calc(100% + 4px),
+    -4px calc(100% + 4px)
+  );
   transition:
-    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    --_notch var(--md-motion-fast-spatial),
+    var(--_stroke-motion);
 }
 
-.md-text-field__outline-start {
-  flex: none;
-  inline-size: 12px;
-  border-inline-end: none;
-  border-start-start-radius: var(--md-sys-shape-corner-extra-small);
-  border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+.md-text-field__outline:dir(rtl) {
+  --_notch-from: calc(100% - 12px - (var(--_notch-width, 0px) + var(--_notch-gap)) / 2);
+  --_notch-to: calc(100% - 12px - (var(--_notch-width, 0px) - var(--_notch-gap)) / 2);
 }
 
-.md-text-field__outline-end {
-  flex: 1 1 0;
-  border-inline-start: none;
-  border-start-end-radius: var(--md-sys-shape-corner-extra-small);
-  border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+/* How open the notch is, 0 to 1, on the label's spring; clamped where used,
+ * since the spring overshoots. */
+@property --_notch {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
-.md-text-field__outline-notch {
-  position: relative;
-  box-sizing: border-box;
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  max-inline-size: calc(100% - 24px);
-  padding-inline: 4px;
-  border-block-end: var(--_outline-width) solid var(--_outline-color);
-  transition:
-    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-}
-
-.md-text-field__outline-notch::before,
-.md-text-field__outline-notch::after {
-  content: "";
+/* The floating label's place on the top edge, 12dp in, with 4dp each side:
+ * its width is the notch's. */
+.md-text-field__notch {
   position: absolute;
   inset-block-start: 0;
-  inline-size: 50%;
-  /* A border, like the rest of the outline, so both round alike. */
-  border-block-start: var(--_outline-width) solid var(--_outline-color);
-  /* Closing waits for the label to leave the line. */
-  transition:
-    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard)
-      var(--md-sys-motion-duration-short1),
-    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-}
-
-.md-text-field__outline-notch::before {
-  inset-inline-start: 0;
-  transform-origin: left center;
-}
-
-.md-text-field__outline-notch::after {
-  inset-inline-end: 0;
-  transform-origin: right center;
-}
-
-.md-text-field__outline-notch:dir(rtl)::before {
-  transform-origin: right center;
-}
-
-.md-text-field__outline-notch:dir(rtl)::after {
-  transform-origin: left center;
+  inset-inline-start: 12px;
+  z-index: 2;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 24px);
+  padding-inline: 4px;
+  pointer-events: none;
 }
 
 /* ---------- Label ---------- */
@@ -234,8 +216,8 @@
   pointer-events: none;
   transform-origin: left top;
   transition:
-    transform var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    transform var(--md-motion-fast-spatial),
+    color var(--md-motion-fast-effects);
 }
 
 .md-text-field__label-text:dir(rtl),
@@ -313,16 +295,8 @@
   transform: translate(calc((16px - var(--_start)) * var(--_dir)), -24px) scale(0.75);
 }
 
-:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
-  .md-text-field__outline-notch::before,
-:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
-  .md-text-field__outline-notch::after {
-  transform: scaleX(0);
-  /* Opening runs ahead of the label. */
-  transition:
-    transform var(--md-sys-motion-duration-short1) linear,
-    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float) .md-text-field__outline {
+  --_notch: 1;
 }
 
 /* ---------- Icons ---------- */
@@ -353,7 +327,7 @@
 }
 
 .md-text-field__icon {
-  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: color var(--md-motion-fast-effects);
 }
 
 /* The slot ignores the pointer so the field takes it; the button doesn't.
@@ -392,8 +366,7 @@
   color: transparent;
   opacity: 1;
   cursor: pointer;
-  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
-    var(--md-sys-motion-spring-fast-effects);
+  transition: background-color var(--md-motion-fast-effects);
 }
 
 .md-text-field--picker .md-text-field__input::-webkit-calendar-picker-indicator:hover {
@@ -459,7 +432,7 @@
   color: var(--_placeholder-color);
   -webkit-text-fill-color: var(--_placeholder-color);
   opacity: 0;
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 :is(.md-text-field[data-focused], .md-text-field--no-label) .md-text-field__input::placeholder {
@@ -488,7 +461,7 @@ textarea.md-text-field__input {
   white-space: nowrap;
   color: var(--_affix-color);
   opacity: 0;
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 .md-text-field__prefix {
@@ -550,6 +523,10 @@ textarea.md-text-field__input {
   }
 }
 
+/* 3dp in both styles. The filled field's tokens disagree, with
+ * focus.active-indicator.height 2 against focus.active-indicator.thickness and
+ * text-fields.focused.indicator.thickness 3; the spec's diagram draws 3dp
+ * (6px against a 112px, 56dp container in specs-02.png). */
 .md-text-field[data-focused] {
   --_indicator-height: 3px;
   --_outline-width: 3px;
@@ -611,14 +588,6 @@ textarea.md-text-field__input {
 }
 
 /* ---------- Accessibility ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .md-text-field__label-text,
-  .md-text-field__floating-label,
-  .md-text-field__outline-notch::before,
-  .md-text-field__outline-notch::after {
-    transition: none;
-  }
-}
 
 @media (forced-colors: active) {
   .md-text-field {

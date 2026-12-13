@@ -16,7 +16,7 @@
   inset: 0;
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-side-sheet__scrim[data-swiping] {
@@ -28,8 +28,7 @@
 }
 
 .md-side-sheet__scrim[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* ---------- Viewport ---------- */
@@ -70,6 +69,8 @@
 .md-side-sheet {
   --_radius: var(--md-sys-shape-corner-large);
   position: relative;
+  /* Keeps the edge extension (::after) above the sheet's own surface. */
+  isolation: isolate;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -98,7 +99,7 @@
   /* The viewport's width follows the sheet's: a percentage here would feed on itself. */
   max-width: 400px;
   background-color: var(--md-sys-color-surface);
-  transition: margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: margin var(--md-motion-default-spatial);
 }
 
 /* A divider on the edge facing the content. */
@@ -120,14 +121,13 @@
 }
 
 .md-side-sheet--standard[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+  transition: margin var(--md-motion-fast-spatial);
 }
 
 .md-side-sheet--modal {
   background-color: var(--md-sys-color-surface-container-low);
   box-shadow: var(--md-sys-elevation-level1);
-  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: transform var(--md-motion-default-spatial);
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
 }
 
@@ -142,21 +142,24 @@
   border-end-end-radius: var(--_radius);
 }
 
-/* The spring overshoots: the surface continues past the window edge so no gap opens. */
+/* The spring overshoots: the surface continues past the window edge so no
+ * gap opens. It starts 2px inside the sheet, under the content: an extension
+ * that only touches the edge leaves a hairline at a fractional offset. */
 .md-side-sheet:not(.md-side-sheet--detached)::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset-block: 0;
-  width: 96px;
+  width: calc(96px + 2px);
   background-color: inherit;
 }
 
 .md-side-sheet--end::after {
-  inset-inline-start: 100%;
+  inset-inline-start: calc(100% - 2px);
 }
 
 .md-side-sheet--start::after {
-  inset-inline-end: 100%;
+  inset-inline-end: calc(100% - 2px);
 }
 
 .md-side-sheet--modal.md-side-sheet--detached {
@@ -171,8 +174,7 @@
 }
 
 .md-side-sheet--modal[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+  transition: transform var(--md-motion-fast-spatial);
 }
 
 /* ---------- Header: the headline 24dp from the top and start ---------- */
@@ -253,7 +255,7 @@
 @media (prefers-reduced-motion: reduce) {
   .md-side-sheet--modal,
   .md-side-sheet--modal[data-ending-style] {
-    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    transition: opacity var(--md-motion-fast-effects);
   }
   .md-side-sheet--modal:is([data-starting-style], [data-ending-style]) {
     transform: translateX(var(--drawer-swipe-movement-x, 0px));

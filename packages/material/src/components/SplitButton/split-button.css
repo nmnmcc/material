@@ -85,9 +85,9 @@
   translate: calc(-1 * var(--_chevron-offset)) 0;
   rotate: 0deg;
   transition:
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    rotate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    translate var(--md-motion-fast-spatial),
+    rotate var(--md-motion-default-spatial),
+    font-variation-settings var(--md-motion-fast-effects);
 }
 .md-split-button__chevron:dir(rtl) {
   translate: var(--_chevron-offset) 0;

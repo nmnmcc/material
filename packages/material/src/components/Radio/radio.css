@@ -60,7 +60,7 @@
   width: 20px;
   height: 20px;
   color: var(--_icon-color);
-  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: color var(--md-motion-fast-effects);
 }
 
 .md-radio__ring,
@@ -79,8 +79,8 @@
   inset: 5px;
   background-color: currentColor;
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    scale var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
 }
 
 .md-radio__dot:is([data-starting-style], [data-ending-style]) {

@@ -71,10 +71,29 @@ layer(Gallery.layer)("BottomAppBar conformance", (it) => {
       const bar = yield* g.box(`${frame} .md-bottom-app-bar`)
       const box = yield* g.box(frame)
       assert.strictEqual(bar.y + bar.height, box.y + box.height)
-      // No overshoot: a spring that passes its target would lift the bar off
-      // the bottom edge as it returns and show the content under it.
-      const motion = yield* g.style(`${frame} .md-bottom-app-bar`, ["transition-timing-function"])
-      assert.match(motion["transition-timing-function"], /^cubic-bezier/)
+      // It springs back on Compose's fast spatial spring with its offset held
+      // within the bar's height, as Compose's coerceIn holds it: sampled every
+      // frame on the way up, with motion on, it moves yet never lifts off the
+      // bottom edge to show the content under it.
+      yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
+      yield* scroll(300)
+      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      const travel = yield* Effect.promise(() =>
+        g.page.locator(frame).evaluate(async (el) => {
+          const surface = el.querySelector(".md-bottom-app-bar")!
+          const below = () => surface.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom
+          el.scrollTo({ top: 200, behavior: "instant" })
+          const samples: Array<number> = []
+          const end = performance.now() + 700
+          while (performance.now() < end) {
+            await new Promise(requestAnimationFrame)
+            samples.push(below())
+          }
+          return { lowest: Math.max(...samples), highest: Math.min(...samples) }
+        })
+      )
+      assert.isAbove(travel.lowest, 10, "the bar slides rather than jumps")
+      assert.isAtLeast(travel.highest, -0.5, "the bar never lifts off the bottom edge")
       // The top bar of the same page fills as the content scrolls under it.
       const top = yield* g.style(`${frame} .md-top-app-bar__surface`, ["background-color"])
       assert.strictEqual(hex(top["background-color"]), "#f3edf7")

@@ -69,9 +69,9 @@
   text-decoration: none;
   list-style: none;
   transition:
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    box-shadow var(--md-motion-fast-effects);
 }
 
 @media (hover: hover) {
@@ -439,7 +439,7 @@ label.md-list-item {
 label.md-list-item:has(:focus-visible) {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: var(--md-focus-ring-offset);
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+  animation: var(--md-focus-ring-animation);
 }
 
 /* ---------- Dividers, at the bottom of each row but the last ---------- */
@@ -583,8 +583,8 @@ label.md-list-item:has(:focus-visible) {
   border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface);
   transition:
-    rotate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    rotate var(--md-motion-default-spatial),
+    background-color var(--md-motion-fast-effects);
 }
 
 .md-list-item[data-panel-open] .md-list-item__expand,
@@ -597,7 +597,7 @@ label.md-list-item:has(:focus-visible) {
   box-sizing: border-box;
   height: var(--accordion-panel-height, auto);
   overflow: hidden;
-  transition: height var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: height var(--md-motion-default-spatial);
 }
 
 .md-list-accordion-item__panel[hidden]:not([hidden="until-found"]) {
@@ -655,7 +655,7 @@ label.md-list-item:has(:focus-visible) {
   position: relative;
   z-index: 1;
   translate: calc(var(--_offset) + var(--_movement)) 0;
-  transition: translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: translate var(--md-motion-default-spatial);
 }
 
 .md-list-swipe__item > .md-list-item {
@@ -677,7 +677,7 @@ label.md-list-item:has(:focus-visible) {
   /* How far the row has moved, less the 2dp gap before it. */
   width: max(0px, calc(var(--_direction) * (var(--_offset) + var(--_movement)) - 2px));
   overflow: hidden;
-  transition: width var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: width var(--md-motion-default-spatial);
 }
 
 .md-list-swipe[data-swiping] :is(.md-list-swipe__item, .md-list-swipe__actions) {
@@ -729,8 +729,8 @@ label.md-list-item:has(:focus-visible) {
   color: var(--_action-content-color);
   --md-ripple-color: var(--_action-content-color);
   transition:
-    height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    height var(--md-motion-fast-spatial),
+    width var(--md-motion-fast-spatial);
 }
 
 .md-list-swipe__action--tonal {
@@ -745,7 +745,7 @@ label.md-list-item:has(:focus-visible) {
 
 .md-list-swipe__action-container > .md-icon {
   opacity: 0;
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* Wide enough to be a button: a 40dp small round icon button in a 48dp target. */
@@ -763,21 +763,6 @@ label.md-list-item:has(:focus-visible) {
 .md-list-swipe__action:focus-visible > .md-list-swipe__action-container {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-list-item,
-  .md-list-item__expand,
-  .md-list-accordion-item__panel,
-  .md-list-swipe__item,
-  .md-list-swipe__actions,
-  .md-list-swipe__action-container {
-    transition-duration: 0s;
-  }
-
-  label.md-list-item:has(:focus-visible) {
-    animation: none;
-  }
 }
 
 @media (forced-colors: active) {

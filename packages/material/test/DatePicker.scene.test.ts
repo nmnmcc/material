@@ -22,19 +22,41 @@ import {
   parseTypedDate,
   yearRange
 } from "../src/components/DatePicker/DatePicker.ts"
+import { NotchWidth } from "../src/internal/textFieldFrame.ts"
+import { keys as officialKeys, locales as officialWords } from "../src/internal/datePickerStrings.ts"
+import { words as libraryWords } from "../src/internal/datePickerWords.ts"
 import { acknowledgeRipples } from "../src/Testing.ts"
 
+const isNotch = (node: Locator.Node) => node.attrs?.["class"]?.split(" ").includes("md-text-field__notch") === true
+
+/** The `index`th outlined field's notch, which measures its label (a running mount). */
+const notchAt = (index: number): Locator.Locator =>
+  Locator.make(`notch #${index}`, (root) => {
+    const notch = Locator.elements(root).filter(isNotch)[index]
+    return notch === undefined ? [] : [notch]
+  })
+
+/** Acknowledges every ripple, and every date field's notch, as running. */
 const ripples = <
   S extends Parameters<typeof acknowledgeRipples>[0] & { all: (l: Locator.Locator) => ReadonlyArray<unknown> }
 >(
   s: S
-) => acknowledgeRipples(s, s.all(Locator.className("md-ripple")).length)
+) => {
+  let scene = acknowledgeRipples(s, s.all(Locator.className("md-ripple")).length)
+  for (let i = 0; i < s.all(Locator.className("md-text-field__notch")).length; i++) {
+    scene = scene.expectMount(notchAt(i), NotchWidth())
+  }
+  return scene
+}
 
 const day = (month: number, date: number, year = 2025) => DateTime.makeUnsafe({ year, month, day: date })
 const today = day(8, 17)
 const headline = Locator.className("md-date-picker__headline")
 const ok = HtmlLocator.role("button", { name: "OK" })
 const cancel = HtmlLocator.role("button", { name: "Cancel" })
+
+/** The end-date word of a locale, as the range headline shows it. */
+const ends = (locale: string) => formatRangeHeadline(null, null, locale).split(" – ")[1]
 
 const read = (text: string, locale = "en-US") => {
   const date = parseTypedDate(text, locale)
@@ -64,6 +86,47 @@ describe("DatePicker helpers", () => {
     }
     assert.strictEqual(read("17 8 2025", "de-DE"), "2025-08-17")
     for (const text of ["", "8/17/25", "2/30/2025", "817205", "August 17"]) assert.isNull(read(text), text)
+  })
+
+  it("reads typed dates with the date suffixes of Chinese, Japanese and Korean", () => {
+    assert.strictEqual(read("2025年8月17日", "zh-CN"), "2025-08-17")
+    assert.strictEqual(read("2025/08/17", "zh-TW"), "2025-08-17")
+    assert.strictEqual(read("2025年8月17日", "ja-JP"), "2025-08-17")
+    assert.strictEqual(read("2025년 8월 17일", "ko-KR"), "2025-08-17")
+  })
+
+  it("formats the headlines in the locale, with its built-in words", () => {
+    assert.strictEqual(formatHeadline(day(8, 17), "zh-CN"), "8月17日周日")
+    assert.strictEqual(formatRangeHeadline(day(8, 17), null, "zh-CN"), "8月17日 – 结束日期")
+    assert.strictEqual(formatRangeHeadline(null, null, "de-DE"), "Startdatum – Enddatum")
+    assert.strictEqual(formatRangeHeadline(null, null, "ja-JP"), "開始日 – 終了日")
+  })
+
+  it("takes each locale's nearest translation", () => {
+    // Script decides Chinese; region picks among the traditional ones.
+    assert.strictEqual(ends("zh-SG"), "结束日期")
+    assert.strictEqual(ends("zh-Hant"), "結束日期")
+    assert.strictEqual(ends("sr-ME"), "Datum završetka")
+    assert.strictEqual(ends("sr"), "Датум завршетка")
+    // Portuguese outside Brazil reads as Portugal's.
+    assert.strictEqual(ends("pt"), "Data de término")
+    assert.strictEqual(ends("pt-AO"), "Data de fim")
+    // Legacy and macro-language tags.
+    assert.strictEqual(ends("iw"), "תאריך סיום")
+    assert.strictEqual(ends("no"), "Sluttdato")
+    assert.strictEqual(ends("tl"), "Petsa ng pagtatapos")
+    // English variants and languages without a translation stay English.
+    assert.strictEqual(ends("en-GB"), "End date")
+    assert.strictEqual(ends("haw"), "End date")
+  })
+
+  it("has every word for every translated locale", () => {
+    for (const [tag, row] of Object.entries(officialWords)) {
+      assert.strictEqual(row.length, officialKeys.length, tag)
+      assert.isFalse(row.includes(null), tag)
+      assert.isDefined(libraryWords[tag], tag)
+    }
+    assert.deepStrictEqual(Object.keys(libraryWords).toSorted(), Object.keys(officialWords).toSorted())
   })
 
   it("moves through the year grid and the lists", () => {
@@ -206,7 +269,7 @@ describe("DatePicker", () => {
         .expect(Locator.className("md-date-picker__field"))
         .toExist()
         .childEmit(DateField, "date", { _tag: "Committed", date: day(9, 3) })
-        .expect(Locator.text("Date out of expected range"))
+        .expect(Locator.text("Date not allowed: Sep 3, 2025"))
         .toExist()
         .expect(ok)
         .toBeDisabled()
@@ -369,6 +432,142 @@ describe("DockedDatePicker", () => {
       ripples(s)
         .expect(HtmlLocator.role("button", { name: "Year: 2031" }))
         .toExist()
+    })
+  )
+})
+
+describe("DatePicker localization", () => {
+  const dayLabels = Locator.className("md-date-picker__day-label")
+
+  it.effect("speaks simplified Chinese for zh-CN, with bare day and year numbers", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(DatePicker, { value: day(8, 21), today, locale: "zh-CN" })
+      ripples(s)
+        .expect(Locator.className("md-date-picker"))
+        .toHaveAttribute("lang", "zh-CN")
+        .expect(Locator.text("选择日期", { exact: true }))
+        .toExist()
+        .expect(headline)
+        .toHaveText("8月21日周四")
+        .expect(Locator.className("md-date-picker__menu-label"))
+        .toHaveText("2025年8月")
+        .expect(HtmlLocator.role("button", { name: "上个月" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "切换到文字输入模式" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "确定" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "取消" }))
+        .toExist()
+        .expect(Locator.and(dayLabels, Locator.text("21", { exact: true })))
+        .toHaveCount(1)
+        .expect(Locator.and(dayLabels, Locator.text("日")))
+        .toBeAbsent()
+        .click(Locator.className("md-date-picker__menu-button"))
+        .expectMount(CenterSelected())
+      ripples(s)
+        .expect(Locator.and(Locator.className("md-date-picker__year-label"), Locator.text("2025", { exact: true })))
+        .toHaveCount(1)
+    })
+  )
+
+  it.effect("speaks traditional Chinese for zh-TW and zh-HK", () =>
+    Effect.gen(function* () {
+      for (const locale of ["zh-TW", "zh-HK", "zh-Hant"]) {
+        const s = yield* HtmlScene.make(DatePicker, { value: day(8, 21), today, locale, clearable: true })
+        ripples(s)
+          .expect(Locator.text("選取日期", { exact: true }))
+          .toExist()
+          .expect(HtmlLocator.role("button", { name: "確定" }))
+          .toExist()
+          .expect(HtmlLocator.role("button", { name: "清除" }))
+          .toExist()
+      }
+    })
+  )
+
+  it.effect("labels override the built-in words one by one", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(DatePicker, {
+        value: day(8, 21),
+        today,
+        locale: "zh-CN",
+        labels: { confirm: "好" }
+      })
+      ripples(s)
+        .expect(HtmlLocator.role("button", { name: "好" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "取消" }))
+        .toExist()
+    })
+  )
+
+  it.effect("the range picker and the docked picker speak it too", () =>
+    Effect.gen(function* () {
+      const range = yield* HtmlScene.make(DateRangePicker, { value: null, today, locale: "zh-CN", months: 1 })
+      ripples(range)
+        .expect(Locator.className("md-date-range-picker__headline"))
+        .toHaveText("开始日期 – 结束日期")
+        .expect(HtmlLocator.role("button", { name: "保存" }))
+        .toExist()
+        .expect(Locator.and(dayLabels, Locator.text("17", { exact: true })))
+        .toHaveCount(1)
+      const docked = yield* HtmlScene.make(DockedDatePicker, { value: day(8, 21), today, locale: "zh-CN" })
+      ripples(docked)
+        .expect(Locator.className("md-docked-date-picker"))
+        .toHaveAttribute("lang", "zh-CN")
+        .expect(HtmlLocator.role("button", { name: "打开日历" }))
+        .toExist()
+        .childEmit(KitDatePicker, { _tag: "RequestedOpen", reason: "trigger-press" })
+      ripples(docked)
+        .expect(HtmlLocator.role("button", { name: "月: 八月" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "年: 2025" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "下一年" }))
+        .toExist()
+    })
+  )
+
+  it.effect("speaks German, with CLDR's names for the year and month lists", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(DockedDatePicker, { value: day(8, 21), today, locale: "de-DE" })
+      ripples(s)
+        .expect(HtmlLocator.role("button", { name: "Kalender öffnen" }))
+        .toExist()
+        .childEmit(KitDatePicker, { _tag: "RequestedOpen", reason: "trigger-press" })
+      ripples(s)
+        .expect(HtmlLocator.role("button", { name: "Monat: August" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Vorheriges Jahr" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Abbrechen" }))
+        .toExist()
+    })
+  )
+
+  it.effect("writes Arabic-Indic digits where the locale does, and its error with the date typed", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(DatePicker, {
+        value: day(8, 21),
+        today,
+        locale: "ar-EG",
+        max: day(8, 31),
+        initialMode: "input"
+      })
+      ripples(s)
+        .expect(Locator.className("md-date-picker"))
+        .toHaveAttribute("lang", "ar-EG")
+        .expect(HtmlLocator.role("button", { name: "حسنًا" }))
+        .toExist()
+        .childEmit(DateField, "date", { _tag: "Committed", date: day(9, 3) })
+        .expect(Locator.text("التاريخ غير مسموح به: ٣ سبتمبر ٢٠٢٥"))
+        .toExist()
+        .click(HtmlLocator.role("button", { name: 'التبديل إلى وضع "الإدخال في التقويم"' }))
+        .resolve(HtmlCommand.Focus, { found: true })
+      ripples(s)
+        .expect(Locator.and(dayLabels, Locator.text("٢١", { exact: true })))
+        .toHaveCount(1)
     })
   )
 })

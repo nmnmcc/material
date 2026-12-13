@@ -25,26 +25,30 @@ scheme defines six:
 | `defaultEffects` | Larger fades, such as a scrim                                |
 | `slowEffects`    | Slow fades of large areas                                    |
 
-Spatial springs move things: position, size, corners. Effects springs change
-how they look: color and opacity. Effects springs never overshoot, since an
-opacity above 1 means nothing.
+Spatial springs move things: position, size, corners and the width of a
+stroke, such as a text field's outline thickening on focus. Effects springs
+change how they look: color, opacity and elevation. Effects springs never
+overshoot, since an opacity above 1 means nothing.
 
 ## Springs in CSS
 
 Browsers have no spring timing function, so the library samples each spring
 into a `linear()` easing and the time it takes to settle. Both are system
-tokens: use the easing with its duration and a transition follows the spring.
+tokens, `--md-sys-motion-spring-default-spatial` and
+`--md-sys-motion-spring-default-spatial-duration`, and `--md-motion-<speed>-<role>`
+holds the pair, so a transition names its spring once:
 
 ```css
 .drawer {
   transition:
-    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    translate var(--md-motion-default-spatial),
+    opacity var(--md-motion-default-effects);
 }
 ```
 
 The variables resolve to the theme's scheme, so the same rule follows
-`expressive` or `standard`.
+`expressive` or `standard`. Every component's stylesheet is written this way,
+and a test checks that each property rides a spring of its role.
 
 ::Example{id="guides-motion/schemes"}
 
@@ -114,9 +118,32 @@ and keep the answer in your Model.
 
 - Use a spatial spring for anything that moves or changes size, and an
   effects spring for color and opacity, never the other way round.
-- Always pair an easing token with its `-duration` token: the curve is
-  sampled for that length.
+- Use `--md-motion-<speed>-<role>`, which keeps each easing with its own
+  duration: the curve is sampled for that length.
 - Write durations with the tokens, not in milliseconds, so reduced motion
   applies to your transitions as well.
+- When an overshoot would carry something past where it must stop, such as a
+  bar lifting off the edge it is docked to, keep the spring and clamp what it
+  moves, as Compose does with `coerceIn`. Spring a registered number from 0
+  to 1 and read it through `clamp()`:
+
+  ```css
+  @property --hidden {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+  .bar {
+    transform: translateY(calc(clamp(0, var(--hidden), 1) * 100%));
+    transition: --hidden var(--md-motion-fast-spatial);
+  }
+  .bar[data-hidden] {
+    --hidden: 1;
+  }
+  ```
+
+  The bottom app bar, the toolbar, the search view and the text field's
+  notch all move this way.
+
 - Let one theme choose the scheme for the whole app; mixing schemes on one
   screen reads as inconsistency.

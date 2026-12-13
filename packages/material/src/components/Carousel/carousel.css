@@ -82,8 +82,7 @@
   --md-ripple-color: var(--md-sys-color-on-surface);
   /* A stacking context, so the content paints under the outline and state layer. */
   isolation: isolate;
-  transition: box-shadow var(--md-sys-motion-spring-default-effects-duration)
-    var(--md-sys-motion-spring-default-effects);
+  transition: box-shadow var(--md-motion-default-effects);
 }
 
 @media (hover: hover) {

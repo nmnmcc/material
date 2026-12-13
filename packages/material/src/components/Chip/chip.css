@@ -50,10 +50,10 @@
   white-space: nowrap;
   vertical-align: middle;
   transition:
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    box-shadow var(--md-motion-default-effects);
 }
 
 /* A selected chip is a pill: half its height, as a length that can animate. */
@@ -95,7 +95,7 @@
   border: 1px solid var(--_outline-color);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: border-color var(--md-motion-fast-effects);
 }
 
 .md-chip__label {
@@ -106,7 +106,7 @@
 
 .md-chip__icon {
   color: var(--_icon-color);
-  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: color var(--md-motion-fast-effects);
 }
 
 /* ---------- Leading and trailing slots ---------- */
@@ -138,8 +138,8 @@
 
 .md-chip--filter .md-chip__leading {
   transition:
-    inline-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    margin var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    inline-size var(--md-motion-fast-spatial),
+    margin var(--md-motion-fast-spatial);
 }
 
 .md-chip__leading > * {
@@ -160,9 +160,9 @@
 .md-chip--filter .md-chip__icon,
 .md-chip__check {
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    scale var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 .md-chip__check {
@@ -186,17 +186,17 @@
 .md-chip--filter.md-chip--with-leading:not([data-selected]) .md-chip__check,
 .md-chip--filter[data-selected] .md-chip__leading .md-chip__icon {
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    scale var(--md-motion-fast-spatial),
     opacity var(--md-sys-motion-duration-short1) linear,
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    color var(--md-motion-fast-effects);
 }
 
 .md-chip--filter.md-chip--with-leading[data-selected] .md-chip__check,
 .md-chip--filter:not([data-selected]) .md-chip__leading .md-chip__icon {
   transition:
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    scale var(--md-motion-fast-spatial),
     opacity var(--md-sys-motion-duration-short2) linear var(--md-sys-motion-duration-short1),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    color var(--md-motion-fast-effects);
 }
 
 /* ---------- Kinds ---------- */
@@ -311,13 +311,13 @@
   background-color: var(--md-sys-color-on-secondary-container);
   color: var(--md-sys-color-secondary-container);
   opacity: 0;
-  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* The disc fades over the avatar as a whole; only its checkmark grows. */
 .md-chip__avatar-check > .md-icon {
   scale: 0.6;
-  transition: scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  transition: scale var(--md-motion-fast-spatial);
 }
 
 .md-chip--input[data-selected] .md-chip__avatar-check {
@@ -366,7 +366,7 @@
 .md-chip--input:has(> .md-chip__primary:focus-visible) {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: 2px;
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+  animation: var(--md-focus-ring-animation);
 }
 
 /* ---------- States ---------- */

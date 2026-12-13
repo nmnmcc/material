@@ -146,7 +146,7 @@
   padding: 0;
   border: 0;
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-search__scrim:is([data-starting-style], [data-ending-style]) {
@@ -166,18 +166,33 @@
   z-index: 10;
 }
 
+/* How far the view has grown out of the bar, 0 to 1, as Compose's
+ * SearchBarState.progress. A number, so it can spring; every shape and offset
+ * reads it clamped (`--_shut`), as Compose's coerceIn(0f, 1f) does, so the
+ * spring's overshoot never carries the header off the window or uncovers the
+ * bar unevenly. Inherited, so the content rides along. */
+@property --_open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .md-search__view {
+  --_open: 1;
+  --_shut: calc(1 - clamp(0, var(--_open), 1));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   outline: none;
   color: var(--_text-color);
-  /* The open shape. Radii stay finite in both states: interpolating from the
-   * full corner's huge value would draw an ellipse most of the way. */
-  clip-path: inset(0 round 0);
+  /* Docked, it grows on Compose's contained search bar spring, fast spatial. */
   transition:
-    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+    --_open var(--md-motion-fast-spatial),
+    opacity var(--md-motion-default-effects);
+}
+
+.md-search__view:is([data-starting-style], [data-ending-style]) {
+  --_open: 0;
 }
 
 .md-search__form {
@@ -290,10 +305,15 @@
 }
 
 .md-search--docked.md-search--contained .md-search__view {
+  --_bottom-radius: calc(
+    var(--md-sys-shape-corner-medium) + var(--_shut) *
+      (var(--md-sys-shape-corner-extra-large) - var(--md-sys-shape-corner-medium))
+  );
   gap: 2px;
+  /* Opens downward from the bar. */
   clip-path: inset(
-    0 round var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large)
-      var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium)
+    0 0 calc(var(--_shut) * (100% - 56px)) 0 round var(--md-sys-shape-corner-extra-large)
+      var(--md-sys-shape-corner-extra-large) var(--_bottom-radius) var(--_bottom-radius)
   );
 }
 
@@ -316,16 +336,11 @@
 .md-search--docked.md-search--divided .md-search__view {
   border-radius: var(--md-sys-shape-corner-extra-large);
   background-color: var(--_container-color);
-  clip-path: inset(0 round var(--md-sys-shape-corner-extra-large));
+  clip-path: inset(0 0 calc(var(--_shut) * (100% - 56px)) 0 round var(--md-sys-shape-corner-extra-large));
 }
 
 .md-search--docked.md-search--divided .md-search__results {
   padding-block-end: 16px;
-}
-
-/* Opens downward from the bar. */
-.md-search--docked.md-search--docked .md-search__view:is([data-starting-style], [data-ending-style]) {
-  clip-path: inset(0 0 calc(100% - 56px) 0 round var(--md-sys-shape-corner-extra-large));
 }
 
 .md-search--docked .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__results,
@@ -335,11 +350,23 @@
 
 .md-search__results,
 .md-search__divider {
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 /* ---------- Full-screen ---------- */
+/* Grows out of the bar and back into it, on Compose's SearchBar springs:
+ * slow spatial to expand, default spatial to collapse. The corners go from
+ * the bar's to none; the content rides along, so the header starts where the
+ * bar is. */
 .md-search--full-screen .md-search__view {
+  clip-path: inset(
+    calc(var(--_shut) * var(--md-search-bar-top, 0px)) calc(var(--_shut) * var(--md-search-bar-right, 0px))
+      calc(var(--_shut) * var(--md-search-bar-bottom, 0px)) calc(var(--_shut) * var(--md-search-bar-left, 0px)) round
+      calc(var(--_shut) * var(--md-sys-shape-corner-extra-large))
+  );
+  transition:
+    --_open var(--md-motion-slow-spatial),
+    opacity var(--md-motion-default-effects);
   inline-size: 100vw;
   block-size: 100vh;
   block-size: 100dvh;
@@ -347,6 +374,8 @@
 }
 
 .md-search--full-screen .md-search__form {
+  translate: calc(var(--_shut) * (var(--md-search-bar-left, 0px) - var(--md-search-bar-right, 0px)) / 2)
+    calc(var(--_shut) * var(--md-search-bar-top, 0px));
   inline-size: 100%;
   max-inline-size: 720px;
   margin-inline: auto;
@@ -375,42 +404,26 @@
   padding-block: 12px;
 }
 
-/* Grows out of the bar and back into it. The content rides along, so the
- * header starts where the bar is. */
-.md-search--full-screen .md-search__form {
-  /* No bounce: over this distance it would carry the header off the window. */
-  transition: translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
-}
-
-.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__form {
-  translate: calc((var(--md-search-bar-left, 0px) - var(--md-search-bar-right, 0px)) / 2) var(--md-search-bar-top, 0px);
-}
-.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) {
-  clip-path: inset(
-    var(--md-search-bar-top, 0) var(--md-search-bar-right, 0) var(--md-search-bar-bottom, 0)
-      var(--md-search-bar-left, 0) round var(--md-sys-shape-corner-extra-large)
-  );
-}
-
 .md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__results,
 .md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__divider {
   opacity: 0;
 }
 
 /* ---------- Closing ---------- */
-/* No bounce on the way out, which would uncover the bar unevenly, and a fade
- * so the bar shows through before the view is gone. */
-.md-search .md-search__view[data-ending-style],
-.md-search .md-search__view[data-ending-style] .md-search__form {
+/* It shrinks back on the spring it grew on (full-screen: the default
+ * spatial one, as Compose collapses it) and fades, so the bar shows through
+ * before the view is gone. */
+.md-search .md-search__view[data-ending-style] {
   opacity: 0;
   transition:
-    clip-path var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
-    translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    --_open var(--md-motion-fast-spatial),
     opacity var(--md-sys-motion-duration-short3) linear var(--md-sys-motion-duration-short2);
 }
 
-.md-search .md-search__view[data-ending-style] .md-search__form {
-  opacity: 1;
+.md-search--full-screen .md-search__view[data-ending-style] {
+  transition:
+    --_open var(--md-motion-default-spatial),
+    opacity var(--md-sys-motion-duration-short3) linear var(--md-sys-motion-duration-short2);
 }
 
 /* ---------- States ---------- */
@@ -426,16 +439,6 @@
 
 .md-search:has(.md-search__trigger:disabled) .md-search__leading > .md-icon {
   color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md-search__scrim,
-  .md-search__view,
-  .md-search__form,
-  .md-search__results,
-  .md-search__divider {
-    transition: none;
-  }
 }
 
 @media (forced-colors: active) {

@@ -76,7 +76,7 @@
   border: 2px solid transparent;
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: border-color var(--md-motion-fast-effects);
 }
 
 .md-scroll-field__box:has(> .md-scroll-field__input:focus)::after {
@@ -142,13 +142,11 @@
   font-weight: var(--md-sys-typescale-display-medium-weight);
   letter-spacing: var(--md-sys-typescale-display-medium-tracking);
   line-height: var(--_pitch);
-  transition-property: font-size, font-weight, letter-spacing, color;
-  transition-duration:
-    var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration),
-    var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function:
-    var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial),
-    var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-effects);
+  transition:
+    font-size var(--md-motion-fast-spatial),
+    font-weight var(--md-motion-fast-spatial),
+    letter-spacing var(--md-motion-fast-spatial),
+    color var(--md-motion-fast-effects);
 }
 
 .md-scroll-field__item[data-selected] {
@@ -222,7 +220,7 @@
   font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
   letter-spacing: var(--md-sys-typescale-display-large-tracking);
   line-height: var(--md-sys-typescale-display-large-line-height);
-  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  transition: color var(--md-motion-fast-effects);
 }
 
 .md-scroll-field__input:focus {

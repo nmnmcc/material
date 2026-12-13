@@ -1,10 +1,48 @@
 /*
  * Foundation: what every interactive component shares —
  * https://m3.material.io/foundations/interaction/states
- * Parts: .md-interactive, .md-ripple, .md-focus-ring, .md-focus-ring-within,
- * .md-touch-target, .md-icon, .md-visually-hidden
+ * Parts: motion composites, .md-interactive, .md-ripple, .md-focus-ring,
+ * .md-focus-ring-within, .md-touch-target, .md-icon, .md-visually-hidden
  * State: :disabled, aria-disabled, :focus-visible, data-pressed, data-filled
  */
+
+/* ---------- Motion ----------
+ * https://m3.material.io/styles/motion/overview/how-it-works
+ * One variable per spring, `<duration> <easing>`, so a transition names its
+ * spring once and can't pair one spring's curve with another's length:
+ * `transition: color var(--md-motion-fast-effects)`. Spatial springs move
+ * position, size, shape and stroke width; effects springs change color,
+ * opacity and elevation. A custom property resolves where it is declared, so
+ * each scheme class declares them again.
+ */
+:root,
+.md-motion-expressive,
+.md-motion-standard {
+  --md-motion-fast-spatial: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  --md-motion-default-spatial: var(--md-sys-motion-spring-default-spatial-duration)
+    var(--md-sys-motion-spring-default-spatial);
+  --md-motion-slow-spatial: var(--md-sys-motion-spring-slow-spatial-duration) var(--md-sys-motion-spring-slow-spatial);
+  --md-motion-fast-effects: var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  --md-motion-default-effects: var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+  --md-motion-slow-effects: var(--md-sys-motion-spring-slow-effects-duration) var(--md-sys-motion-spring-slow-effects);
+}
+
+/* Reduced motion keeps the fades and drops the travel: "subtle fades instead
+ * of intense sliding or scaling animations"
+ * (https://m3.material.io/styles/motion/transitions).
+ * Both schemes' spatial springs settle at once, so every transition on a
+ * spatial spring jumps, whichever scheme a subtree uses. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-sys-motion-spring-expressive-fast-spatial-duration: 0ms;
+    --md-sys-motion-spring-expressive-default-spatial-duration: 0ms;
+    --md-sys-motion-spring-expressive-slow-spatial-duration: 0ms;
+    --md-sys-motion-spring-standard-fast-spatial-duration: 0ms;
+    --md-sys-motion-spring-standard-default-spatial-duration: 0ms;
+    --md-sys-motion-spring-standard-slow-spatial-duration: 0ms;
+  }
+}
 
 /* ---------- State layer and ripple ----------
  * `.md-ripple` is the first child of an interactive element and fills it.
@@ -100,8 +138,21 @@
 
 /* ---------- Focus indicator ----------
  * A 3px secondary outline 2px outside the shape, which grows to 8px and
- * settles when focus arrives from the keyboard.
+ * settles when focus arrives from the keyboard, as material-web's focus ring
+ * does: the site gives it no timing. A component that draws the ring on
+ * another element plays `--md-focus-ring-animation` there, so reduced motion
+ * turns every ring's growth off in one place.
  */
+:root {
+  --md-focus-ring-animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-focus-ring-animation: none;
+  }
+}
+
 @keyframes md-focus-ring {
   from {
     outline-width: 0;
@@ -115,14 +166,7 @@
 .md-focus-ring-within:has(:focus-visible) {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: var(--md-focus-ring-offset, 2px);
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(.md-interactive, .md-focus-ring):focus-visible,
-  .md-focus-ring-within:has(:focus-visible) {
-    animation: none;
-  }
+  animation: var(--md-focus-ring-animation);
 }
 
 /* ---------- Touch target ----------
@@ -169,8 +213,7 @@
   -webkit-user-select: none;
   user-select: none;
   /* Morph fill smoothly between states. */
-  transition: font-variation-settings var(--md-sys-motion-spring-fast-effects-duration)
-    var(--md-sys-motion-spring-fast-effects);
+  transition: font-variation-settings var(--md-motion-fast-effects);
 }
 
 .md-icon[data-filled] {
@@ -181,18 +224,6 @@
   width: 100%;
   height: 100%;
   fill: currentColor;
-}
-
-/* ---------- Reduced motion ---------- */
-@media (prefers-reduced-motion: reduce) {
-  /* Each motion scheme class redeclares the springs, so it needs the override too. */
-  :root,
-  .md-motion-expressive,
-  .md-motion-standard {
-    --md-sys-motion-spring-fast-spatial-duration: 0ms;
-    --md-sys-motion-spring-default-spatial-duration: 0ms;
-    --md-sys-motion-spring-slow-spatial-duration: 0ms;
-  }
 }
 
 /* ---------- Visually hidden, for labels that only assistive technology reads ---------- */

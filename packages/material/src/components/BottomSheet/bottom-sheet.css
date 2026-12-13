@@ -15,7 +15,7 @@
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
   /* Without detents it fades as the sheet is dragged down. */
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 /* With detents the kit's progress measures the way between them, not to dismissal: the scrim stays. */
@@ -32,8 +32,7 @@
 }
 
 .md-bottom-sheet__scrim[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+  transition: opacity var(--md-motion-fast-effects);
 }
 
 /* ---------- Viewport ---------- */
@@ -72,16 +71,19 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   outline: none;
   transform: translateY(calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
-  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transition: transform var(--md-motion-default-spatial);
 }
 
-/* The spring overshoots: the surface continues below the bottom edge so no gap opens. */
+/* The spring overshoots: the surface continues below the bottom edge so no
+ * gap opens. It starts 2px inside the sheet, under the content: an extension
+ * that only touches the edge leaves a hairline at a fractional offset. */
 .md-bottom-sheet::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset-inline: 0;
-  top: 100%;
-  height: 96px;
+  top: calc(100% - 2px);
+  height: calc(96px + 2px);
   background-color: inherit;
 }
 
@@ -98,8 +100,7 @@
 }
 
 .md-bottom-sheet[data-ending-style] {
-  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
-  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+  transition: transform var(--md-motion-fast-spatial);
 }
 
 /* ---------- Header: the 32 × 4dp handle, 16dp above and below ---------- */
@@ -163,7 +164,7 @@
 .md-bottom-sheet__handle:focus-visible {
   outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
   outline-offset: -3px;
-  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+  animation: var(--md-focus-ring-animation);
 }
 
 /* ---------- Content ---------- */
@@ -179,14 +180,11 @@
   /* The sheet doesn't travel; it fades with its scrim. */
   .md-bottom-sheet,
   .md-bottom-sheet[data-ending-style] {
-    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    transition: opacity var(--md-motion-fast-effects);
   }
   .md-bottom-sheet:is([data-starting-style], [data-ending-style]) {
     transform: translateY(calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
     opacity: 0;
-  }
-  .md-bottom-sheet__handle:focus-visible {
-    animation: none;
   }
 }
 

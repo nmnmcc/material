@@ -58,8 +58,8 @@
   block-size: var(--_handle-height);
   -webkit-tap-highlight-color: transparent;
   transition:
-    --_slider-hw-0 var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    --_slider-hw-1 var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    --_slider-hw-0 var(--md-motion-fast-spatial),
+    --_slider-hw-1 var(--md-motion-fast-spatial);
 }
 
 .md-slider[data-orientation="vertical"] {
@@ -367,8 +367,8 @@
   translate: -50% 0;
   transform-origin: bottom center;
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    scale var(--md-motion-fast-spatial);
 }
 
 .md-slider__value-text {

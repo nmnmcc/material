@@ -51,10 +51,10 @@
   clip-path: inset(-16px round calc(var(--_radius) + 16px));
   transform-origin: top center;
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    clip-path var(--md-motion-fast-spatial),
+    scale var(--md-motion-fast-spatial),
+    border-radius var(--md-motion-fast-spatial);
 }
 
 .md-menu--vibrant {
@@ -129,7 +129,7 @@
   border-radius: var(--md-sys-shape-corner-small);
   background-color: var(--_container);
   box-shadow: var(--_elevation);
-  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+  transition: border-radius var(--md-motion-fast-spatial);
 }
 
 .md-menu__group:first-child {
@@ -204,9 +204,9 @@
   background-color: transparent;
   color: var(--_label);
   transition:
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
 }
 
 .md-menu-item__leading {

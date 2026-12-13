@@ -50,9 +50,9 @@
   /* Outside the container by enough to leave its shadow whole. */
   clip-path: inset(-16px round 20px);
   transition:
-    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    clip-path var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
-    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    opacity var(--md-motion-fast-effects),
+    clip-path var(--md-motion-default-spatial),
+    translate var(--md-motion-fast-spatial);
 }
 
 .md-snackbar:has(.md-snackbar__action) {
@@ -136,7 +136,7 @@
 
 /* ---------- Motion: grows up from its bottom edge, then fades out ---------- */
 .md-snackbar > * {
-  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+  transition: opacity var(--md-motion-default-effects);
 }
 
 .md-snackbar[data-starting-style] {

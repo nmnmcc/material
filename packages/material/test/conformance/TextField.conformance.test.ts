@@ -3,7 +3,7 @@
 // md.comp.filled-text-field and md.comp.outlined-text-field tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, navigate, px } from "./Gallery.ts"
 
 // Colors change with the effects springs, which reduced motion keeps: let
 // them settle before reading a color that just changed.
@@ -21,6 +21,13 @@ const light = {
   primary: "#6750a4",
   error: "#b3261e"
 } as const
+
+// Asserts every column carries the stroke's ink, to 1%, and returns it.
+const alike = (columns: ReadonlyArray<{ readonly ink: number }>, label: string) => {
+  const most = Math.max(...columns.map((column) => column.ink))
+  for (const column of columns) assert.isAtLeast(column.ink / most, 0.99, label)
+  return most
+}
 
 layer(Gallery.layer)("TextField conformance", (it) => {
   it.effect("filled: 56dp container, extra-small top corners, 1dp indicator", () =>
@@ -43,11 +50,11 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       assert.strictEqual(px(s["padding-left"]), 16)
       assert.strictEqual(px(s["padding-right"]), 16)
       const indicator = yield* g.style(`${field("filled-enabled")} .md-text-field__active-indicator`, [
-        "height",
-        "background-color"
+        "border-bottom-width",
+        "border-bottom-color"
       ])
-      assert.strictEqual(px(indicator.height), 1)
-      assert.strictEqual(hex(indicator["background-color"]), light.onSurfaceVariant)
+      assert.strictEqual(px(indicator["border-bottom-width"]), 1)
+      assert.strictEqual(hex(indicator["border-bottom-color"]), light.onSurfaceVariant)
     })
   )
 
@@ -85,7 +92,7 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       yield* g.open("text-fields")
       const box = yield* g.box(container("outlined-enabled"))
       assert.strictEqual(box.height, 56)
-      const start = yield* g.style(`${field("outlined-enabled")} .md-text-field__outline-start`, [
+      const start = yield* g.style(`${field("outlined-enabled")} .md-text-field__outline`, [
         "border-top-width",
         "border-top-color",
         "border-top-left-radius"
@@ -100,12 +107,100 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       // Centered on the top edge: 16dp line from -8 to 8, text at 16dp.
       assert.strictEqual(label.y - root.y, -8)
       assert.strictEqual(label.x - root.x, 16)
-      const notch = yield* g.style(`${field("outlined-populated")} .md-text-field__outline-notch`, [
-        "padding-left",
-        "padding-right"
-      ])
-      assert.strictEqual(px(notch["padding-left"]), 4)
-      assert.strictEqual(px(notch["padding-right"]), 4)
+      // The notch is the label and 4dp each side, from 12dp; the outline cuts
+      // exactly its width.
+      const notch = yield* g.box(`${field("outlined-populated")} .md-text-field__notch`)
+      assert.strictEqual(notch.x - root.x, 12)
+      assert.approximately(notch.width, label.width + 8, 0.01)
+      const cut = yield* g.style(container("outlined-populated"), ["--_notch-width"])
+      assert.approximately(px(cut["--_notch-width"]), notch.width, 0.01)
+    })
+  )
+
+  it.effect("outlined: one stroke at any sub-pixel offset, cut only by the notch", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("text-fields")
+      const url = g.page.url()
+      // Each device column of the top and bottom strokes, away from the
+      // corners, as ink: the largest channel difference from the background.
+      // One shape has the same ink in every column; pieces that met at a
+      // fractional pixel, or rasterized differently, would not.
+      const measure = (scale: number, id: string) =>
+        Effect.gen(function* () {
+          const page = yield* Effect.acquireRelease(
+            Effect.promise(() =>
+              g.page
+                .context()
+                .browser()!
+                .newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: scale })
+            ),
+            (opened) => Effect.promise(() => opened.close())
+          )
+          yield* Effect.promise(() => navigate(page, url))
+          const outline = page.locator(`${field(id)} .md-text-field__outline`)
+          const notch = yield* Effect.promise(() =>
+            outline.evaluate((element) => {
+              const host = element.closest<HTMLElement>(".md-text-field")!
+              host.scrollIntoView({ block: "center" })
+              host.style.translate = "0.25px 0.25px"
+              for (const label of host.querySelectorAll<HTMLElement>(".md-text-field__floating-label")) {
+                label.style.visibility = "hidden"
+              }
+              const open = host.matches("[data-focused], [data-filled], .md-text-field--always-float")
+              const box = host.querySelector(".md-text-field__notch")
+              return open && box !== null ? Number.parseFloat(getComputedStyle(box).inlineSize) : 0
+            })
+          )
+          const box = (yield* Effect.promise(() => outline.boundingBox()))!
+          const shot = yield* Effect.promise(() =>
+            page.screenshot({ clip: { x: box.x - 2, y: box.y - 2, width: box.width + 4, height: box.height + 4 } })
+          )
+          const bands = yield* Effect.promise(() =>
+            page.evaluate(
+              async ({ data, ratio }) => {
+                const image = new Image()
+                image.src = `data:image/png;base64,${data}`
+                await image.decode()
+                const canvas = new OffscreenCanvas(image.width, image.height)
+                const context = canvas.getContext("2d")!
+                context.drawImage(image, 0, 0)
+                const { data: rgba, height, width } = context.getImageData(0, 0, image.width, image.height)
+                const ink = (x: number, y: number) =>
+                  Math.max(...[0, 1, 2].map((c) => Math.abs(rgba[(y * width + x) * 4 + c]! - rgba[c]!)))
+                const band = Math.ceil(7 * ratio)
+                const margin = Math.ceil(8 * ratio)
+                const columns = (from: number) =>
+                  Array.from({ length: width - 2 * margin }, (_, i) => {
+                    let sum = 0
+                    for (let y = from; y < from + band; y++) sum += ink(i + margin, y)
+                    return { x: (i + margin + 0.5) / ratio - 2, ink: sum }
+                  })
+                return { top: columns(0), bottom: columns(height - band) }
+              },
+              { data: shot.toString("base64"), ratio: scale }
+            )
+          )
+          return { ...bands, notch }
+        }).pipe(Effect.scoped)
+      for (const scale of [1, 1.5]) {
+        for (const id of ["outlined-enabled", "outlined-disabled", "outlined-populated"]) {
+          const { bottom, notch, top } = yield* measure(scale, id)
+          const stroke = alike(bottom, `${id} at ${scale}x: bottom stroke`)
+          // The cut runs 12dp to 12dp + the notch, give or take the device
+          // pixel its edges antialias over.
+          const edge = 1 / scale
+          const from = 12 + 0.25
+          const to = from + notch
+          alike(
+            top.filter((column) => notch === 0 || column.x < from - edge || column.x > to + edge),
+            `${id} at ${scale}x: top stroke`
+          )
+          for (const column of top.filter((c) => c.x > from + edge && c.x < to - edge)) {
+            assert.isAtMost(column.ink / stroke, 0.01, `${id} at ${scale}x: notch at ${column.x}`)
+          }
+        }
+      }
     })
   )
 
@@ -160,16 +255,16 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("text-fields")
       const indicator = yield* g.style(`${field("filled-error")} .md-text-field__active-indicator`, [
-        "background-color"
+        "border-bottom-color"
       ])
-      assert.strictEqual(hex(indicator["background-color"]), light.error)
+      assert.strictEqual(hex(indicator["border-bottom-color"]), light.error)
       const label = yield* g.style(`${field("filled-error")} .md-text-field__floating-label`, ["color"])
       assert.strictEqual(hex(label.color), light.error)
       const icon = yield* g.style(`${field("filled-error")} .md-text-field__error-icon`, ["color"])
       assert.strictEqual(hex(icon.color), light.error)
       const supporting = yield* g.style(`${field("filled-error")} .md-text-field__supporting-text`, ["color"])
       assert.strictEqual(hex(supporting.color), light.error)
-      const outline = yield* g.style(`${field("outlined-error")} .md-text-field__outline-start`, ["border-top-color"])
+      const outline = yield* g.style(`${field("outlined-error")} .md-text-field__outline`, ["border-top-color"])
       assert.strictEqual(hex(outline["border-top-color"]), light.error)
     })
   )
@@ -181,12 +276,10 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       const filled = yield* g.style(container("filled-disabled"), ["background-color"])
       assert.strictEqual(hex(filled["background-color"]), "#1d1b200a")
       const indicator = yield* g.style(`${field("filled-disabled")} .md-text-field__active-indicator`, [
-        "background-color"
+        "border-bottom-color"
       ])
-      assert.strictEqual(hex(indicator["background-color"]), "#1d1b2061")
-      const outline = yield* g.style(`${field("outlined-disabled")} .md-text-field__outline-start`, [
-        "border-top-color"
-      ])
+      assert.strictEqual(hex(indicator["border-bottom-color"]), "#1d1b2061")
+      const outline = yield* g.style(`${field("outlined-disabled")} .md-text-field__outline`, ["border-top-color"])
       assert.strictEqual(hex(outline["border-top-color"]), "#1d1b201f")
     })
   )
@@ -198,11 +291,11 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       yield* Effect.promise(() => g.page.locator(`${field("filled-populated")} input`).focus())
       yield* settle
       const indicator = yield* g.style(`${field("filled-populated")} .md-text-field__active-indicator`, [
-        "height",
-        "background-color"
+        "border-bottom-width",
+        "border-bottom-color"
       ])
-      assert.strictEqual(px(indicator.height), 3)
-      assert.strictEqual(hex(indicator["background-color"]), light.primary)
+      assert.strictEqual(px(indicator["border-bottom-width"]), 3)
+      assert.strictEqual(hex(indicator["border-bottom-color"]), light.primary)
       const label = yield* g.style(`${field("filled-populated")} .md-text-field__floating-label`, ["color"])
       assert.strictEqual(hex(label.color), light.primary)
       const caret = yield* g.style(`${field("filled-populated")} input`, ["caret-color"])
@@ -210,7 +303,7 @@ layer(Gallery.layer)("TextField conformance", (it) => {
 
       yield* Effect.promise(() => g.page.locator(`${field("outlined-enabled")} input`).focus())
       yield* settle
-      const outline = yield* g.style(`${field("outlined-enabled")} .md-text-field__outline-start`, [
+      const outline = yield* g.style(`${field("outlined-enabled")} .md-text-field__outline`, [
         "border-top-width",
         "border-top-color"
       ])
@@ -257,9 +350,9 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       const s = yield* g.style(container("filled-enabled"), ["background-color"])
       assert.strictEqual(hex(s["background-color"]), "#36343b")
       const indicator = yield* g.style(`${field("filled-error")} .md-text-field__active-indicator`, [
-        "background-color"
+        "border-bottom-color"
       ])
-      assert.strictEqual(hex(indicator["background-color"]), "#f2b8b5")
+      assert.strictEqual(hex(indicator["border-bottom-color"]), "#f2b8b5")
     })
   )
 })
