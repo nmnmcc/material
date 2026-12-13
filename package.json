@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepare": "effect-tsgo patch --oxlint",
-    "dev": "pnpm --filter @nmnmcc/material docs",
+    "dev": "pnpm run --filter @nmnmcc/material docs",
     "m3": "node packages/material/scripts/cli.ts",
     "build": "pnpm --filter @nmnmcc/material build",
     "format": "oxfmt .",
