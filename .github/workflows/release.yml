@@ -1,30 +1,93 @@
-# Publishes @nmnmcc/material to npm when a tag v<version> is pushed. npm trusts
-# this workflow through OIDC (Trusted Publishing), so no token is stored, and
-# the package carries a provenance statement.
+# Changesets, as Effect releases: while changesets are pending on main, keep a
+# "Version Packages" pull request open that bumps the version and writes the
+# changelog; once it is merged, check, pack and publish the package to npm by
+# trusted publishing (with provenance), tag it and create the GitHub release.
+# Only the publish job may mint an npm token (id-token), in environment npm.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
 
 defaults:
   run:
     shell: devenv shell -- bash -e {0}
 
 jobs:
-  publish:
+  select-mode:
     runs-on: ubuntu-latest
-    environment: npm
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/devenv
-      - name: The tag matches the package version
-        run: test "v$(node -p 'require("./packages/material/package.json").version')" = "$GITHUB_REF_NAME"
+      - id: select-mode
+        uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+
+  version:
+    if: needs.select-mode.outputs.mode == 'version'
+    needs: select-mode
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/devenv
+      # A pull request opened with the workflow's own token starts no
+      # workflows; a CHANGESETS_TOKEN secret (a fine-grained token) lets CI run on it.
+      - uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+        env:
+          # The changelog links each entry to its pull request and author.
+          GITHUB_TOKEN: ${{ github.token }}
+
+  pack:
+    if: needs.select-mode.outputs.mode == 'publish'
+    needs: select-mode
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/devenv
       - run: devenv test
         shell: bash
-      - run: npm publish
-        working-directory: packages/material
+      # pnpm packs (prepack builds), so publishConfig's dist exports apply.
+      - id: pack
+        uses: changesets/action/pack@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/devenv
+      - uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}

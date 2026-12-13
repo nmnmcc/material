@@ -31,5 +31,10 @@ runs:
         key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
         restore-keys: pnpm-${{ runner.os }}-
     # Entering the shell builds it and installs the packages (CI=true: frozen).
+    # Its PATH goes to the job, so actions that run outside the shell (such as
+    # Changesets') find the same Node and pnpm.
     - shell: bash
-      run: devenv shell -- pnpm store path
+      run: |
+        path=$(devenv shell -- bash -c 'echo "DEVENV_PATH=$PATH"' | sed -n 's/^DEVENV_PATH=//p')
+        # Each line is put in front of the PATH: write them last to first.
+        tr ':' '\n' <<< "$path" | tac >> "$GITHUB_PATH"

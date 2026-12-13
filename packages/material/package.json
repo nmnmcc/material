@@ -32,7 +32,8 @@
     "docs/examples",
     "docs/demos",
     "docs/api/modules",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "sideEffects": [

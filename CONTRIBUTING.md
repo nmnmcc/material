@@ -77,6 +77,16 @@ Every module ships with:
 
 Run `devenv test` before opening a PR. CI (`.github/workflows/ci.yml`) runs `devenv test` and `conformance` for `chromium`, `firefox` and `webkit` in the devenv shell (`.github/actions/devenv`), caching the Nix store (browsers included) and the pnpm store; Pages and Release build in the same shell.
 
+## Releases
+
+Releases follow [Changesets](https://changesets.dev), as in Effect:
+
+1. A change that users can notice comes with a changeset: `pnpm changeset`, pick patch, minor or major, and write the entry as it should read in `packages/material/CHANGELOG.md`. Commit the file it writes in `.changeset/` with the change.
+2. On `main`, the Release workflow (`.github/workflows/release.yml`) keeps a "Version Packages" pull request open that bumps the version and writes the changelog from the pending changesets.
+3. Merging that pull request runs `devenv test`, packs the package with pnpm and publishes it to npm by trusted publishing (with provenance, from the `npm` environment), then tags it and creates the GitHub release.
+
+Never publish by hand or push version tags.
+
 ## Parallel Work
 
 When working alongside others, edit only files you own. Leave shared wiring files (`src/index.ts`, `styles/index.css`, `foundation.css`, `tokens.css`, `Button.ts`, `Ripple.ts`, `Icon.ts`, `Theme.ts`, `Testing.ts`, `docs/site/`, `catalog.ts`, `registry.ts`, `DemoPage.ts`, `conformance/Gallery.ts`, `shot.ts`) alone—report needed changes instead. Do not commit.
