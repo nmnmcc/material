@@ -1,6 +1,6 @@
 # The development environment, the same on a laptop and in CI: Node, pnpm and
 # the commands that check the library. `devenv test` runs the full check.
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   languages.javascript = {
@@ -20,7 +20,13 @@
 
   # Playwright's browsers stay in its per-user cache, versioned by the
   # lockfile; installing one must not delete the versions other projects use.
-  env.PLAYWRIGHT_SKIP_BROWSER_GC = "1";
+  env = {
+    PLAYWRIGHT_SKIP_BROWSER_GC = "1";
+  }
+  # On Linux the browsers link to the system's libraries (`browsers --with-deps`
+  # installs them), but Playwright checks them with the shell's ldd, Nix's,
+  # which does not search /usr/lib and reports every one missing.
+  // lib.optionalAttrs pkgs.stdenv.isLinux { PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1"; };
 
   scripts = {
     check = {
