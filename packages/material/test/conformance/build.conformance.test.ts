@@ -42,7 +42,17 @@ describe("production build", () => {
           await page.goto(url)
           const surface = () =>
             page.locator(".demo-frame").evaluate((element) => getComputedStyle(element).backgroundColor)
-          await page.getByRole("button", { name: "Light", exact: true }).click()
+          // If the page never draws, say what it showed and logged instead of only timing out.
+          const lightButton = page.getByRole("button", { name: "Light", exact: true })
+          const drawn = await lightButton.waitFor({ timeout: 30_000 }).then(
+            () => true,
+            () => false
+          )
+          if (!drawn) {
+            const body = await page.evaluate(() => document.body.innerHTML.slice(0, 600))
+            assert.fail(`the demo page did not draw\nerrors: ${errors.join("\n")}\nbody: ${body}`)
+          }
+          await lightButton.click()
           const light = await surface()
           await page.getByRole("button", { name: "Dark", exact: true }).click()
           await page.waitForTimeout(500)
