@@ -1,0 +1,801 @@
+/*
+ * List — https://m3.material.io/components/lists/specs
+ * Parts: .md-list, .md-list-item, __leading, __content, __overline, __headline,
+ *   __supporting-text, __trailing, __action, .md-list-sortable,
+ *   .md-list-accordion-item, .md-list-swipe
+ * State: data-selected or aria-selected, data-disabled, data-dragged; the kit's
+ *   sortable, accordion and swipe attributes
+ */
+
+/* ---------- List ---------- */
+.md-list {
+  --_gap: 0px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--_gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-list-item-host {
+  display: block;
+  position: relative;
+  list-style: none;
+}
+
+/* Segmented: surface rows 2dp apart in a group with large corners. */
+.md-list--segmented {
+  --_gap: 2px;
+  --_item-container-color: var(--md-sys-color-surface);
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+/* The baseline list sits on surface. */
+.md-list--baseline {
+  background-color: var(--md-sys-color-surface);
+}
+
+/* ---------- Row ---------- */
+.md-list-item {
+  --_shape: var(--md-sys-shape-corner-extra-small);
+  --_container-color: var(--_item-container-color, transparent);
+  --_headline-color: var(--md-sys-color-on-surface);
+  --_supporting-color: var(--md-sys-color-on-surface-variant);
+  --_leading-color: var(--md-sys-color-on-surface-variant);
+  --_trailing-color: var(--md-sys-color-on-surface-variant);
+  --_icon-size: 20px;
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  /* The focus indicator sits 3dp inside the row. */
+  --md-focus-ring-offset: -3px;
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--_shape);
+  background-color: var(--_container-color);
+  color: var(--_headline-color);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  list-style: none;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+@media (hover: hover) {
+  .md-list--expressive .md-list-item.md-interactive:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    --_shape: var(--md-sys-shape-corner-medium);
+  }
+}
+
+.md-list--expressive .md-list-item.md-interactive:is(:focus-visible, :has(:focus-visible), :active) {
+  --_shape: var(--md-sys-shape-corner-large);
+}
+
+/* Top aligned: the leading and trailing elements line up with the first line. */
+.md-list-item--top {
+  align-items: flex-start;
+}
+
+/* ---------- Leading element ---------- */
+.md-list-item__leading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--_leading-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: var(--_icon-size);
+}
+
+/* A checkbox or radio takes an icon's room; its state layer and target reach
+ * beyond it. */
+.md-list-item > :is(.md-list-item__leading, .md-list-item__trailing) :is(.md-checkbox, .md-radio) {
+  margin: -10px;
+}
+
+.md-list--baseline .md-list-item > :is(.md-list-item__leading, .md-list-item__trailing) :is(.md-checkbox, .md-radio) {
+  margin: -8px;
+}
+
+/* ---------- Content ---------- */
+.md-list-item__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.md-list-item__overline {
+  color: var(--_supporting-color);
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+
+.md-list-item__headline {
+  color: var(--_headline-color);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.md-list-item__supporting-text {
+  color: var(--_supporting-color);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+.md-list-item__overline,
+.md-list-item__headline,
+.md-list-item__supporting-text {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Trailing element ---------- */
+.md-list-item__trailing {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--_trailing-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: var(--_icon-size);
+}
+
+.md-list-item__trailing-text {
+  /* "100+" and "⌘C" keep their order in right-to-left text. */
+  unicode-bidi: plaintext;
+  color: var(--_trailing-color);
+  text-align: end;
+  white-space: nowrap;
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+
+/* ---------- Leading media ---------- */
+.md-list-monogram {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.md-list-avatar {
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  object-fit: cover;
+}
+
+/* Surface container high behind the picture and an outline variant stroke. */
+.md-list-image,
+.md-list-video {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.md-list-image {
+  width: 56px;
+  height: 56px;
+}
+
+.md-list-video {
+  width: 114px;
+  height: 64px;
+}
+
+.md-list-video--small {
+  width: 100px;
+  height: 56px;
+}
+
+.md-list-image::after,
+.md-list-video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.md-list-image > img,
+.md-list-video > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The selected check: a 20dp primary circle in the middle of the image. */
+.md-list-image__check {
+  position: relative;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  --md-icon-size: 16px;
+  --md-icon-optical-size: 20px;
+}
+
+.md-list--expressive :is([data-selected], [aria-selected="true"]) .md-list-image__check {
+  display: inline-flex;
+}
+
+.md-list-drag-handle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: -10px -12px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+.md-list-drag-handle:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -4px;
+}
+
+/* ---------- Selected ---------- */
+.md-list-item:is([data-selected], [aria-selected="true"]) {
+  --_shape: var(--md-sys-shape-corner-large);
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_headline-color: var(--md-sys-color-on-secondary-container);
+  --_supporting-color: var(--md-sys-color-on-secondary-container);
+  --_leading-color: var(--md-sys-color-on-secondary-container);
+  --_trailing-color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Interacted with, its state layer and icons are on surface. */
+.md-list-item.md-interactive:is([data-selected], [aria-selected="true"]):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible),
+    :active
+  ) {
+  --_leading-color: var(--md-sys-color-on-surface);
+  --_trailing-color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- Dragged ---------- */
+.md-list-item[data-dragged] {
+  --_shape: var(--md-sys-shape-corner-large);
+  --_container-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-tertiary-container) calc(var(--md-sys-state-dragged-state-layer-opacity) * 100%),
+    var(--md-sys-color-tertiary-container)
+  );
+  --_headline-color: var(--md-sys-color-on-tertiary-container);
+  --_supporting-color: var(--md-sys-color-on-tertiary-container);
+  --_leading-color: var(--md-sys-color-on-tertiary-container);
+  --_trailing-color: var(--md-sys-color-on-tertiary-container);
+  --md-ripple-color: var(--md-sys-color-on-tertiary-container);
+  z-index: 1;
+  box-shadow: var(--md-sys-elevation-level4);
+}
+
+/* ---------- Multi-action row ----------
+ * The primary action covers the row; the secondary ones sit above it. */
+.md-list-item > .md-list-item__action {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+}
+
+.md-list-item--actions > :is(.md-list-item__leading, .md-list-item__content, .md-list-item__trailing) {
+  position: relative;
+  pointer-events: none;
+}
+
+.md-list-item--actions > .md-list-item__trailing > * {
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .md-list--expressive
+    .md-list-item--actions:has(> .md-list-item__action:hover:not(:disabled, [aria-disabled="true"])) {
+    --_shape: var(--md-sys-shape-corner-medium);
+  }
+}
+
+.md-list--expressive .md-list-item--actions:has(> .md-list-item__action:is(:focus-visible, :active)) {
+  --_shape: var(--md-sys-shape-corner-large);
+}
+
+/* ---------- Reordering ----------
+ * The dragged row follows the pointer and leaves its drop zone behind. */
+.md-list-sortable .md-list {
+  overflow: visible;
+}
+
+.md-list-sortable .md-list--segmented > li:first-child > .md-list-item {
+  border-start-start-radius: var(--md-sys-shape-corner-large);
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+}
+
+.md-list-sortable .md-list--segmented > li:last-child > .md-list-item {
+  border-end-start-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+}
+
+.md-list-sortable [data-sortable-item][data-dragging] {
+  z-index: 3;
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+.md-list-sortable [data-sortable-item][data-dragging] > .md-list-item {
+  translate: 0 var(--sortable-drag-y, 0);
+}
+
+.md-list-sortable [data-drop-position]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 16px;
+  z-index: 2;
+  height: 2px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+}
+
+.md-list-sortable [data-drop-position="before"]::before {
+  top: -1px;
+}
+
+.md-list-sortable [data-drop-position="after"]::before {
+  bottom: -1px;
+}
+
+/* ---------- Disabled ---------- */
+.md-list-item:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  --_supporting-color: var(--md-sys-color-on-surface);
+  --_leading-color: var(--md-sys-color-on-surface);
+  --_trailing-color: var(--md-sys-color-on-surface);
+  --_headline-color: var(--md-sys-color-on-surface);
+  cursor: default;
+}
+
+.md-list-item:is(:disabled, [aria-disabled="true"], [data-disabled])
+  > :is(.md-list-item__leading, .md-list-item__content, .md-list-item__trailing) {
+  opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+}
+
+.md-list-item:is(:disabled, [aria-disabled="true"], [data-disabled]):is([data-selected], [aria-selected="true"]) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+/* A row labelling a control: the row draws the focus indicator. */
+label.md-list-item {
+  cursor: pointer;
+}
+
+label.md-list-item:has(:focus-visible) {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: var(--md-focus-ring-offset);
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* ---------- Dividers, at the bottom of each row but the last ---------- */
+.md-list--dividers > :not(:last-child) {
+  position: relative;
+}
+
+.md-list--dividers > :not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 0;
+  z-index: 2;
+  height: 1px;
+  background-color: var(--md-sys-color-outline-variant);
+  pointer-events: none;
+}
+
+.md-list--baseline.md-list--dividers > :not(:last-child)::after {
+  inset-inline: 0;
+}
+
+/* ---------- Baseline ----------
+ * Heights / vertical padding by lines and density:
+ *          1 line   2 lines   3 lines
+ *    0     56 / 8   72 / 8    88 / 12
+ *   -2     48 / 4   64 / 4    80 / 8
+ *   -4     40 / 0   56 / 0    72 / 4 */
+.md-list--baseline {
+  padding-block: 8px;
+}
+
+/* A leading video sits against the start edge. */
+.md-list--baseline .md-list-item:has(> .md-list-item__leading > .md-list-video:first-child) {
+  padding-inline-start: 0;
+}
+
+.md-list--baseline .md-list-item {
+  --_shape: var(--md-sys-shape-corner-none);
+  --_icon-size: 24px;
+  --_min-height: 56px;
+  --_padding-block: 8px;
+  gap: 16px;
+  min-height: var(--_min-height);
+  padding: var(--_padding-block) 16px;
+  --md-focus-ring-offset: -3px;
+}
+
+.md-list--baseline .md-list-item--lines-2 {
+  --_min-height: 72px;
+}
+
+.md-list--baseline .md-list-item--lines-3,
+.md-list--baseline .md-list-item:has(> .md-list-item__leading > .md-list-video) {
+  --_min-height: 88px;
+  --_padding-block: 12px;
+  align-items: flex-start;
+}
+
+.md-list--baseline.md-list--density-2 .md-list-item {
+  --_min-height: 48px;
+  --_padding-block: 4px;
+}
+
+.md-list--baseline.md-list--density-2 .md-list-item--lines-2 {
+  --_min-height: 64px;
+}
+
+.md-list--baseline.md-list--density-2
+  :is(.md-list-item--lines-3, .md-list-item:has(> .md-list-item__leading > .md-list-video)) {
+  --_min-height: 80px;
+  --_padding-block: 8px;
+}
+
+.md-list--baseline.md-list--density-4 .md-list-item {
+  --_min-height: 40px;
+  --_padding-block: 0px;
+}
+
+.md-list--baseline.md-list--density-4 .md-list-item--lines-2 {
+  --_min-height: 56px;
+}
+
+.md-list--baseline.md-list--density-4
+  :is(.md-list-item--lines-3, .md-list-item:has(> .md-list-item__leading > .md-list-video)) {
+  --_min-height: 72px;
+  --_padding-block: 4px;
+}
+
+.md-list--baseline .md-list-item__leading,
+.md-list--baseline .md-list-item__trailing {
+  min-height: 24px;
+}
+
+.md-list--baseline .md-list-item__trailing {
+  gap: 10px;
+}
+
+/* Baseline images and videos are square cut. */
+.md-list--baseline :is(.md-list-image, .md-list-video) {
+  border-radius: 0;
+}
+
+.md-list--baseline :is(.md-list-image, .md-list-video)::after {
+  border-color: transparent;
+}
+
+/* Two line rows keep their supporting text to one line, three line rows to two. */
+.md-list--baseline .md-list-item--lines-2 .md-list-item__supporting-text,
+.md-list--baseline .md-list-item--lines-3 .md-list-item__supporting-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.md-list--baseline .md-list-item--lines-3 .md-list-item__supporting-text {
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- Accordion ---------- */
+.md-list-accordion-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.md-list-accordion-item__header {
+  margin: 0;
+  font: inherit;
+}
+
+/* The expand indicator: a circle that turns surface container as it opens. */
+.md-list-item__expand {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -2px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  transition:
+    rotate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-list-item[data-panel-open] .md-list-item__expand,
+.md-list-item[aria-expanded="true"] .md-list-item__expand {
+  rotate: 180deg;
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.md-list-accordion-item__panel {
+  box-sizing: border-box;
+  height: var(--accordion-panel-height, auto);
+  overflow: hidden;
+  transition: height var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-list-accordion-item__panel[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+
+.md-list-accordion-item__panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+.md-list-accordion-item__panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_gap, 0px);
+  /* The list's gap also separates the row from the first of its children. */
+  padding-block-start: var(--_gap, 0px);
+}
+
+/* ---------- Swipe ----------
+ * The actions grow from 8dp pills into icon buttons 2dp apart as the row moves. */
+.md-list-swipe {
+  --_actions: 3;
+  --_revealed: calc(var(--_actions) * 50px);
+  --_direction: -1;
+  --_movement: 0px;
+  --_offset: 0px;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  list-style: none;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-list-swipe:dir(rtl) {
+  --_direction: 1;
+}
+
+.md-list-swipe[data-actions="1"] {
+  --_actions: 1;
+}
+.md-list-swipe[data-actions="2"] {
+  --_actions: 2;
+}
+
+.md-list-swipe[data-swiping] {
+  --_movement: var(--swipe-movement-x, 0px);
+}
+
+.md-list-swipe[data-revealed],
+.md-list-swipe:not([data-swiping]):focus-within:has(.md-list-swipe__action:focus-visible) {
+  --_offset: calc(var(--_direction) * var(--_revealed));
+}
+
+.md-list-swipe__item {
+  position: relative;
+  z-index: 1;
+  translate: calc(var(--_offset) + var(--_movement)) 0;
+  transition: translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-list-swipe__item > .md-list-item {
+  --_container-color: var(--md-sys-color-surface);
+}
+
+.md-list-swipe:is([data-swiping], [data-revealed]) .md-list-swipe__item > .md-list-item {
+  --_shape: var(--md-sys-shape-corner-large);
+}
+
+.md-list-swipe__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  /* How far the row has moved, less the 2dp gap before it. */
+  width: max(0px, calc(var(--_direction) * (var(--_offset) + var(--_movement)) - 2px));
+  overflow: hidden;
+  transition: width var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-list-swipe[data-swiping] :is(.md-list-swipe__item, .md-list-swipe__actions) {
+  transition: none;
+}
+
+.md-list-swipe__action {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  container-type: inline-size;
+  --md-focus-ring-offset: -2px;
+}
+
+/* Swiped past half the row: the primary action takes the room. */
+.md-list-swipe[data-swipe-through] .md-list-swipe__action--tonal {
+  flex: 0 0 8px;
+}
+
+.md-list-swipe[data-swipe-through] .md-list-swipe__action--primary {
+  max-width: none;
+}
+
+.md-list-swipe__action:focus-visible {
+  outline: none;
+  animation: none;
+}
+
+.md-list-swipe__action-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_action-color);
+  color: var(--_action-content-color);
+  --md-ripple-color: var(--_action-content-color);
+  transition:
+    height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-list-swipe__action--tonal {
+  --_action-color: var(--md-sys-color-secondary-container);
+  --_action-content-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-list-swipe__action--primary {
+  --_action-color: var(--md-sys-color-primary);
+  --_action-content-color: var(--md-sys-color-on-primary);
+}
+
+.md-list-swipe__action-container > .md-icon {
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* Wide enough to be a button: a 40dp small round icon button in a 48dp target. */
+@container (min-width: 40px) {
+  .md-list-swipe__action-container {
+    width: calc(100% - 8px);
+    height: 40px;
+  }
+
+  .md-list-swipe__action-container > .md-icon {
+    opacity: 1;
+  }
+}
+
+.md-list-swipe__action:focus-visible > .md-list-swipe__action-container {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-list-item,
+  .md-list-item__expand,
+  .md-list-accordion-item__panel,
+  .md-list-swipe__item,
+  .md-list-swipe__actions,
+  .md-list-swipe__action-container {
+    transition-duration: 0s;
+  }
+
+  label.md-list-item:has(:focus-visible) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-list-item:is([data-selected], [aria-selected="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .md-list--dividers > :not(:last-child)::after {
+    background-color: CanvasText;
+  }
+
+  .md-list-item:is(:disabled, [aria-disabled="true"], [data-disabled]) > * {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .md-list-item:is(:disabled, [aria-disabled="true"], [data-disabled]) > .md-list-item__content > * {
+    color: GrayText;
+  }
+}

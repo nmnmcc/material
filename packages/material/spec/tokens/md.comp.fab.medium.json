@@ -1,0 +1,26 @@
+{
+ "name": "FAB - Size - Medium",
+ "tokens": {
+  "md.comp.fab.medium.container.height": {
+   "value": 80
+  },
+  "md.comp.fab.medium.container.width": {
+   "value": 80
+  },
+  "md.comp.fab.medium.container.shape": {
+   "reference": "md.sys.shape.corner.large-increased",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 20,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.fab.medium.icon.size": {
+   "value": 28
+  }
+ }
+}

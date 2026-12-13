@@ -1,0 +1,244 @@
+/*
+ * Navigation drawer — https://m3.material.io/components/navigation-drawer/specs
+ * Parts: .md-navigation-drawer, __headline, __sections, __section,
+ *   __section-header, __destinations, __item, __icon, __label, __trailing,
+ *   __dot, __popup, __scrim
+ * State: aria-current; :hover, :focus-visible, :active; the kit's swipe and
+ *   starting and ending attributes
+ */
+
+/* ---------- Container ---------- */
+.md-navigation-drawer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  max-width: 100%;
+  block-size: 100%;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- Headline and sections ---------- */
+.md-navigation-drawer__headline {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-title-small-font);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+}
+
+.md-navigation-drawer__sections,
+.md-navigation-drawer__destinations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-navigation-drawer__slot {
+  display: flex;
+}
+
+/* The divider between sections, 28dp in from the edges. */
+.md-navigation-drawer__section + .md-navigation-drawer__section::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-inline: 16px;
+  background-color: var(--md-sys-color-outline-variant);
+}
+
+.md-navigation-drawer__section-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 18px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-title-small-font);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Item ---------- */
+.md-navigation-drawer__item {
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_label-color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  --md-focus-ring-offset: -3px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 16px 24px 16px 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: transparent;
+  color: var(--_label-color);
+  text-decoration: none;
+  text-align: start;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-drawer__item:not([aria-current]):is(:hover, :focus-visible, :active) {
+  --_icon-color: var(--md-sys-color-on-surface);
+  --_label-color: var(--md-sys-color-on-surface);
+}
+
+.md-navigation-drawer__item:active {
+  --md-ripple-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-navigation-drawer__item:not(:has(.md-navigation-drawer__icon)) {
+  padding-inline-start: 24px;
+}
+
+.md-navigation-drawer__item[aria-current="page"] {
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_label-color: var(--md-sys-color-on-secondary-container);
+  --md-ripple-color: var(--md-sys-color-on-secondary-container);
+  background-color: var(--md-sys-color-secondary-container);
+  font-weight: var(--md-sys-typescale-label-large-weight-emphasized);
+}
+
+.md-navigation-drawer__icon {
+  color: var(--_icon-color);
+  --md-icon-size: 24px;
+}
+
+.md-navigation-drawer__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-navigation-drawer__trailing {
+  unicode-bidi: plaintext;
+  flex-shrink: 0;
+  text-align: end;
+}
+
+/* ---------- Modal ---------- */
+.md-navigation-drawer-host {
+  display: contents;
+}
+
+.md-navigation-drawer__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: var(--md-sys-color-scrim);
+  opacity: calc(0.32 * (1 - var(--drawer-swipe-progress, 0)));
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-navigation-drawer__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.md-navigation-drawer__scrim[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-drawer__popup {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  max-width: calc(100vw - 56px);
+  outline: none;
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(-100%);
+}
+
+[dir="rtl"] .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(100%);
+}
+
+.md-navigation-drawer__popup[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-navigation-drawer--modal {
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-navigation-drawer__popup,
+  .md-navigation-drawer__popup[data-ending-style] {
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  }
+  .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]),
+  [dir="rtl"] .md-navigation-drawer__popup:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Without the adjustment, text on a Highlight fill gets a Canvas backplate. */
+  .md-navigation-drawer__item[aria-current="page"] {
+    --_icon-color: HighlightText;
+    --md-focus-ring-color: CanvasText;
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .md-navigation-drawer__item[aria-current="page"] .md-navigation-drawer__dot {
+    background-color: HighlightText;
+  }
+
+  .md-navigation-drawer__section + .md-navigation-drawer__section::before {
+    background-color: CanvasText;
+  }
+  .md-navigation-drawer--modal {
+    border-inline-end: 1px solid CanvasText;
+  }
+}
+
+/* The spatial spring overshoots: extend the sheet past the start edge so
+ * the overshoot never uncovers the scrim. */
+.md-navigation-drawer__popup::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 32px;
+  background-color: var(--md-sys-color-surface-container-low);
+}

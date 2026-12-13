@@ -1,0 +1,454 @@
+/*
+ * Search — https://m3.material.io/components/search/specs
+ * Parts: md-search, md-search__bar, __trigger, __text, __leading, __trailing,
+ *   __avatar, __scrim, __positioner, __view, __header, __input, __divider,
+ *   __results, __item, __empty, __content
+ * State: data-starting-style, data-ending-style, data-highlighted, :disabled
+ */
+
+.md-search {
+  --_container-color: var(--md-sys-color-surface-container-high);
+  --_text-color: var(--md-sys-color-on-surface);
+  --_placeholder-color: var(--md-sys-color-on-surface-variant);
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: min(360px, 100%);
+  max-inline-size: 720px;
+  text-align: start;
+}
+
+/* ---------- Bar ----------
+ * A 56dp pill. The trigger spans it, so the whole pill hovers and ripples;
+ * the leading and trailing elements sit above it in its columns.
+ */
+.md-search__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  block-size: 56px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_container-color);
+  color: var(--_icon-color);
+  --md-icon-size: 24px;
+}
+
+.md-search__trigger {
+  grid-area: 1 / 1 / 2 / 4;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: var(--_text-color);
+  text-align: start;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+}
+
+.md-search__text {
+  grid-column: 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline-end: 4px;
+}
+
+.md-search__placeholder {
+  color: var(--_placeholder-color);
+}
+
+.md-search__leading,
+.md-search__trailing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  grid-row: 1;
+  pointer-events: none;
+}
+
+/* 4dp, a 48dp slot, 4dp: the icon sits at 16dp and the text at 56dp. */
+.md-search__leading {
+  grid-column: 1;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-inline: 4px;
+}
+
+.md-search__trailing {
+  grid-column: 3;
+  min-inline-size: 16px;
+  margin-inline-end: 4px;
+}
+
+.md-search__trailing:empty {
+  min-inline-size: 16px;
+  margin-inline-end: 0;
+}
+
+.md-search__leading > .md-icon {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* A 30dp avatar in a 48dp target. */
+.md-search__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  pointer-events: auto;
+}
+
+.md-search__avatar > * {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+}
+
+/* ---------- Icon buttons ---------- */
+/* 40dp buttons with 4dp margins make adjoining 48dp slots. */
+.md-search__trailing > .md-icon-button,
+.md-search__header > .md-icon-button {
+  margin: 4px;
+}
+
+:is(.md-search__leading, .md-search__trailing) > .md-icon-button {
+  pointer-events: auto;
+}
+
+.md-search__leading > .md-icon-button,
+.md-search__header > .md-search__back {
+  --_content-color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- Scrim (docked) ---------- */
+.md-search__scrim {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-search__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+/* ---------- View ---------- */
+.md-search__portal,
+.md-search__positioner {
+  /* The kit draws these as popovers: reset the browser's popover box. */
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+  color: inherit;
+  z-index: 10;
+}
+
+.md-search__view {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  color: var(--_text-color);
+  /* The open shape. Radii stay finite in both states: interpolating from the
+   * full corner's huge value would draw an ellipse most of the way. */
+  clip-path: inset(0 round 0);
+  transition:
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-search__form {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.md-search__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 56px;
+  padding-inline: 4px;
+  background-color: var(--_container-color);
+}
+
+.md-search__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 48px;
+  margin-block: 0;
+  margin-inline: 4px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  appearance: none;
+  color: var(--_text-color);
+  caret-color: var(--md-sys-color-primary);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.md-search__input::placeholder {
+  color: var(--_placeholder-color);
+  opacity: 1;
+}
+
+.md-search__input::-webkit-search-cancel-button,
+.md-search__input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.md-search__divider {
+  flex: none;
+  block-size: 1px;
+  background-color: var(--md-sys-color-outline);
+}
+
+.md-search__results {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.md-search__list:empty {
+  display: none;
+}
+
+.md-search__empty {
+  padding: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.md-search__empty:empty {
+  display: none;
+}
+
+/* ---------- Suggestions ---------- */
+/* Rows are the library list's; the highlighted one looks focused. */
+.md-search__item[data-highlighted] > .md-ripple::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+.md-list--expressive > .md-search__item[data-highlighted] {
+  --_shape: var(--md-sys-shape-corner-large);
+}
+
+.md-search__item:focus-visible {
+  outline: none;
+}
+
+/* ---------- Docked ---------- */
+.md-search--docked .md-search__positioner {
+  inline-size: var(--anchor-width);
+}
+
+.md-search--docked .md-search__view {
+  max-block-size: min(calc(var(--available-height, 100vh) + 56px), 640px);
+  min-inline-size: min(360px, 100vw);
+}
+
+/* Contained: the header stays a pill; the suggestions are 2dp below it in
+ * their own container. */
+.md-search--contained .md-search__header {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.md-search--docked.md-search--contained .md-search__view {
+  gap: 2px;
+  clip-path: inset(
+    0 round var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large)
+      var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium)
+  );
+}
+
+.md-search--docked.md-search--contained .md-search__form {
+  gap: 2px;
+}
+
+.md-search--docked.md-search--contained .md-search__results {
+  padding: 4px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--_container-color);
+}
+
+.md-search--docked.md-search--contained
+  .md-search__results:not(:has(.md-search__item, .md-search__content > *)):not(:has(.md-search__empty:not(:empty))) {
+  display: none;
+}
+
+/* Divided: one extra-large container. */
+.md-search--docked.md-search--divided .md-search__view {
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--_container-color);
+  clip-path: inset(0 round var(--md-sys-shape-corner-extra-large));
+}
+
+.md-search--docked.md-search--divided .md-search__results {
+  padding-block-end: 16px;
+}
+
+/* Opens downward from the bar. */
+.md-search--docked.md-search--docked .md-search__view:is([data-starting-style], [data-ending-style]) {
+  clip-path: inset(0 0 calc(100% - 56px) 0 round var(--md-sys-shape-corner-extra-large));
+}
+
+.md-search--docked .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__results,
+.md-search--docked .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__divider {
+  opacity: 0;
+}
+
+.md-search__results,
+.md-search__divider {
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* ---------- Full-screen ---------- */
+.md-search--full-screen .md-search__view {
+  inline-size: 100vw;
+  block-size: 100vh;
+  block-size: 100dvh;
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+.md-search--full-screen .md-search__form {
+  inline-size: 100%;
+  max-inline-size: 720px;
+  margin-inline: auto;
+}
+
+/* Contained: the header pill and the suggestions 12dp from the edges. */
+.md-search--full-screen.md-search--contained .md-search__form {
+  gap: 2px;
+}
+
+.md-search--full-screen.md-search--contained :is(.md-search__header, .md-search__results) {
+  margin-inline: 12px;
+}
+
+.md-search--full-screen.md-search--contained .md-search__results {
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+/* Divided: a 72dp header, a divider, the list. */
+.md-search--full-screen.md-search--divided .md-search__view {
+  background-color: var(--_container-color);
+}
+
+.md-search--full-screen.md-search--divided .md-search__header {
+  block-size: 72px;
+  padding-block: 12px;
+}
+
+/* Grows out of the bar and back into it. The content rides along, so the
+ * header starts where the bar is. */
+.md-search--full-screen .md-search__form {
+  /* No bounce: over this distance it would carry the header off the window. */
+  transition: translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__form {
+  translate: calc((var(--md-search-bar-left, 0px) - var(--md-search-bar-right, 0px)) / 2) var(--md-search-bar-top, 0px);
+}
+.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) {
+  clip-path: inset(
+    var(--md-search-bar-top, 0) var(--md-search-bar-right, 0) var(--md-search-bar-bottom, 0)
+      var(--md-search-bar-left, 0) round var(--md-sys-shape-corner-extra-large)
+  );
+}
+
+.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__results,
+.md-search--full-screen .md-search__view:is([data-starting-style], [data-ending-style]) .md-search__divider {
+  opacity: 0;
+}
+
+/* ---------- Closing ---------- */
+/* No bounce on the way out, which would uncover the bar unevenly, and a fade
+ * so the bar shows through before the view is gone. */
+.md-search .md-search__view[data-ending-style],
+.md-search .md-search__view[data-ending-style] .md-search__form {
+  opacity: 0;
+  transition:
+    clip-path var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    opacity var(--md-sys-motion-duration-short3) linear var(--md-sys-motion-duration-short2);
+}
+
+.md-search .md-search__view[data-ending-style] .md-search__form {
+  opacity: 1;
+}
+
+/* ---------- States ---------- */
+.md-search__trigger:disabled {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-search:has(.md-search__trigger:disabled) .md-search__bar {
+  --_placeholder-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+.md-search:has(.md-search__trigger:disabled) .md-search__leading > .md-icon {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-search__scrim,
+  .md-search__view,
+  .md-search__form,
+  .md-search__results,
+  .md-search__divider {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-search__bar,
+  .md-search__header,
+  .md-search__view {
+    outline: 1px solid CanvasText;
+  }
+  .md-search__scrim {
+    background-color: transparent;
+  }
+  .md-search__item[data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

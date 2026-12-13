@@ -1,0 +1,639 @@
+/*
+ * Text fields — https://m3.material.io/components/text-fields/specs
+ * Parts: md-text-field and __container, __active-indicator, __outline,
+ *   __label, __floating-label, __leading, __trailing, __body, __input,
+ *   __prefix, __suffix, __supporting, __counter
+ * State: data-focused, data-filled, data-invalid, data-disabled
+ */
+
+.md-text-field {
+  /* Geometry. The label and the value start at --_start; icons sit in 48dp
+   * slots 4dp from the text. */
+  --_start: 16px;
+  --_end: 16px;
+  --_body-top: 16px;
+  --_body-bottom: 16px;
+  --_label-floating-top: 8px;
+  --_indicator-height: 1px;
+  --_outline-width: 1px;
+  --_dir: 1;
+
+  /* Colors at rest. */
+  --_container-color: transparent;
+  --_indicator-color: var(--md-sys-color-on-surface-variant);
+  --_outline-color: var(--md-sys-color-outline);
+  --_label-color: var(--md-sys-color-on-surface-variant);
+  --_input-color: var(--md-sys-color-on-surface);
+  --_placeholder-color: var(--md-sys-color-on-surface-variant);
+  --_affix-color: var(--md-sys-color-on-surface-variant);
+  --_leading-icon-color: var(--md-sys-color-on-surface-variant);
+  --_trailing-icon-color: var(--md-sys-color-on-surface-variant);
+  --_supporting-color: var(--md-sys-color-on-surface-variant);
+  --_caret-color: var(--md-sys-color-primary);
+  --_state-layer-opacity: 0;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  inline-size: 210px;
+  min-inline-size: 0;
+  vertical-align: top;
+  text-align: start;
+}
+
+.md-text-field--full-width {
+  display: flex;
+  inline-size: 100%;
+}
+
+.md-text-field:dir(rtl) {
+  --_dir: -1;
+}
+
+.md-text-field--with-leading {
+  --_start: 52px;
+}
+
+.md-text-field--with-trailing {
+  --_end: 52px;
+}
+
+/* ---------- Container ---------- */
+.md-text-field__container {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-block-size: 56px;
+  padding-inline: 16px;
+  box-sizing: border-box;
+  background-color: var(--_container-color);
+  cursor: text;
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field--with-leading .md-text-field__container {
+  padding-inline-start: 0;
+}
+
+.md-text-field--with-trailing .md-text-field__container {
+  padding-inline-end: 0;
+}
+
+/* The hover state layer of the filled field. */
+.md-text-field__container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--md-sys-color-on-surface);
+  opacity: var(--_state-layer-opacity);
+  pointer-events: none;
+  transition: opacity 15ms linear;
+}
+
+.md-text-field--filled {
+  --_container-color: var(--md-sys-color-surface-container-highest);
+  --_body-top: 24px;
+  --_body-bottom: 8px;
+}
+
+.md-text-field--filled.md-text-field--no-label {
+  --_body-top: 16px;
+  --_body-bottom: 16px;
+}
+
+.md-text-field--filled .md-text-field__container {
+  border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+  border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-text-field--outlined .md-text-field__container {
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+/* ---------- Active indicator (filled) ---------- */
+.md-text-field__active-indicator {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 2;
+  block-size: var(--_indicator-height);
+  background-color: var(--_indicator-color);
+  pointer-events: none;
+  transition:
+    block-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Outline (outlined) ----------
+ * Start, notch and end; the notch's top edge is two halves that part from the
+ * centre. No spatial spring here: borders snap to whole pixels, so an
+ * overshoot would flicker, and a scale below zero would mirror.
+ */
+.md-text-field__outline {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  pointer-events: none;
+  direction: inherit;
+}
+
+.md-text-field__outline-start,
+.md-text-field__outline-end {
+  box-sizing: border-box;
+  border: var(--_outline-width) solid var(--_outline-color);
+  transition:
+    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field__outline-start {
+  flex: none;
+  inline-size: 12px;
+  border-inline-end: none;
+  border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+  border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-text-field__outline-end {
+  flex: 1 1 0;
+  border-inline-start: none;
+  border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+  border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-text-field__outline-notch {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 24px);
+  padding-inline: 4px;
+  border-block-end: var(--_outline-width) solid var(--_outline-color);
+  transition:
+    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field__outline-notch::before,
+.md-text-field__outline-notch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 50%;
+  /* A border, like the rest of the outline, so both round alike. */
+  border-block-start: var(--_outline-width) solid var(--_outline-color);
+  /* Closing waits for the label to leave the line. */
+  transition:
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard)
+      var(--md-sys-motion-duration-short1),
+    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field__outline-notch::before {
+  inset-inline-start: 0;
+  transform-origin: left center;
+}
+
+.md-text-field__outline-notch::after {
+  inset-inline-end: 0;
+  transform-origin: right center;
+}
+
+.md-text-field__outline-notch:dir(rtl)::before {
+  transform-origin: right center;
+}
+
+.md-text-field__outline-notch:dir(rtl)::after {
+  transform-origin: left center;
+}
+
+/* ---------- Label ---------- */
+/* The <label> covers the container, so a press anywhere focuses the control.
+ * The copy floated to or rested on shows, starting from the other's place. */
+.md-text-field__label {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: text;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-text-field__label-text,
+.md-text-field__floating-label {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--_label-color);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field__label-text:dir(rtl),
+.md-text-field__floating-label:dir(rtl) {
+  transform-origin: right top;
+}
+
+.md-text-field__label-text {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: var(--_start);
+  max-inline-size: calc(100% - var(--_start) - var(--_end));
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.md-text-field__floating-label {
+  font-family: var(--md-sys-typescale-body-small-font);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.md-text-field--filled .md-text-field__floating-label {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--_label-floating-top);
+  inset-inline-start: var(--_start);
+  max-inline-size: calc(100% - var(--_start) - var(--_end));
+}
+
+/* In the notch, centred on the top edge. */
+.md-text-field--outlined .md-text-field__floating-label {
+  margin-block-start: -8px;
+}
+
+.md-text-field__required {
+  margin-inline-start: 0.0625em;
+}
+
+/* At rest: the floating copy sits on the resting text, scaled up. */
+.md-text-field--filled .md-text-field__floating-label {
+  opacity: 0;
+  transform: translateY(8px) scale(calc(4 / 3));
+}
+
+.md-text-field--outlined .md-text-field__floating-label {
+  opacity: 0;
+  transform: translate(calc((var(--_start) - 16px) * var(--_dir)), 24px) scale(calc(4 / 3));
+}
+
+/* Floated: on focus, with a value, or for date and time types. */
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
+  .md-text-field__floating-label {
+  opacity: 1;
+  transform: none;
+}
+
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
+  .md-text-field__label-text {
+  opacity: 0;
+}
+
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float).md-text-field--filled
+  .md-text-field__label-text {
+  transform: translateY(-8px) scale(0.75);
+}
+
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float).md-text-field--outlined
+  .md-text-field__label-text {
+  transform: translate(calc((16px - var(--_start)) * var(--_dir)), -24px) scale(0.75);
+}
+
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
+  .md-text-field__outline-notch::before,
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--always-float)
+  .md-text-field__outline-notch::after {
+  transform: scaleX(0);
+  /* Opening runs ahead of the label. */
+  transition:
+    transform var(--md-sys-motion-duration-short1) linear,
+    border-width var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Icons ---------- */
+.md-text-field__leading,
+.md-text-field__trailing {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-block: 4px;
+  pointer-events: none;
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+}
+
+.md-text-field__leading {
+  margin-inline-end: 4px;
+  color: var(--_leading-icon-color);
+}
+
+.md-text-field__trailing {
+  margin-inline-start: 4px;
+  color: var(--_trailing-icon-color);
+}
+
+.md-text-field__icon {
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* The slot ignores the pointer so the field takes it; the button doesn't.
+ * Its colour follows the slot, also while toggled. */
+:is(.md-text-field__leading, .md-text-field__trailing) > .md-icon-button.md-icon-button {
+  --_content-color: currentColor;
+  pointer-events: auto;
+}
+
+/* ---------- Picker (date, time, datetime-local, month, week) ----------
+ * Chromium's own picker button becomes the trailing icon button: the input
+ * reaches under the slot, and the button, glyph removed, takes the slot's
+ * 40dp circle. Other engines draw no button, so the icon is decorative there.
+ */
+.md-text-field--picker .md-text-field__input {
+  box-sizing: content-box;
+  /* Over the 4dp gap and the 48dp slot, ending 4dp before the edge. */
+  margin-inline-end: -52px;
+  padding-inline-end: 4px;
+  padding-block: calc(var(--_body-top) - 8px) 8px;
+  margin-block: calc(8px - var(--_body-top)) -8px;
+}
+
+.md-text-field--picker .md-text-field__input::-webkit-calendar-picker-indicator {
+  position: relative;
+  /* From the input line's center to the slot's (28dp from the top). */
+  inset-block-start: calc(16px - var(--_body-top));
+  box-sizing: border-box;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: -8px 0;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  background-color: transparent;
+  color: transparent;
+  opacity: 1;
+  cursor: pointer;
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field--picker .md-text-field__input::-webkit-calendar-picker-indicator:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--_trailing-icon-color) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+.md-text-field--picker .md-text-field__input::-webkit-calendar-picker-indicator:active {
+  background-color: color-mix(
+    in srgb,
+    var(--_trailing-icon-color) calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+.md-text-field--picker:is([data-disabled]) .md-text-field__input::-webkit-calendar-picker-indicator,
+.md-text-field--picker .md-text-field__input:read-only::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* ---------- Body: prefix, value, suffix ---------- */
+.md-text-field__body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  align-items: flex-start;
+  padding-block: var(--_body-top) var(--_body-bottom);
+  pointer-events: none;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.md-text-field__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: var(--md-sys-typescale-body-large-line-height);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  appearance: none;
+  color: var(--_input-color);
+  -webkit-text-fill-color: currentColor;
+  caret-color: var(--_caret-color);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  pointer-events: auto;
+}
+
+.md-text-field__input::placeholder {
+  color: var(--_placeholder-color);
+  -webkit-text-fill-color: var(--_placeholder-color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+:is(.md-text-field[data-focused], .md-text-field--no-label) .md-text-field__input::placeholder {
+  opacity: 1;
+}
+
+.md-text-field__input::-webkit-search-cancel-button,
+.md-text-field__input::-webkit-search-decoration {
+  appearance: none;
+}
+
+textarea.md-text-field__input {
+  --_rows: 1;
+  block-size: auto;
+  min-block-size: calc(var(--_rows) * var(--md-sys-typescale-body-large-line-height));
+  max-block-size: calc(var(--_max-rows, 1000) * var(--md-sys-typescale-body-large-line-height));
+  field-sizing: content;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.md-text-field__prefix,
+.md-text-field__suffix {
+  flex: none;
+  white-space: nowrap;
+  color: var(--_affix-color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-text-field__prefix {
+  padding-inline-end: 2px;
+}
+
+.md-text-field__suffix {
+  padding-inline-start: 2px;
+}
+
+:is(.md-text-field[data-focused], .md-text-field[data-filled], .md-text-field--no-label)
+  :is(.md-text-field__prefix, .md-text-field__suffix) {
+  opacity: 1;
+}
+
+/* ---------- Supporting text and counter ---------- */
+.md-text-field__supporting {
+  display: flex;
+  gap: 16px;
+  padding: 4px 16px 0;
+  color: var(--_supporting-color);
+  font-family: var(--md-sys-typescale-body-small-font);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.md-text-field__supporting-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.md-text-field__counter {
+  flex: none;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+/* ---------- States ---------- */
+.md-text-field--outlined {
+  --_label-hover-color: var(--md-sys-color-on-surface);
+}
+
+.md-text-field--filled {
+  --_label-hover-color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (hover: hover) {
+  .md-text-field:not([data-disabled]) .md-text-field__container:hover {
+    --_indicator-color: var(--md-sys-color-on-surface);
+    --_outline-color: var(--md-sys-color-on-surface);
+    --_label-color: var(--_label-hover-color);
+  }
+
+  .md-text-field--filled:not([data-disabled]) .md-text-field__container:hover {
+    --_state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.md-text-field[data-focused] {
+  --_indicator-height: 3px;
+  --_outline-width: 3px;
+}
+
+.md-text-field[data-focused]:not([data-disabled]) .md-text-field__container {
+  --_indicator-color: var(--md-sys-color-primary);
+  --_outline-color: var(--md-sys-color-primary);
+  --_label-color: var(--md-sys-color-primary);
+}
+
+/* Error. Hovering an invalid field darkens it to on-error-container. */
+.md-text-field[data-invalid]:not([data-disabled]) {
+  --_indicator-color: var(--md-sys-color-error);
+  --_outline-color: var(--md-sys-color-error);
+  --_label-color: var(--md-sys-color-error);
+  --_trailing-icon-color: var(--md-sys-color-error);
+  --_supporting-color: var(--md-sys-color-error);
+  --_caret-color: var(--md-sys-color-error);
+}
+
+@media (hover: hover) {
+  .md-text-field[data-invalid]:not([data-disabled]) .md-text-field__container:hover {
+    --_indicator-color: var(--md-sys-color-on-error-container);
+    --_outline-color: var(--md-sys-color-on-error-container);
+    --_label-color: var(--md-sys-color-on-error-container);
+    --_trailing-icon-color: var(--md-sys-color-on-error-container);
+  }
+}
+
+.md-text-field[data-invalid][data-focused]:not([data-disabled]) .md-text-field__container {
+  --_indicator-color: var(--md-sys-color-error);
+  --_outline-color: var(--md-sys-color-error);
+  --_label-color: var(--md-sys-color-error);
+  --_trailing-icon-color: var(--md-sys-color-error);
+}
+
+/* Disabled: the container at 4% (filled) or the outline at 12%, content at 38%. */
+.md-text-field[data-disabled] {
+  --_container-color: transparent;
+  --_indicator-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_input-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_placeholder-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_affix-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_leading-icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_trailing-icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-text-field--filled[data-disabled] {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+}
+
+.md-text-field[data-disabled] .md-text-field__container,
+.md-text-field[data-disabled] .md-text-field__label {
+  cursor: default;
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .md-text-field__label-text,
+  .md-text-field__floating-label,
+  .md-text-field__outline-notch::before,
+  .md-text-field__outline-notch::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-text-field {
+    --_indicator-color: CanvasText;
+    --_outline-color: CanvasText;
+  }
+  .md-text-field[data-focused] {
+    --_indicator-color: Highlight;
+    --_outline-color: Highlight;
+  }
+  .md-text-field[data-disabled] {
+    --_indicator-color: GrayText;
+    --_outline-color: GrayText;
+    --_label-color: GrayText;
+    --_input-color: GrayText;
+    --_supporting-color: GrayText;
+  }
+}

@@ -1,0 +1,204 @@
+{
+ "name": "Date picker - Modal input",
+ "tokens": {
+  "md.comp.date-input.modal.container.surface-tint-layer.color": {
+   "reference": "md.sys.color.surface-tint",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.date-input.modal.header.container.height": {
+   "value": 120
+  },
+  "md.comp.date-input.modal.header.container.width": {
+   "value": 328
+  },
+  "md.comp.date-input.modal.container.height": {
+   "value": 512
+  },
+  "md.comp.date-input.modal.container.width": {
+   "value": 328
+  },
+  "md.comp.date-input.modal.header.headline.type": {
+   "reference": "md.comp.date-input.modal.header.headline.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 32,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 40,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.headline.font": {
+   "reference": "md.sys.typescale.headline-large.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.headline.weight": {
+   "reference": "md.sys.typescale.headline-large.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.date-input.modal.header.headline.size": {
+   "reference": "md.sys.typescale.headline-large.size",
+   "value": {
+    "fontSize": {
+     "value": 32,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.headline.line-height": {
+   "reference": "md.sys.typescale.headline-large.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 40,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.headline.tracking": {
+   "reference": "md.sys.typescale.headline-large.tracking",
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.headline.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.date-input.modal.header.supporting-text.type": {
+   "reference": "md.comp.date-input.modal.header.supporting-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.1,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.font": {
+   "reference": "md.sys.typescale.label-large.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.weight": {
+   "reference": "md.sys.typescale.label-large.weight",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.size": {
+   "reference": "md.sys.typescale.label-large.size",
+   "value": {
+    "fontSize": {
+     "value": 14,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.line-height": {
+   "reference": "md.sys.typescale.label-large.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 20,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.tracking": {
+   "reference": "md.sys.typescale.label-large.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.1,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.header.supporting-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.date-input.modal.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.date-input.modal.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.date-input.modal.container.color": {
+   "reference": "md.sys.color.surface-container-high",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  }
+ }
+}

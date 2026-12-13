@@ -1,0 +1,26 @@
+{
+ "name": "FAB - Size - Large",
+ "tokens": {
+  "md.comp.fab.large.container.height": {
+   "value": 96
+  },
+  "md.comp.fab.large.container.width": {
+   "value": 96
+  },
+  "md.comp.fab.large.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.fab.large.icon.size": {
+   "value": 36
+  }
+ }
+}

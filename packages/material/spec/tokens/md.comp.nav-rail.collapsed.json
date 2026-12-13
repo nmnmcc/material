@@ -1,0 +1,42 @@
+{
+ "name": "Nav rail - Collapsed",
+ "tokens": {
+  "md.comp.nav-rail.collapsed.container.color": {
+   "reference": "md.sys.color.surface",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.comp.nav-rail.collapsed.item.vertical-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.nav-rail.collapsed.container.width": {
+   "value": 96
+  },
+  "md.comp.nav-rail.collapsed.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.nav-rail.collapsed.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.nav-rail.collapsed.top-space": {
+   "value": 44
+  },
+  "md.comp.nav-rail.collapsed.narrow.container.width": {
+   "value": 80
+  }
+ }
+}

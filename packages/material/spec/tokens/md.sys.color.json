@@ -1,0 +1,366 @@
+{
+ "name": "Color schemes",
+ "tokens": {
+  "md.sys.color.tertiary-fixed-dim": {
+   "reference": "md.ref.palette.tertiary80",
+   "value": "#efb8c8",
+   "mediumContrast": "#633b48",
+   "highContrast": "#492532"
+  },
+  "md.sys.color.on-tertiary-fixed-variant": {
+   "reference": "md.ref.palette.tertiary30",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#492532",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.secondary-fixed-dim": {
+   "reference": "md.ref.palette.secondary80",
+   "value": "#ccc2dc",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41"
+  },
+  "md.sys.color.on-secondary-fixed-variant": {
+   "reference": "md.ref.palette.secondary30",
+   "value": "#4a4458",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#332d41",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.surface-dim": {
+   "reference": "md.ref.palette.neutral87",
+   "value": "#ded8e1",
+   "dark": "#141218"
+  },
+  "md.sys.color.surface-bright": {
+   "reference": "md.ref.palette.neutral98",
+   "value": "#fef7ff",
+   "dark": "#3b383e"
+  },
+  "md.sys.color.on-tertiary-fixed": {
+   "reference": "md.ref.palette.tertiary10",
+   "value": "#31111d",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.tertiary-fixed": {
+   "reference": "md.ref.palette.tertiary90",
+   "value": "#ffd8e4",
+   "mediumContrast": "#7d5260",
+   "highContrast": "#633b48"
+  },
+  "md.sys.color.on-primary-fixed-variant": {
+   "reference": "md.ref.palette.primary30",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#381e72",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.primary-fixed-dim": {
+   "reference": "md.ref.palette.primary80",
+   "value": "#d0bcff",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72"
+  },
+  "md.sys.color.on-primary-fixed": {
+   "reference": "md.ref.palette.primary10",
+   "value": "#21005d",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.primary-fixed": {
+   "reference": "md.ref.palette.primary90",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b"
+  },
+  "md.sys.color.on-secondary-fixed": {
+   "reference": "md.ref.palette.secondary10",
+   "value": "#1d192b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.secondary-fixed": {
+   "reference": "md.ref.palette.secondary90",
+   "value": "#e8def8",
+   "mediumContrast": "#625b71",
+   "highContrast": "#4a4458"
+  },
+  "md.sys.color.error-container": {
+   "reference": "md.ref.palette.error90",
+   "value": "#f9dedc",
+   "mediumContrast": "#b3261e",
+   "highContrast": "#8c1d18",
+   "dark": "#8c1d18",
+   "darkMediumContrast": "#e46962",
+   "darkHighContrast": "#f2b8b5"
+  },
+  "md.sys.color.on-error-container": {
+   "reference": "md.ref.palette.error30",
+   "value": "#8c1d18",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#f9dedc",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.tertiary": {
+   "reference": "md.ref.palette.tertiary40",
+   "value": "#7d5260",
+   "mediumContrast": "#633b48",
+   "highContrast": "#492532",
+   "dark": "#efb8c8",
+   "darkMediumContrast": "#ffd8e4",
+   "darkHighContrast": "#ffecf1"
+  },
+  "md.sys.color.on-tertiary": {
+   "reference": "md.ref.palette.tertiary100",
+   "value": "#ffffff",
+   "dark": "#492532",
+   "darkMediumContrast": "#31111d",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.surface-tint": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.sys.color.primary": {
+   "reference": "md.ref.palette.primary40",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.sys.color.shadow": {
+   "reference": "md.ref.palette.neutral0",
+   "value": "#000000"
+  },
+  "md.sys.color.scrim": {
+   "reference": "md.ref.palette.neutral0",
+   "value": "#000000"
+  },
+  "md.sys.color.on-error": {
+   "reference": "md.ref.palette.error100",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.tertiary-container": {
+   "reference": "md.ref.palette.tertiary90",
+   "value": "#ffd8e4",
+   "mediumContrast": "#7d5260",
+   "highContrast": "#633b48",
+   "dark": "#633b48",
+   "darkMediumContrast": "#b58392",
+   "darkHighContrast": "#efb8c8"
+  },
+  "md.sys.color.on-secondary": {
+   "reference": "md.ref.palette.secondary100",
+   "value": "#ffffff",
+   "dark": "#332d41",
+   "darkMediumContrast": "#1d192b",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.secondary-container": {
+   "reference": "md.ref.palette.secondary90",
+   "value": "#e8def8",
+   "mediumContrast": "#625b71",
+   "highContrast": "#4a4458",
+   "dark": "#4a4458",
+   "darkMediumContrast": "#958da5",
+   "darkHighContrast": "#ccc2dc"
+  },
+  "md.sys.color.on-background": {
+   "reference": "md.ref.palette.neutral10",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.sys.color.background": {
+   "reference": "md.ref.palette.neutral98",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.sys.color.inverse-primary": {
+   "reference": "md.ref.palette.primary80",
+   "value": "#d0bcff",
+   "dark": "#6750a4",
+   "darkMediumContrast": "#4f378b",
+   "darkHighContrast": "#381e72"
+  },
+  "md.sys.color.surface-tint-color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.sys.color.inverse-surface": {
+   "reference": "md.ref.palette.neutral20",
+   "value": "#322f35",
+   "dark": "#e6e0e9"
+  },
+  "md.sys.color.inverse-on-surface": {
+   "reference": "md.ref.palette.neutral95",
+   "value": "#f5eff7",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#322f35",
+   "darkMediumContrast": "#1d1b20",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.surface-container": {
+   "reference": "md.ref.palette.neutral94",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.sys.color.surface-container-low": {
+   "reference": "md.ref.palette.neutral96",
+   "value": "#f7f2fa",
+   "dark": "#1d1b20"
+  },
+  "md.sys.color.surface-container-lowest": {
+   "reference": "md.ref.palette.neutral100",
+   "value": "#ffffff",
+   "dark": "#0f0d13"
+  },
+  "md.sys.color.surface-container-high": {
+   "reference": "md.ref.palette.neutral92",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  },
+  "md.sys.color.surface-container-highest": {
+   "reference": "md.ref.palette.neutral90",
+   "value": "#e6e0e9",
+   "dark": "#36343b"
+  },
+  "md.sys.color.surface-variant": {
+   "reference": "md.ref.palette.neutral-variant90",
+   "value": "#e7e0ec",
+   "dark": "#49454f"
+  },
+  "md.sys.color.on-surface": {
+   "reference": "md.ref.palette.neutral10",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.sys.color.on-primary": {
+   "reference": "md.ref.palette.primary100",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.primary-container": {
+   "reference": "md.ref.palette.primary90",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.sys.color.outline-variant": {
+   "reference": "md.ref.palette.neutral-variant80",
+   "value": "#cac4d0",
+   "mediumContrast": "#79747e",
+   "highContrast": "#49454f",
+   "dark": "#49454f",
+   "darkMediumContrast": "#938f99"
+  },
+  "md.sys.color.on-tertiary-container": {
+   "reference": "md.ref.palette.tertiary30",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.error": {
+   "reference": "md.ref.palette.error40",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.sys.color.outline": {
+   "reference": "md.ref.palette.neutral-variant50",
+   "value": "#79747e",
+   "mediumContrast": "#49454f",
+   "highContrast": "#322f37",
+   "dark": "#938f99",
+   "darkMediumContrast": "#aea9b4",
+   "darkHighContrast": "#f5eefa"
+  },
+  "md.sys.color.on-surface-variant": {
+   "reference": "md.ref.palette.neutral-variant30",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.sys.color.surface": {
+   "reference": "md.ref.palette.neutral98",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.sys.color.on-secondary-container": {
+   "reference": "md.ref.palette.secondary30",
+   "value": "#4a4458",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#e8def8",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.sys.color.secondary": {
+   "reference": "md.ref.palette.secondary40",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.sys.color.on-primary-container": {
+   "reference": "md.ref.palette.primary30",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  }
+ }
+}

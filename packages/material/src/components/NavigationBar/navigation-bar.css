@@ -1,0 +1,260 @@
+/*
+ * Navigation bar — https://m3.material.io/components/navigation-bar/specs
+ * Parts: .md-navigation-bar, __list, __slot, .md-navigation-item, __body,
+ *   __indicator, __icon, __label (the item is shared with the rail)
+ * State: aria-current, data-count; :hover, :focus-visible
+ */
+
+/* ---------- Item ----------
+ * The indicator is the state layer and ripple surface; its ::after stretches
+ * the hit area over the whole item and its ::before is the active fill. */
+.md-navigation-item {
+  --_indicator-radius: 16px;
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_label-color: var(--md-sys-color-on-surface-variant);
+  --_current-label-color: var(--md-sys-color-secondary);
+  --md-ripple-color: var(--md-sys-color-on-secondary-container);
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--_label-color);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  container-type: inline-size;
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-item[aria-current="page"] {
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_label-color: var(--_current-label-color);
+}
+
+.md-navigation-item__body {
+  box-sizing: border-box;
+  position: relative;
+}
+
+.md-navigation-item__indicator {
+  position: absolute;
+  border-radius: var(--_indicator-radius);
+}
+
+/* The active fill. */
+.md-navigation-item__indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  clip-path: inset(0 50% 0 50% round var(--_indicator-radius));
+  transition:
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-item[aria-current="page"] .md-navigation-item__indicator::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round var(--_indicator-radius));
+}
+
+/* The hit area: the whole item. Each layout sets the inset. */
+.md-navigation-item__indicator::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.md-navigation-item__icon,
+.md-navigation-item__label {
+  pointer-events: none;
+}
+
+.md-navigation-item__icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--_icon-color);
+  --md-icon-size: 24px;
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-item__label {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--md-sys-typescale-label-medium-font);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+
+/* States. Hover anywhere on the item; focus comes to the item. */
+@media (hover: hover) {
+  .md-navigation-item:hover .md-ripple::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.md-navigation-item:focus-visible .md-ripple::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+/* ---------- Vertical item ---------- */
+.md-navigation-item--vertical .md-navigation-item__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 10px;
+}
+
+.md-navigation-item--vertical .md-navigation-item__indicator {
+  top: 6px;
+  left: 50%;
+  width: 56px;
+  height: 32px;
+  margin-left: -28px;
+}
+
+.md-navigation-item--vertical .md-navigation-item__indicator::after {
+  top: -6px;
+  bottom: -26px;
+  left: calc((56px - 100cqw) / 2);
+  right: calc((56px - 100cqw) / 2);
+}
+
+.md-navigation-item--vertical .md-navigation-item__label {
+  max-width: 100%;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.md-navigation-item--vertical:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+  border-radius: 15px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* ---------- Horizontal item ---------- */
+.md-navigation-item--horizontal {
+  --_indicator-radius: 20px;
+  --_current-label-color: var(--md-sys-color-on-secondary-container);
+  align-items: center;
+  justify-content: center;
+}
+
+.md-navigation-item--horizontal .md-navigation-item__body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* A label may take 4dp of each neighbour's room before it is cut short. */
+  flex-shrink: 0;
+  max-width: calc(100% + 8px);
+  height: 40px;
+  padding-inline: 16px;
+}
+
+.md-navigation-item--horizontal .md-navigation-item__indicator {
+  inset: 0;
+}
+
+.md-navigation-item--horizontal .md-navigation-item__indicator::after {
+  top: -12px;
+  bottom: -12px;
+  left: calc((100% - 100cqw) / 2);
+  right: calc((100% - 100cqw) / 2);
+}
+
+.md-navigation-item--horizontal:focus-visible .md-navigation-item__indicator {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: 2px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-navigation-item--vertical:focus-visible,
+  .md-navigation-item--horizontal:focus-visible .md-navigation-item__indicator {
+    animation: none;
+  }
+}
+
+/* ---------- Bar ----------
+ * Vertical items share the width. Horizontal items have a fixed width, with
+ * the rest of the bar at its ends. */
+.md-navigation-bar {
+  box-sizing: border-box;
+  display: block;
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-navigation-bar__list {
+  box-sizing: border-box;
+  display: flex;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-navigation-bar__slot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.md-navigation-bar__item {
+  width: 100%;
+  height: 64px;
+}
+
+.md-navigation-bar--horizontal .md-navigation-bar__list {
+  padding-inline: 5%;
+}
+
+.md-navigation-bar--horizontal[data-count="3"] .md-navigation-bar__list {
+  padding-inline: 20%;
+}
+
+.md-navigation-bar--horizontal[data-count="4"] .md-navigation-bar__list {
+  padding-inline: 15%;
+}
+
+.md-navigation-bar--horizontal[data-count="5"] .md-navigation-bar__list {
+  padding-inline: 10%;
+}
+
+@media (forced-colors: active) {
+  .md-navigation-item[aria-current="page"] .md-navigation-item__indicator::before {
+    background-color: Highlight;
+  }
+  /* Without the adjustment, text on a Highlight fill gets a Canvas backplate. */
+  .md-navigation-item[aria-current="page"] .md-navigation-item__icon > .md-icon,
+  .md-navigation-item--horizontal[aria-current="page"] .md-navigation-item__label {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .md-navigation-bar {
+    border-top: 1px solid CanvasText;
+  }
+}

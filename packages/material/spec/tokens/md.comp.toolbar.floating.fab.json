@@ -1,0 +1,105 @@
+{
+ "name": "Toolbar - Floating - FAB",
+ "tokens": {
+  "md.comp.toolbar.floating.fab.medium.container.elevation": {
+   "reference": "md.sys.elevation.level2",
+   "value": {
+    "elevation": {
+     "value": 3,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.toolbar.floating.fab.medium.container.shape": {
+   "reference": "md.sys.shape.corner.large-increased",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 20,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.toolbar.floating.fab.medium.icon.size": {
+   "value": 28
+  },
+  "md.comp.toolbar.floating.fab.medium.container.width": {
+   "value": 80
+  },
+  "md.comp.toolbar.floating.fab.medium.container.height": {
+   "value": 80
+  },
+  "md.comp.toolbar.floating.fab.icon.size": {
+   "value": 24
+  },
+  "md.comp.toolbar.floating.fab.container.shape": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.toolbar.floating.fab.container.width": {
+   "value": 56
+  },
+  "md.comp.toolbar.floating.fab.container.height": {
+   "value": 56
+  },
+  "md.comp.toolbar.floating.fab.container.elevation": {
+   "reference": "md.sys.elevation.level1",
+   "value": {
+    "elevation": {
+     "value": 1,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.toolbar.floating.fab.between-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.toolbar.floating.fab.vibrant.icon.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.toolbar.floating.fab.vibrant.container.color": {
+   "reference": "md.sys.color.tertiary-container",
+   "value": "#ffd8e4",
+   "mediumContrast": "#7d5260",
+   "highContrast": "#633b48",
+   "dark": "#633b48",
+   "darkMediumContrast": "#b58392",
+   "darkHighContrast": "#efb8c8"
+  },
+  "md.comp.toolbar.floating.fab.standard.icon.color": {
+   "reference": "md.sys.color.on-secondary-container",
+   "value": "#4a4458",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#e8def8",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.toolbar.floating.fab.standard.container.color": {
+   "reference": "md.sys.color.secondary-container",
+   "value": "#e8def8",
+   "mediumContrast": "#625b71",
+   "highContrast": "#4a4458",
+   "dark": "#4a4458",
+   "darkMediumContrast": "#958da5",
+   "darkHighContrast": "#ccc2dc"
+  }
+ }
+}

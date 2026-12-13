@@ -1,0 +1,39 @@
+{
+ "name": "Progress indicator - Circular",
+ "tokens": {
+  "md.comp.progress-indicator.circular.size": {
+   "value": 40
+  },
+  "md.comp.progress-indicator.circular.active-indicator.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.circular.active-indicator.wave.amplitude": {
+   "value": 1.6
+  },
+  "md.comp.progress-indicator.circular.active-indicator.wave.wavelength": {
+   "value": 15
+  },
+  "md.comp.progress-indicator.circular.track-active-indicator-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.progress-indicator.circular.track.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.circular.with-wave.size": {
+   "value": 48
+  },
+  "md.comp.progress-indicator.circular.thick.size": {
+   "value": 52
+  },
+  "md.comp.progress-indicator.circular.thick.active-indicator.thickness": {
+   "value": 8
+  },
+  "md.comp.progress-indicator.circular.thick.track.thickness": {
+   "value": 8
+  },
+  "md.comp.progress-indicator.circular.thick.track-active-indicator-space": {
+   "value": 4
+  }
+ }
+}

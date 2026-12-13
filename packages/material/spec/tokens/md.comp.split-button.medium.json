@@ -1,0 +1,52 @@
+{
+ "name": "Split button - Size - Medium",
+ "tokens": {
+  "md.comp.split-button.medium.trailing-button.inner-corner.selected.corner-size": {
+   "value": 50
+  },
+  "md.comp.split-button.medium.inner-corner.pressed.corner-size": {
+   "reference": "md.sys.shape.corner-value.medium",
+   "value": 12
+  },
+  "md.comp.split-button.medium.inner-corner.hovered.corner-size": {
+   "reference": "md.sys.shape.corner-value.medium",
+   "value": 12
+  },
+  "md.comp.split-button.medium.inner-corner.corner-size": {
+   "reference": "md.sys.shape.corner-value.extra-small",
+   "value": 4
+  },
+  "md.comp.split-button.medium.container.height": {
+   "value": 56
+  },
+  "md.comp.split-button.medium.between-space": {
+   "reference": "md.sys.measurement.space25",
+   "value": 2
+  },
+  "md.comp.split-button.medium.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.split-button.medium.leading-button.leading-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.split-button.medium.leading-button.trailing-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.split-button.medium.trailing-button.icon.size": {
+   "value": 26
+  },
+  "md.comp.split-button.medium.trailing-button.leading-space": {
+   "value": 15
+  },
+  "md.comp.split-button.medium.trailing-button.trailing-space": {
+   "value": 15
+  }
+ }
+}

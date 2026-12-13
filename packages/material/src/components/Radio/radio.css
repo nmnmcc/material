@@ -1,0 +1,146 @@
+/*
+ * Radio button — https://m3.material.io/components/radio-button/specs
+ * Parts: md-radio, md-radio__icon, __ring, __dot, md-radio-field, md-radio-group
+ * State: data-checked, data-error, :disabled, data-starting-style,
+ *   data-ending-style
+ */
+
+.md-radio {
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  /* The pressed ripple shows the state the press leads to. */
+  --_pressed-color: var(--md-sys-color-primary);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.md-radio > .md-ripple::after {
+  background: radial-gradient(closest-side, var(--_pressed-color) max(calc(100% - 70px), 65%), transparent 100%);
+}
+
+@media (hover: hover) {
+  .md-radio:hover:not([data-checked], [data-error], :disabled) {
+    --_icon-color: var(--md-sys-color-on-surface);
+  }
+}
+.md-radio:is(:focus-visible, :active):not([data-checked], [data-error], :disabled) {
+  --_icon-color: var(--md-sys-color-on-surface);
+}
+
+.md-radio[data-checked] {
+  --_icon-color: var(--md-sys-color-primary);
+  --md-ripple-color: var(--md-sys-color-primary);
+  --_pressed-color: var(--md-sys-color-on-surface);
+}
+
+.md-radio[data-error] {
+  --_icon-color: var(--md-sys-color-error);
+  --md-ripple-color: var(--md-sys-color-error);
+  --_pressed-color: var(--md-sys-color-error);
+}
+
+.md-radio:disabled {
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-radio__icon {
+  width: 20px;
+  height: 20px;
+  color: var(--_icon-color);
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-radio__ring,
+.md-radio__dot {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.md-radio__ring {
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+}
+
+.md-radio__dot {
+  inset: 5px;
+  background-color: currentColor;
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-radio__dot:is([data-starting-style], [data-ending-style]) {
+  scale: 0;
+  opacity: 0;
+}
+
+/* ---------- Groups and labels ---------- */
+.md-radio-group {
+  display: flex;
+  align-items: flex-start;
+}
+
+.md-radio-group--vertical {
+  flex-direction: column;
+}
+
+.md-radio-group--horizontal {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.md-radio-field {
+  display: inline-flex;
+  align-items: center;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-radio-field__label {
+  /* Clear of the focus indicator, which reaches past the 48dp target. */
+  padding-inline: 4px 16px;
+}
+
+.md-radio-field:has(> .md-radio:disabled) {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+/* Forced colors repaint backgrounds, and the dot is one, so the radio keeps
+ * its own colors, all of them system ones. The id in `:not()` outranks the
+ * state rules above, the error's among them. */
+@media (forced-colors: active) {
+  .md-radio:not(#_) {
+    forced-color-adjust: none;
+    --_icon-color: CanvasText;
+    --md-ripple-color: CanvasText;
+    --_pressed-color: CanvasText;
+    --md-focus-ring-color: CanvasText;
+  }
+  .md-radio[data-checked]:not(#_) {
+    --_icon-color: Highlight;
+  }
+  .md-radio:disabled:not(#_) {
+    --_icon-color: GrayText;
+  }
+}

@@ -1,0 +1,55 @@
+/*
+ * Divider — https://m3.material.io/components/divider/specs
+ * Parts: .md-divider, .md-divider-subhead, .md-divider-subhead__label
+ * State: none
+ */
+
+/* ---------- Line ---------- */
+.md-divider {
+  --_inset-start: 0px;
+  --_inset-end: 0px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  margin: 0;
+  border: none;
+  background-color: var(--md-sys-color-outline-variant);
+}
+
+.md-divider--horizontal {
+  height: 1px;
+  margin-inline: var(--_inset-start) var(--_inset-end);
+}
+
+.md-divider--vertical {
+  width: 1px;
+  align-self: stretch;
+  min-height: 1px;
+  margin-block: var(--_inset-start) var(--_inset-end);
+}
+
+.md-divider--inset {
+  --_inset-start: var(--md-divider-inset, 16px);
+}
+
+.md-divider--middle {
+  --_inset-start: var(--md-divider-inset, 16px);
+  --_inset-end: var(--md-divider-inset, 16px);
+}
+
+/* ---------- Subhead ---------- */
+.md-divider-subhead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 16px;
+}
+
+.md-divider-subhead__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (forced-colors: active) {
+  .md-divider {
+    background-color: CanvasText;
+  }
+}

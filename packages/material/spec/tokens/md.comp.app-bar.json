@@ -1,0 +1,124 @@
+{
+ "name": "App bar - Common",
+ "tokens": {
+  "md.comp.app-bar.search.trailing-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.app-bar.search.leading-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.app-bar.search.on-scroll.container.color": {
+   "reference": "md.sys.color.surface-container-highest",
+   "value": "#e6e0e9",
+   "dark": "#36343b"
+  },
+  "md.comp.app-bar.search.label.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.app-bar.search.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.comp.app-bar.subtitle.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.app-bar.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.app-bar.title.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.app-bar.on-scroll.container.elevation": {
+   "reference": "md.sys.elevation.level2",
+   "value": {
+    "elevation": {
+     "value": 3,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.app-bar.leading-icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.app-bar.trailing-icon.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.app-bar.on-scroll.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.comp.app-bar.container.color": {
+   "reference": "md.sys.color.surface",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.comp.app-bar.leading-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.app-bar.trailing-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.app-bar.icon-button-space": {
+   "reference": "md.sys.measurement.space0",
+   "value": 0
+  },
+  "md.comp.app-bar.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.app-bar.avatar.size": {
+   "value": 32
+  },
+  "md.comp.app-bar.icon.size": {
+   "value": 24
+  }
+ }
+}

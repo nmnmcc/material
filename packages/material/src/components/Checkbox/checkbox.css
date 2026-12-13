@@ -1,0 +1,254 @@
+/*
+ * Checkbox — https://m3.material.io/components/checkbox/specs
+ * Parts: md-checkbox, md-checkbox__container, __outline, __background, __icon,
+ *   __mark, __short, __long, md-checkbox-field, md-checkbox-group
+ * State: data-checked, data-indeterminate, aria-invalid, :disabled
+ */
+
+.md-checkbox {
+  --_outline-color: var(--md-sys-color-on-surface-variant);
+  --_container-color: var(--md-sys-color-primary);
+  --_icon-color: var(--md-sys-color-on-primary);
+  /* Hover and focus layers, then the pressed ripple, which shows the state
+   * the press leads to. */
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  --_pressed-color: var(--md-sys-color-primary);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  /* Takes up the 48dp target. */
+  margin: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.md-checkbox > .md-ripple::after {
+  background: radial-gradient(closest-side, var(--_pressed-color) max(calc(100% - 70px), 65%), transparent 100%);
+}
+
+/* An unchecked box's outline darkens while hovered, focused or pressed. */
+@media (hover: hover) {
+  .md-checkbox:hover:not([data-checked], [data-indeterminate], [aria-invalid="true"], :disabled) {
+    --_outline-color: var(--md-sys-color-on-surface);
+  }
+}
+.md-checkbox:is(:focus-visible, :active):not([data-checked], [data-indeterminate], [aria-invalid="true"], :disabled) {
+  --_outline-color: var(--md-sys-color-on-surface);
+}
+
+.md-checkbox:is([data-checked], [data-indeterminate]) {
+  /* The outline takes the fill's color, so the fill grows over it without a seam. */
+  --_outline-color: var(--_container-color);
+  --md-ripple-color: var(--md-sys-color-primary);
+  --_pressed-color: var(--md-sys-color-on-surface);
+}
+
+.md-checkbox[aria-invalid="true"] {
+  --_outline-color: var(--md-sys-color-error);
+  --_container-color: var(--md-sys-color-error);
+  --_icon-color: var(--md-sys-color-on-error);
+  --md-ripple-color: var(--md-sys-color-error);
+  --_pressed-color: var(--md-sys-color-error);
+}
+
+.md-checkbox:disabled {
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_icon-color: var(--md-sys-color-surface);
+}
+
+/* ---------- Container ---------- */
+.md-checkbox__container {
+  width: 18px;
+  height: 18px;
+  /* The container shape token; no system shape is this small. */
+  border-radius: 2px;
+}
+
+.md-checkbox__outline,
+.md-checkbox__background,
+.md-checkbox__icon {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.md-checkbox__outline {
+  box-sizing: border-box;
+  border: 2px solid var(--_outline-color);
+  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* A translucent disabled fill would show the outline through it. */
+.md-checkbox:disabled:is([data-checked], [data-indeterminate]) .md-checkbox__outline {
+  border-width: 0;
+}
+
+/* The fill and the mark grow from 60% and fade in; they shrink and fade out. */
+.md-checkbox__background,
+.md-checkbox__icon {
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-checkbox__background {
+  background-color: var(--_container-color);
+}
+
+.md-checkbox:is([data-checked], [data-indeterminate]) :is(.md-checkbox__background, .md-checkbox__icon) {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- Mark ----------
+ * Unchecked, the mark isn't rendered, so a box that becomes checked draws it
+ * fresh: no transition from the unchecked shape, and the long stroke starts
+ * from nothing (@starting-style). Leaving, `display` stays until the fade ends.
+ */
+.md-checkbox__icon {
+  display: none;
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    display var(--md-sys-motion-spring-fast-spatial-duration) allow-discrete;
+}
+
+.md-checkbox:is([data-checked], [data-indeterminate]) .md-checkbox__icon {
+  display: block;
+}
+
+/* A zero-size anchor at the corner of the two strokes, in the 18dp box. */
+.md-checkbox__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: 7px 13.4px;
+  rotate: -45deg;
+  transition:
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-checkbox__short,
+.md-checkbox__long {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background-color: var(--_icon-color);
+  transition: scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* The short stroke of the checkmark: 4 × 4 diagonally, 2dp wide, scaling from the corner. */
+.md-checkbox__short {
+  width: 2px;
+  height: 5.6569px;
+  transform-origin: bottom center;
+  /* Unchecked: the 2dp stub material-web leaves behind while fading out. */
+  scale: 1 0.3536;
+}
+
+/* The long stroke: 8 × 8 diagonally (11.3137dp), scaling from the corner.
+ * It is laid out 12dp long, the indeterminate bar, so the bar is a whole
+ * number of pixels at scale 1 and its end doesn't antialias. */
+.md-checkbox__long {
+  width: 12px;
+  height: 2px;
+  transform-origin: center left;
+  scale: 0.8333 1;
+}
+
+.md-checkbox[data-checked] .md-checkbox__short {
+  scale: 1 1;
+}
+.md-checkbox[data-checked] .md-checkbox__long {
+  scale: 0.9428 1;
+}
+
+/* Indeterminate: a 12dp bar; the short stroke folds into it and vanishes.
+ * Scaled to the bar's 2dp it would still rasterize a sliver above the bar's
+ * start (its layout height is rounded to 1/64px), so it goes to nothing. */
+.md-checkbox[data-indeterminate] .md-checkbox__mark {
+  translate: 3px 10px;
+  rotate: 0deg;
+}
+.md-checkbox[data-indeterminate] .md-checkbox__short {
+  scale: 1 0;
+}
+.md-checkbox[data-indeterminate] .md-checkbox__long {
+  scale: 1 1;
+}
+
+@starting-style {
+  .md-checkbox:is([data-checked], [data-indeterminate]) .md-checkbox__icon {
+    opacity: 0;
+    scale: 0.6;
+  }
+  .md-checkbox[data-checked] .md-checkbox__long {
+    scale: 0 1;
+  }
+}
+
+/* ---------- Label ---------- */
+.md-checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-checkbox-field__label {
+  /* Clear of the focus indicator, which reaches past the 48dp target. */
+  padding-inline: 4px 16px;
+}
+
+.md-checkbox-field[data-disabled] {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+.md-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Forced colors repaint the fill and the mark, which are backgrounds, so the
+ * box keeps its own colors, all of them system ones. The id in `:not()`
+ * outranks the state rules above, the error's among them. */
+@media (forced-colors: active) {
+  .md-checkbox:not(#_) {
+    forced-color-adjust: none;
+    --_outline-color: CanvasText;
+    --_container-color: Highlight;
+    --_icon-color: HighlightText;
+    --md-ripple-color: CanvasText;
+    --_pressed-color: CanvasText;
+    --md-focus-ring-color: CanvasText;
+  }
+  .md-checkbox:is([data-checked], [data-indeterminate]):not(#_) {
+    --_outline-color: Highlight;
+  }
+  .md-checkbox:disabled:not(#_) {
+    --_outline-color: GrayText;
+    --_container-color: GrayText;
+    --_icon-color: Canvas;
+  }
+}

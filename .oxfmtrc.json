@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "none",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/docs/api/**",
+    "**/internal/baseline.ts",
+    "**/spec/**",
+    "**/styles/tokens.css",
+    "devenv.lock",
+    "pnpm-lock.yaml"
+  ]
+}

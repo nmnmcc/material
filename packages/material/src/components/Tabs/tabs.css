@@ -1,0 +1,237 @@
+/*
+ * Tabs — https://m3.material.io/components/tabs/specs
+ * Parts: .md-tabs, __bar, __list, __tab, __content, __icon, __label, __badge,
+ *   __indicator, __panel
+ * State: aria-selected, data-disabled; data-placed on the indicator
+ * Theming (defaults are the variant's spec values):
+ *   --md-tabs-container-color, --md-tabs-container-shape, --md-tabs-height,
+ *   --md-tabs-divider-color, --md-tabs-active-color,
+ *   --md-tabs-indicator-color, --md-tabs-indicator-height,
+ *   --md-tabs-indicator-shape (also clips the state layers and focus ring)
+ * A pill behind the label: indicator height 100% and a full shape.
+ */
+
+/* ---------- Bar ---------- */
+.md-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.md-tabs__bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--md-tabs-container-shape, 0);
+  background-color: var(--md-tabs-container-color, var(--md-sys-color-surface));
+}
+
+/* The divider, drawn first so the indicator covers it. */
+.md-tabs__bar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--md-tabs-divider-color, var(--md-sys-color-outline-variant));
+  pointer-events: none;
+}
+
+/* One stacking context: divider, indicator, state layers, content. */
+.md-tabs__list {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.md-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.md-tabs--scrollable .md-tabs__list {
+  padding-inline: 52px;
+  scroll-padding-inline: 52px;
+}
+
+/* ---------- Tab ---------- */
+.md-tabs__tab {
+  --_color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  /* The focus indicator sits 3dp inside the tab. */
+  --md-focus-ring-offset: -3px;
+
+  isolation: auto;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--md-tabs-height, 48px);
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--md-tabs-indicator-shape, 15px);
+  background-color: transparent;
+  color: var(--_color);
+  font-family: var(--md-sys-typescale-title-small-font);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  white-space: nowrap;
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-tabs__tab > .md-ripple {
+  border-radius: var(--md-tabs-indicator-shape, 0);
+}
+
+.md-tabs--fixed .md-tabs__tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.md-tabs--scrollable .md-tabs__tab {
+  flex: none;
+  min-width: 90px;
+}
+
+.md-tabs__tab[aria-selected="false"]:not([data-disabled]):is(:hover, :focus-visible, :active) {
+  --_color: var(--md-sys-color-on-surface);
+}
+
+.md-tabs--primary .md-tabs__tab[aria-selected="true"] {
+  --_color: var(--md-tabs-active-color, var(--md-sys-color-primary));
+  --md-ripple-color: var(--md-tabs-active-color, var(--md-sys-color-primary));
+}
+
+.md-tabs--secondary .md-tabs__tab[aria-selected="true"] {
+  --_color: var(--md-tabs-active-color, var(--md-sys-color-on-surface));
+}
+
+.md-tabs__tab:is(:disabled, [data-disabled]) {
+  cursor: default;
+  --_color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-tabs__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.md-tabs__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A long label of a fixed tab takes a second line before it is cut. */
+.md-tabs--fixed .md-tabs__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  text-align: center;
+}
+
+.md-tabs__icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  --md-icon-size: 24px;
+}
+
+/* Primary, icon over label. */
+.md-tabs--stacked .md-tabs__tab {
+  min-height: var(--md-tabs-height, 64px);
+}
+
+.md-tabs__tab--stacked .md-tabs__content {
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 10px 8px;
+}
+
+/* Secondary, icon beside label. */
+.md-tabs__tab--inline .md-tabs__content {
+  gap: 8px;
+}
+
+/* ---------- Indicator ---------- */
+.md-tabs__indicator {
+  --_inset: 0px;
+  position: absolute;
+  left: calc(var(--_left, 0px) + var(--_inset));
+  right: calc(var(--_right, 100%) + var(--_inset));
+  bottom: 0;
+  height: var(--md-tabs-indicator-height, 2px);
+  border-radius: var(--md-tabs-indicator-shape, 0);
+  background-color: var(--md-tabs-indicator-color, var(--md-sys-color-primary));
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* It stretches on the way: the leading edge arrives first. */
+.md-tabs__indicator[data-placed] {
+  --_lead: var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized);
+  --_trail: var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized);
+  visibility: visible;
+  transition:
+    left var(--_trail),
+    right var(--_lead);
+}
+
+.md-tabs__indicator[data-placed][data-direction="left"] {
+  transition:
+    left var(--_lead),
+    right var(--_trail);
+}
+
+/* Primary: under the content, 2dp in from each end, at least 24dp. */
+.md-tabs--primary .md-tabs__indicator {
+  --_inset: min(2px, calc((var(--_width, 4px) - 24px) / 2));
+  height: var(--md-tabs-indicator-height, 3px);
+  border-radius: var(--md-tabs-indicator-shape, 3px 3px 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-tabs__indicator[data-placed],
+  .md-tabs__indicator[data-placed][data-direction="left"] {
+    transition: none;
+  }
+}
+
+/* ---------- Panel ---------- */
+.md-tabs__panel {
+  outline: none;
+}
+
+.md-tabs__panel:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+  /* A line, not a pill, which would hide the Highlight text on it. */
+  .md-tabs .md-tabs__indicator {
+    height: 2px;
+    background-color: Highlight;
+  }
+  .md-tabs__tab[aria-selected="true"] {
+    color: Highlight;
+  }
+
+  .md-tabs__tab:is(:disabled, [data-disabled]) {
+    color: GrayText;
+  }
+
+  .md-tabs__bar::before {
+    background-color: CanvasText;
+  }
+}

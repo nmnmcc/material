@@ -1,0 +1,399 @@
+/*
+ * Scroll field — https://m3.material.io/components/scroll-fields/specs
+ * Parts: .md-scroll-field, __box, __list, __item, __sizer, __target, __input,
+ * __label, __error; .md-scroll-field-group, __field, __separator, __toggle
+ * State: data-size, data-mode, data-selected, data-instant, data-dragging,
+ * data-disabled, data-invalid, data-pointer, data-fill, :focus, :focus-visible
+ *
+ * Custom sizes: --md-scroll-field-width and --md-scroll-field-height.
+ */
+
+.md-scroll-field {
+  --_min-width: 100px;
+  --_padding: 16px;
+  /* Compose's item slot: the line of an unselected value, 52dp. */
+  --_pitch: var(--md-sys-typescale-display-medium-line-height);
+
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: var(--_min-width);
+}
+
+.md-scroll-field[data-size="medium"] {
+  --_min-width: 120px;
+}
+
+.md-scroll-field[data-size="large"] {
+  --_min-width: 186px;
+  --_padding: 24px;
+}
+
+.md-scroll-field[data-fill] {
+  flex: 1 1 0;
+  width: 100%;
+}
+
+/* ---------- Container ---------- */
+.md-scroll-field__box {
+  position: relative;
+  box-sizing: border-box;
+  min-width: var(--md-scroll-field-width, var(--_min-width));
+  width: var(--md-scroll-field-width, auto);
+  height: var(--md-scroll-field-height, max(120px, 7.5rem));
+  min-height: max(120px, 7.5rem);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+/* The state layer, under the values. */
+.md-scroll-field__box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 15ms linear;
+}
+
+@media (hover: hover) {
+  .md-scroll-field:not([data-disabled]) > .md-scroll-field__box:hover::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.md-scroll-field:not([data-pointer]) > .md-scroll-field__box:has(:focus-visible)::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+/* The active outline, over the container's edge. */
+.md-scroll-field__box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-scroll-field__box:has(> .md-scroll-field__input:focus)::after {
+  border-color: var(--md-sys-color-primary);
+}
+
+/* A text field always matches :focus-visible; a pressed one shows no ring. */
+.md-scroll-field[data-pointer] > .md-scroll-field__box:has(:focus-visible) {
+  outline: none;
+  animation: none;
+}
+
+/* ---------- List ---------- */
+.md-scroll-field__list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  /* The growing value would otherwise drag the scroll position with it. Where
+     unsupported, engines do not anchor scrolls at all. */
+  /* stylelint-disable-next-line plugin/use-baseline */
+  overflow-anchor: none;
+  scrollbar-width: none;
+  border-radius: inherit;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+}
+
+.md-scroll-field__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Room for the first and last values to reach the middle. */
+.md-scroll-field__list::before,
+.md-scroll-field__list::after {
+  content: "";
+  flex: none;
+  height: calc(50% - var(--_pitch) / 2);
+}
+
+.md-scroll-field__list[data-dragging] {
+  cursor: grabbing;
+}
+
+.md-scroll-field__item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--_pitch);
+  scroll-snap-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--md-sys-color-outline);
+  font-family: var(--md-sys-typescale-display-medium-font);
+  font-size: var(--md-sys-typescale-display-medium-size);
+  font-weight: var(--md-sys-typescale-display-medium-weight);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  line-height: var(--_pitch);
+  transition-property: font-size, font-weight, letter-spacing, color;
+  transition-duration:
+    var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration),
+    var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function:
+    var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial),
+    var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-scroll-field__item[data-selected] {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+}
+
+.md-scroll-field__list[data-instant] > .md-scroll-field__item {
+  transition: none;
+}
+
+/* ---------- Width ---------- */
+.md-scroll-field__sizer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding-inline: var(--_padding);
+  white-space: nowrap;
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+}
+
+/* ---------- Neighbor targets ----------
+ * The 48dp a neighbor needs beyond what the container shows of it.
+ */
+.md-scroll-field__target {
+  position: absolute;
+  inset-inline: 0;
+  height: max(0px, calc(48px - (100% - var(--_pitch)) / 2));
+  cursor: pointer;
+}
+
+.md-scroll-field__target--above {
+  bottom: 100%;
+}
+
+.md-scroll-field__target--below {
+  top: 100%;
+}
+
+/* ---------- Text input ---------- */
+/* Hidden, not removed: it keeps its scroll position. */
+.md-scroll-field[data-mode="input"] .md-scroll-field__list {
+  visibility: hidden;
+}
+
+.md-scroll-field__input {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - var(--md-sys-typescale-display-large-line-height) / 2);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--md-sys-typescale-display-large-line-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  text-align: center;
+  color: var(--md-sys-color-on-surface);
+  caret-color: var(--md-sys-color-primary);
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-scroll-field__input:focus {
+  color: var(--md-sys-color-primary);
+}
+
+/* Without it (Safari), the system highlight shows. */
+/* stylelint-disable-next-line plugin/use-baseline */
+.md-scroll-field__input::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* ---------- Label and error ----------
+ * As wide as the field, whatever their length.
+ */
+.md-scroll-field__label,
+.md-scroll-field__error {
+  width: 0;
+  min-width: 100%;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.md-scroll-field__label {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+}
+
+.md-scroll-field__error {
+  color: var(--md-sys-color-error);
+  font-family: var(--md-sys-typescale-body-small-font);
+  font-size: var(--md-sys-typescale-body-small-size);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+/* ---------- Error ---------- */
+.md-scroll-field[data-invalid] > .md-scroll-field__box::after {
+  border-color: var(--md-sys-color-error);
+}
+
+.md-scroll-field[data-invalid] .md-scroll-field__item[data-selected],
+.md-scroll-field[data-invalid] .md-scroll-field__input {
+  color: var(--md-sys-color-error);
+  caret-color: var(--md-sys-color-error);
+}
+
+/* ---------- Disabled ---------- */
+.md-scroll-field[data-disabled] > .md-scroll-field__box {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container-lowest) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+}
+
+.md-scroll-field[data-disabled] .md-scroll-field__list {
+  overflow: hidden;
+}
+
+.md-scroll-field[data-disabled] .md-scroll-field__item {
+  cursor: default;
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-outline) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+}
+
+.md-scroll-field[data-disabled] .md-scroll-field__item[data-selected],
+.md-scroll-field[data-disabled] .md-scroll-field__input,
+.md-scroll-field[data-disabled] .md-scroll-field__label {
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+}
+
+.md-scroll-field[data-disabled][data-mode="input"] > .md-scroll-field__box::after {
+  border-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+}
+
+/* ---------- Group ---------- */
+.md-scroll-field-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.md-scroll-field-group__field {
+  display: flex;
+}
+
+.md-scroll-field-group__field[data-fill] {
+  flex: 1 1 0;
+}
+
+/* Sits in the gap between two fields, level with their selected values. */
+.md-scroll-field-group__separator {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-inline: -8px;
+  height: var(--md-scroll-field-height, max(120px, 7.5rem));
+  padding-inline: 8px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+}
+
+.md-scroll-field-group__toggle {
+  display: flex;
+  align-items: center;
+  height: var(--md-scroll-field-height, max(120px, 7.5rem));
+}
+
+/* ---------- High contrast ---------- */
+@media (prefers-contrast: more) {
+  .md-scroll-field__box::after {
+    border-width: 1px;
+    border-color: var(--md-sys-color-on-surface);
+  }
+
+  .md-scroll-field__box:has(> .md-scroll-field__input:focus)::after {
+    border-width: 2px;
+  }
+}
+
+/* A 1px edge, 2px around the active field, as the high-contrast diagram. */
+@media (forced-colors: active) {
+  .md-scroll-field__box::before {
+    display: none;
+  }
+
+  .md-scroll-field > .md-scroll-field__box::after {
+    border: 1px solid CanvasText;
+  }
+
+  .md-scroll-field > .md-scroll-field__box:has(> .md-scroll-field__input:focus)::after,
+  .md-scroll-field[data-invalid] > .md-scroll-field__box::after {
+    border-width: 2px;
+  }
+
+  .md-scroll-field .md-scroll-field__item,
+  .md-scroll-field .md-scroll-field__input {
+    color: CanvasText;
+  }
+
+  .md-scroll-field[data-disabled] .md-scroll-field__item,
+  .md-scroll-field[data-disabled] .md-scroll-field__input,
+  .md-scroll-field[data-disabled] .md-scroll-field__label {
+    color: GrayText;
+  }
+
+  .md-scroll-field[data-disabled] > .md-scroll-field__box::after {
+    border-color: GrayText;
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "name": "[Deprecated] Progress indicator - Linear",
+ "tokens": {
+  "md.comp.linear-progress-indicator.four-color.active-indicator.four.color": {
+   "reference": "md.sys.color.tertiary-container",
+   "value": "#ffd8e4",
+   "mediumContrast": "#7d5260",
+   "highContrast": "#633b48",
+   "dark": "#633b48",
+   "darkMediumContrast": "#b58392",
+   "darkHighContrast": "#efb8c8"
+  },
+  "md.comp.linear-progress-indicator.four-color.active-indicator.three.color": {
+   "reference": "md.sys.color.tertiary",
+   "value": "#7d5260",
+   "mediumContrast": "#633b48",
+   "highContrast": "#492532",
+   "dark": "#efb8c8",
+   "darkMediumContrast": "#ffd8e4",
+   "darkHighContrast": "#ffecf1"
+  },
+  "md.comp.linear-progress-indicator.four-color.active-indicator.two.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.comp.linear-progress-indicator.four-color.active-indicator.one.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.linear-progress-indicator.active-indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.linear-progress-indicator.active-indicator.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.linear-progress-indicator.active-indicator.height": {
+   "value": 4
+  },
+  "md.comp.linear-progress-indicator.track.color": {
+   "reference": "md.sys.color.surface-container-highest",
+   "value": "#e6e0e9",
+   "dark": "#36343b"
+  },
+  "md.comp.linear-progress-indicator.track.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.linear-progress-indicator.track.height": {
+   "value": 4
+  }
+ }
+}

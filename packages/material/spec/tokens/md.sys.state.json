@@ -1,0 +1,30 @@
+{
+ "name": "State opacities",
+ "tokens": {
+  "md.sys.state.disabled.state-layer-opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.sys.state.hover.state-layer-opacity": {
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.sys.state.focus.state-layer-opacity": {
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.sys.state.pressed.state-layer-opacity": {
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.sys.state.dragged.state-layer-opacity": {
+   "value": {
+    "opacity": 0.16
+   }
+  }
+ }
+}

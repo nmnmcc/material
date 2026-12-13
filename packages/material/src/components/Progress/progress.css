@@ -1,0 +1,465 @@
+/*
+ * Progress indicators — https://m3.material.io/components/progress-indicators/specs
+ * Parts: .md-progress__track, __indicator, __stop, __wave, __ring, __spin, __steps
+ * State: data-indeterminate, data-wave; --_progress-value from the markup
+ *
+ * Registered properties carry the geometry: --_progress-value (transitioned),
+ * head1/tail1/head2/tail2 (the indeterminate lines), shift and turn (the wave).
+ */
+@property --_progress-value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_progress-head1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_progress-tail1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_progress-head2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_progress-tail2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_progress-shift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --_progress-turn {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.md-progress {
+  --_active-color: var(--md-progress-color, var(--md-sys-color-primary));
+  --_track-color: var(--md-sys-color-secondary-container);
+  --_thickness: 4px;
+  --_cap: 2px;
+  --_gap: 4px;
+  --_stop-size: 4px;
+  --_stop-end: 0px;
+
+  position: relative;
+  box-sizing: border-box;
+  /* Compose's ProgressAnimationSpec. */
+  transition: --_progress-value var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-linear);
+}
+
+.md-progress--thick {
+  --_thickness: 8px;
+  --_cap: 4px;
+  --_stop-end: 2px;
+}
+
+/* ====================================================================== */
+/* Linear                                                                 */
+/* ====================================================================== */
+
+.md-progress--linear {
+  --_wavelength: 40px;
+  /* The width, read by the parts through container query units. */
+  --_w: 100cqw;
+  /* The active indicator's head: the centre of its round end. */
+  --_head: clamp(var(--_cap), var(--_progress-value) * var(--_w), var(--_w) - var(--_cap));
+
+  display: block;
+  container-type: inline-size;
+  block-size: var(--_thickness);
+}
+
+/* The thickness plus 3dp of amplitude above and below. */
+.md-progress--linear.md-progress--wavy {
+  block-size: calc(var(--_thickness) + 6px);
+}
+
+.md-progress--linear[data-indeterminate] {
+  --_wavelength: 20px;
+}
+
+/* Bars, tracks and the stop: rounded spans on the centre line. */
+.md-progress--linear :is(.md-progress__track, span.md-progress__indicator, .md-progress__stop) {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  block-size: var(--_thickness);
+  border-radius: var(--_cap);
+}
+
+.md-progress--linear .md-progress__track {
+  background-color: var(--_track-color);
+  /* Determinate: from the head plus the gap (shorter while the head is
+     nearer the start than the gap) to the end, as Compose draws it. */
+  --_start: clamp(
+    0px,
+    var(--_progress-value) * var(--_w) + min(var(--_progress-value) * var(--_w), var(--_gap) + var(--_thickness)) -
+      var(--_cap),
+    var(--_w)
+  );
+  inset-inline-start: var(--_start);
+  inline-size: calc(var(--_w) - var(--_start));
+}
+
+/* A line from `--_tail` to `--_lead`, fractions of the width. Its ends are
+   kept a cap from the edges and it shows only when it has a length. */
+.md-progress--linear .md-progress__indicator {
+  --_tail: 0;
+  --_lead: var(--_progress-value);
+  --_from: clamp(var(--_cap), var(--_tail) * var(--_w), var(--_w) - var(--_cap));
+  --_to: clamp(var(--_cap), var(--_lead) * var(--_w), var(--_w) - var(--_cap));
+  opacity: clamp(0, (var(--_lead) - var(--_tail)) * 1e6, 1);
+}
+
+.md-progress--linear span.md-progress__indicator {
+  background-color: var(--_active-color);
+  inset-inline-start: calc(var(--_from) - var(--_cap));
+  inline-size: calc(var(--_to) - var(--_from) + var(--_thickness));
+}
+
+.md-progress--linear span.md-progress__stop {
+  /* Shrinks as the active indicator reaches it (Compose's wavy stop). */
+  --_size: clamp(
+    0px,
+    var(--_w) - var(--_stop-end) - (var(--_progress-value) * var(--_w) + var(--_cap)),
+    var(--_stop-size)
+  );
+  inset-inline-end: var(--_stop-end);
+  inline-size: var(--_size);
+  block-size: var(--_size);
+  border-radius: 50%;
+  background-color: var(--_active-color);
+}
+
+/* The dash cuts the line from --_from to --_to while the path slides left and
+ * the dash right: the wave travels under a still line. */
+.md-progress__wave {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.md-progress--linear path.md-progress__indicator {
+  fill: none;
+  stroke: var(--_active-color);
+  stroke-width: var(--_thickness);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--_to) - var(--_from)) 100000px;
+  stroke-dashoffset: calc(-1 * (var(--_from) + var(--_progress-shift)));
+  translate: calc(-1 * var(--_progress-shift)) 0;
+  animation: md-progress-wave-shift 1000ms linear infinite;
+}
+
+@keyframes md-progress-wave-shift {
+  from {
+    --_progress-shift: 0px;
+  }
+  to {
+    --_progress-shift: var(--_wavelength);
+  }
+}
+
+.md-progress__wave:dir(rtl) {
+  scale: -1 1;
+}
+
+/* ---------- Linear indeterminate ---------- */
+/* Compose's two lines over 1750ms: heads over 0–1000 and 650–1500ms, tails 250ms later. */
+.md-progress--linear[data-indeterminate] {
+  --_g: calc(var(--_gap) + var(--_thickness));
+  animation:
+    md-progress-head1 1750ms linear infinite,
+    md-progress-tail1 1750ms linear infinite,
+    md-progress-head2 1750ms linear infinite,
+    md-progress-tail2 1750ms linear infinite;
+}
+
+.md-progress--linear .md-progress__indicator[data-line="1"] {
+  --_tail: var(--_progress-tail1);
+  --_lead: var(--_progress-head1);
+}
+
+.md-progress--linear .md-progress__indicator[data-line="2"] {
+  --_tail: var(--_progress-tail2);
+  --_lead: var(--_progress-head2);
+}
+
+/* After line 1: from its head (or the start before it moves) to the end. */
+.md-progress--linear .md-progress__track[data-segment="a"] {
+  --_start: clamp(
+    0px,
+    var(--_progress-head1) * var(--_w) + min(var(--_progress-head1) * 1e6px, var(--_g)) - var(--_cap),
+    var(--_w)
+  );
+}
+
+/* Between line 2 and line 1, and before line 2: they end a gap before the
+   tail of the line after them, or at the end once that tail got there. */
+.md-progress--linear .md-progress__track[data-segment="b"],
+.md-progress--linear .md-progress__track[data-segment="c"] {
+  --_end: calc(var(--_until) * var(--_w) - min((1 - var(--_until)) * 1e6px, var(--_g)));
+  --_end-edge: clamp(0px, min(var(--_end) * 1000, var(--_end) + var(--_cap)), var(--_w));
+  inline-size: max(0px, var(--_end-edge) - var(--_start));
+}
+
+.md-progress--linear .md-progress__track[data-segment="b"] {
+  --_until: var(--_progress-tail1);
+  --_start: clamp(
+    0px,
+    var(--_progress-head2) * var(--_w) + min(var(--_progress-head2) * 1e6px, var(--_g)) - var(--_cap),
+    var(--_w)
+  );
+}
+
+.md-progress--linear .md-progress__track[data-segment="c"] {
+  --_until: var(--_progress-tail2);
+  --_start: 0px;
+}
+
+@keyframes md-progress-head1 {
+  0% {
+    --_progress-head1: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+  57.142857% {
+    --_progress-head1: 1;
+  }
+  100% {
+    --_progress-head1: 1;
+  }
+}
+
+@keyframes md-progress-tail1 {
+  0% {
+    --_progress-tail1: 0;
+  }
+  14.285714% {
+    --_progress-tail1: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+  71.428571% {
+    --_progress-tail1: 1;
+  }
+  100% {
+    --_progress-tail1: 1;
+  }
+}
+
+@keyframes md-progress-head2 {
+  0% {
+    --_progress-head2: 0;
+  }
+  37.142857% {
+    --_progress-head2: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+  85.714286% {
+    --_progress-head2: 1;
+  }
+  100% {
+    --_progress-head2: 1;
+  }
+}
+
+@keyframes md-progress-tail2 {
+  0% {
+    --_progress-tail2: 0;
+  }
+  51.428571% {
+    --_progress-tail2: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+  100% {
+    --_progress-tail2: 1;
+  }
+}
+
+/* ====================================================================== */
+/* Circular                                                               */
+/* ====================================================================== */
+
+.md-progress--circular {
+  --_size: 40px;
+  /* Unitless, in the SVG's user units. */
+  --_stroke: 4;
+  --_c: var(--_progress-circumference);
+  /* What a gap takes from the track at each end, as a fraction of the
+     circle: a cap of the active arc, the gap and a cap of the track, less
+     while the arc is shorter than them (Compose's track spacing). */
+  --_spacing: calc(
+    (2 * min(var(--_progress-value) * var(--_c), var(--_stroke) / 2) + min(var(--_progress-value) * var(--_c), 4)) /
+      var(--_c)
+  );
+
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: var(--md-progress-size, var(--_size));
+  block-size: var(--md-progress-size, var(--_size));
+  flex-shrink: 0;
+}
+
+.md-progress--circular.md-progress--thick {
+  --_size: 44px;
+  --_stroke: 8;
+}
+
+.md-progress--circular.md-progress--wavy {
+  --_size: 48px;
+}
+
+.md-progress--circular.md-progress--wavy.md-progress--thick {
+  --_size: 52px;
+}
+
+.md-progress__ring {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.md-progress__ring :is(g, path) {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.md-progress__ring path {
+  fill: none;
+  stroke-width: calc(var(--_stroke) * 1px);
+  stroke-linecap: round;
+}
+
+/* The circle has `pathLength="1"`: the track runs from the end of the arc
+   plus the spacing to the start less the spacing. */
+.md-progress--circular .md-progress__track {
+  --_length: calc(1 - var(--_progress-value) - 2 * var(--_spacing));
+  stroke: var(--_track-color);
+  /* In px, which are user units: Firefox rejects unitless math here. */
+  stroke-dasharray: max(0px, var(--_length) * 1px) 2px;
+  stroke-dashoffset: calc(-1px * (var(--_progress-value) + var(--_spacing)));
+  opacity: clamp(0, var(--_length) * 1e6, 1);
+}
+
+.md-progress--circular .md-progress__indicator {
+  stroke: var(--_active-color);
+  stroke-dasharray: var(--_progress-value) 3;
+  opacity: clamp(0, var(--_progress-value) * 1e6, 1);
+}
+
+/* The wavy ring goes round twice (`pathLength="2"`, one per turn), so the
+   arc can start anywhere on the first turn. The wave turns back one wave
+   a second while the arc's dash turns forward as much, so the arc stays. */
+.md-progress--circular.md-progress--wavy .md-progress__indicator {
+  stroke-dashoffset: calc(-1px * var(--_progress-turn));
+  rotate: calc(var(--_progress-turn) * -360deg);
+  animation: md-progress-wave-turn var(--_progress-wave-period) linear infinite;
+}
+
+@keyframes md-progress-wave-turn {
+  from {
+    --_progress-turn: 0;
+  }
+  to {
+    --_progress-turn: 1;
+  }
+}
+
+/* ---------- Circular indeterminate ---------- */
+/* Compose's 6s cycle; its steps and growth run linearly, as written there. */
+.md-progress--circular[data-indeterminate] {
+  animation: md-progress-sweep 6000ms linear infinite;
+}
+
+.md-progress--circular[data-indeterminate] .md-progress__spin {
+  animation: md-progress-spin 6000ms linear infinite;
+}
+
+.md-progress--circular[data-indeterminate] .md-progress__steps {
+  animation: md-progress-steps 6000ms linear infinite;
+}
+
+@keyframes md-progress-sweep {
+  0% {
+    --_progress-value: 0.1;
+  }
+  50% {
+    --_progress-value: 0.87;
+    animation-timing-function: var(--md-sys-motion-easing-standard);
+  }
+  100% {
+    --_progress-value: 0.1;
+  }
+}
+
+/* The indeterminate arc starts at 3 o'clock; the path starts at 12. */
+@keyframes md-progress-spin {
+  from {
+    rotate: 90deg;
+  }
+  to {
+    rotate: 1170deg;
+  }
+}
+
+@keyframes md-progress-steps {
+  0% {
+    rotate: 0deg;
+  }
+  5% {
+    rotate: 90deg;
+  }
+  25% {
+    rotate: 90deg;
+  }
+  30% {
+    rotate: 180deg;
+  }
+  50% {
+    rotate: 180deg;
+  }
+  55% {
+    rotate: 270deg;
+  }
+  75% {
+    rotate: 270deg;
+  }
+  80% {
+    rotate: 360deg;
+  }
+  100% {
+    rotate: 360deg;
+  }
+}
+
+/* ====================================================================== */
+/* Reduced motion and forced colors                                       */
+/* ====================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .md-progress {
+    transition: none;
+  }
+  .md-progress path.md-progress__indicator {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-progress {
+    --_active-color: CanvasText;
+    --_track-color: GrayText;
+    forced-color-adjust: none;
+  }
+}

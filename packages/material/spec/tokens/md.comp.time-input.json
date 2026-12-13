@@ -1,0 +1,691 @@
+{
+ "name": "Time picker - Input",
+ "tokens": {
+  "md.comp.time-input.focus.indicator.outline.offset": {
+   "reference": "md.sys.state.focus-indicator.outer-offset",
+   "value": 2
+  },
+  "md.comp.time-input.focus.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.time-input.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-input.surface-tint-layer.color": {
+   "reference": "md.sys.color.surface-tint",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-input.period-selector.container.height": {
+   "value": 72
+  },
+  "md.comp.time-input.period-selector.container.width": {
+   "value": 52
+  },
+  "md.comp.time-input.time-input-field.container.height": {
+   "value": 72
+  },
+  "md.comp.time-input.time-input-field.container.width": {
+   "value": 96
+  },
+  "md.comp.time-input.period-selector.unselected.pressed.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.pressed.label-text.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.period-selector.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.time-input.period-selector.unselected.pressed.state-layer.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.pressed.state-layer.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.period-selector.unselected.focus.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.focus.label-text.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.period-selector.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.time-input.period-selector.unselected.focus.state-layer.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.focus.state-layer.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.time-input-field.focus.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.time-input-field.focus.outline.width": {
+   "value": 2
+  },
+  "md.comp.time-input.time-input-field.focus.outline.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-input.time-input-field.focus.container.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.comp.time-input.period-selector.unselected.hover.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.hover.label-text.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.period-selector.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.time-input.period-selector.unselected.hover.state-layer.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.hover.state-layer.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.time-input-field.hover.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.time-input-field.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.time-input.time-input-field.hover.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.label-text.type": {
+   "reference": "md.comp.time-input.period-selector.label-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.label-text.font": {
+   "reference": "md.sys.typescale.title-medium.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.label-text.weight": {
+   "reference": "md.sys.typescale.title-medium.weight",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.comp.time-input.period-selector.label-text.size": {
+   "reference": "md.sys.typescale.title-medium.size",
+   "value": {
+    "fontSize": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.label-text.line-height": {
+   "reference": "md.sys.typescale.title-medium.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 24,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.label-text.tracking": {
+   "reference": "md.sys.typescale.title-medium.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.15,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.unselected.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.period-selector.selected.label-text.color": {
+   "reference": "md.sys.color.on-tertiary-container",
+   "value": "#633b48",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#ffd8e4",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-input.period-selector.outline.width": {
+   "value": 1
+  },
+  "md.comp.time-input.period-selector.outline.color": {
+   "reference": "md.sys.color.outline",
+   "value": "#79747e",
+   "mediumContrast": "#49454f",
+   "highContrast": "#322f37",
+   "dark": "#938f99",
+   "darkMediumContrast": "#aea9b4",
+   "darkHighContrast": "#f5eefa"
+  },
+  "md.comp.time-input.period-selector.container.shape": {
+   "reference": "md.sys.shape.corner.small",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 8,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.period-selector.selected.container.color": {
+   "reference": "md.sys.color.tertiary-container",
+   "value": "#ffd8e4",
+   "mediumContrast": "#7d5260",
+   "highContrast": "#633b48",
+   "dark": "#633b48",
+   "darkMediumContrast": "#b58392",
+   "darkHighContrast": "#efb8c8"
+  },
+  "md.comp.time-input.time-input-field.supporting-text.type": {
+   "reference": "md.comp.time-input.time-input-field.supporting-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.4,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.font": {
+   "reference": "md.sys.typescale.body-small.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.weight": {
+   "reference": "md.sys.typescale.body-small.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.size": {
+   "reference": "md.sys.typescale.body-small.size",
+   "value": {
+    "fontSize": {
+     "value": 12,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.line-height": {
+   "reference": "md.sys.typescale.body-small.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.tracking": {
+   "reference": "md.sys.typescale.body-small.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.4,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.supporting-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.time-input-field.separator.type": {
+   "reference": "md.comp.time-input.time-input-field.separator.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 57,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": -0.25,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 64,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.font": {
+   "reference": "md.sys.typescale.display-large.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.weight": {
+   "reference": "md.sys.typescale.display-large.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.size": {
+   "reference": "md.sys.typescale.display-large.size",
+   "value": {
+    "fontSize": {
+     "value": 57,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.line-height": {
+   "reference": "md.sys.typescale.display-large.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 64,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.tracking": {
+   "reference": "md.sys.typescale.display-large.tracking",
+   "value": {
+    "fontTracking": {
+     "value": -0.25,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.separator.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.time-input-field.label-text.type": {
+   "reference": "md.comp.time-input.time-input-field.label-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 45,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 52,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.font": {
+   "reference": "md.sys.typescale.display-medium.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.weight": {
+   "reference": "md.sys.typescale.display-medium.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.size": {
+   "reference": "md.sys.typescale.display-medium.size",
+   "value": {
+    "fontSize": {
+     "value": 45,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.line-height": {
+   "reference": "md.sys.typescale.display-medium.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 52,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.tracking": {
+   "reference": "md.sys.typescale.display-medium.tracking",
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.time-input-field.container.shape": {
+   "reference": "md.sys.shape.corner.small",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 8,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.time-input-field.container.color": {
+   "reference": "md.sys.color.surface-container-highest",
+   "value": "#e6e0e9",
+   "dark": "#36343b"
+  },
+  "md.comp.time-input.headline.type": {
+   "reference": "md.comp.time-input.headline.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.headline.font": {
+   "reference": "md.sys.typescale.label-medium.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.time-input.headline.weight": {
+   "reference": "md.sys.typescale.label-medium.weight",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.comp.time-input.headline.size": {
+   "reference": "md.sys.typescale.label-medium.size",
+   "value": {
+    "fontSize": {
+     "value": 12,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.headline.line-height": {
+   "reference": "md.sys.typescale.label-medium.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.headline.tracking": {
+   "reference": "md.sys.typescale.label-medium.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.5,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.time-input.headline.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-input.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-input.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.time-input.container.color": {
+   "reference": "md.sys.color.surface-container-high",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  }
+ }
+}

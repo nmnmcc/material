@@ -1,0 +1,23 @@
+/*
+ * Shapes — https://m3.material.io/styles/shape
+ * Parts: .md-shape__path
+ * State: none
+ */
+
+.md-shape {
+  display: inline-block;
+  flex-shrink: 0;
+  color: var(--md-sys-color-primary);
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.md-shape__path {
+  fill: currentColor;
+}
+
+@media (forced-colors: active) {
+  .md-shape__path {
+    fill: CanvasText;
+  }
+}

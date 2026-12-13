@@ -1,0 +1,238 @@
+/*
+ * FAB menu — https://m3.material.io/components/fab-menu/specs
+ * Parts: .md-fab-menu, __fab, __fab-icon, __close-icon, __portal, __positioner,
+ * __list, __item
+ * State: aria-expanded, data-starting-style, data-ending-style, data-disabled
+ */
+.md-fab-menu {
+  --_fab-size: 56px;
+  --_item-container: var(--md-sys-color-primary-container);
+  --_item-content: var(--md-sys-color-on-primary-container);
+  --_close-container: var(--md-sys-color-primary);
+  --_close-content: var(--md-sys-color-on-primary);
+
+  display: inline-grid;
+  place-items: start end;
+  width: var(--_fab-size);
+  height: var(--_fab-size);
+  vertical-align: bottom;
+}
+
+.md-fab-menu--xs {
+  --_fab-size: 40px;
+}
+.md-fab-menu--m {
+  --_fab-size: 80px;
+}
+.md-fab-menu--l {
+  --_fab-size: 96px;
+}
+
+.md-fab-menu--secondary {
+  --_item-container: var(--md-sys-color-secondary-container);
+  --_item-content: var(--md-sys-color-on-secondary-container);
+  --_close-container: var(--md-sys-color-secondary);
+  --_close-content: var(--md-sys-color-on-secondary);
+}
+.md-fab-menu--tertiary {
+  --_item-container: var(--md-sys-color-tertiary-container);
+  --_item-content: var(--md-sys-color-on-tertiary-container);
+  --_close-container: var(--md-sys-color-tertiary);
+  --_close-content: var(--md-sys-color-on-tertiary);
+}
+
+/* ---------- The FAB, which becomes the close button ---------- */
+.md-fab-menu__fab {
+  grid-area: 1 / 1;
+  transition:
+    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* Open: a 56dp round button in the solid role. */
+.md-fab-menu__fab.md-fab[aria-expanded="true"] {
+  --_size: 56px;
+  --_radius: var(--md-sys-shape-corner-extra-large);
+  --_icon-size: 20px;
+  --_container-color: var(--_close-container);
+  --_content-color: var(--_close-content);
+  --md-icon-optical-size: 20;
+}
+
+/* Both icons share one cell, so the button's flex box centres them. */
+.md-fab-menu__fab {
+  --_swap-delay: 48ms;
+
+  display: inline-grid;
+  place-items: center;
+}
+
+/*
+ * The icon shrinks or grows with the button and becomes the other one halfway
+ * through, when the fast spatial spring passes 0.5 (48ms).
+ */
+.md-fab-menu__fab-icon,
+.md-fab-menu__close-icon {
+  grid-area: 1 / 1;
+  transition:
+    font-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity 0s linear var(--_swap-delay),
+    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-fab-menu__close-icon,
+.md-fab-menu__fab[aria-expanded="true"] .md-fab-menu__fab-icon {
+  opacity: 0;
+}
+.md-fab-menu__fab[aria-expanded="true"] .md-fab-menu__close-icon {
+  opacity: 1;
+}
+
+/* ---------- The menu ---------- */
+.md-fab-menu__portal,
+.md-fab-menu__positioner {
+  /* A manual popover: drop the browser's popover box. */
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  inset: auto;
+  outline: none;
+}
+
+.md-fab-menu__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  outline: none;
+}
+
+/* The popup hides when its own transitions end: a 1ms step after the last
+   item has left holds it open through the staggered exits. */
+.md-fab-menu__list[data-ending-style] {
+  opacity: 0;
+  transition: opacity 1ms linear calc(var(--_stagger) + var(--md-sys-motion-spring-fast-spatial-duration));
+}
+
+.md-fab-menu__item {
+  /* A button: drop the browser's box. */
+  border: none;
+  margin: 0;
+  background: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding-inline: 24px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  color: var(--_item-content);
+  --md-ripple-color: var(--_item-content);
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  white-space: nowrap;
+  clip-path: inset(0 0 0 0% round var(--md-sys-shape-corner-extra-large));
+  transition:
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial)
+      var(--_enter-delay),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects)
+      var(--_enter-delay),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/*
+ * The container is a pseudo-element, so it can widen past the item's box when
+ * the spring overshoots, under a clip that moves with it.
+ */
+.md-fab-menu__item::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0% 0;
+  border-radius: inherit;
+  background-color: var(--_item-container);
+  transition: inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
+    var(--md-sys-motion-spring-fast-spatial) var(--_enter-delay);
+}
+
+/* At rest the clip comes off, so the focus indicator and the raised shadow
+   draw outside the item. */
+.md-fab-menu__list:not([data-starting-style], [data-ending-style]) .md-fab-menu__item:is(:hover, :active),
+.md-fab-menu__item:focus-visible {
+  clip-path: none;
+}
+
+.md-fab-menu__item:is(:focus-visible, :active):not([data-disabled]) {
+  box-shadow: var(--md-sys-elevation-level3);
+}
+@media (hover: hover) {
+  .md-fab-menu__item:hover:not(:active, [data-disabled]) {
+    box-shadow: var(--md-sys-elevation-level4);
+  }
+}
+
+/* Folded: no width at the end edge, transparent. */
+.md-fab-menu__list:is([data-starting-style], [data-ending-style]) .md-fab-menu__item {
+  clip-path: inset(0 0 0 100% round var(--md-sys-shape-corner-extra-large));
+  opacity: 0;
+}
+.md-fab-menu__list:is([data-starting-style], [data-ending-style]) .md-fab-menu__item:dir(rtl) {
+  clip-path: inset(0 100% 0 0 round var(--md-sys-shape-corner-extra-large));
+}
+.md-fab-menu__list:is([data-starting-style], [data-ending-style]) .md-fab-menu__item::before {
+  inset-inline-start: 100%;
+}
+
+.md-fab-menu__list[data-ending-style] .md-fab-menu__item,
+.md-fab-menu__list[data-ending-style] .md-fab-menu__item::before {
+  transition-delay: var(--_exit-delay);
+}
+
+/* Items float over the page, so the disabled container is composited over
+   surface: a translucent one would show the content underneath. */
+.md-fab-menu__item[data-disabled] {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+}
+.md-fab-menu__item[data-disabled]::before {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-fab-menu__fab {
+    --_swap-delay: 0ms;
+  }
+  .md-fab-menu__item,
+  .md-fab-menu__item::before,
+  .md-fab-menu__list[data-ending-style] .md-fab-menu__item,
+  .md-fab-menu__list[data-ending-style] .md-fab-menu__item::before {
+    transition-delay: 0ms;
+  }
+  .md-fab-menu__list[data-ending-style] {
+    transition-delay: var(--md-sys-motion-spring-fast-effects-duration);
+  }
+  /* Only the fade: the items don't widen. */
+  .md-fab-menu__list:is([data-starting-style], [data-ending-style]) .md-fab-menu__item {
+    clip-path: inset(0 0 0 0% round var(--md-sys-shape-corner-extra-large));
+  }
+  .md-fab-menu__list:is([data-starting-style], [data-ending-style]) .md-fab-menu__item::before {
+    inset-inline-start: 0%;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-fab-menu__item {
+    border: 1px solid ButtonText;
+  }
+}

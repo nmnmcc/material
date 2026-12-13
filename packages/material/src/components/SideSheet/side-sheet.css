@@ -1,0 +1,268 @@
+/*
+ * Side sheet — https://m3.material.io/components/side-sheets/specs
+ * Parts: md-side-sheet, md-side-sheet__{scrim,viewport,header,back,headline,close,content,actions}
+ * State: data-starting-style, data-ending-style, data-swiping,
+ *   --drawer-swipe-movement-x, --drawer-swipe-progress
+ *
+ * Sides are logical; --_away is the physical x direction the sheet leaves in.
+ */
+.md-side-sheet-host {
+  display: contents;
+}
+
+/* ---------- Scrim: fades as the sheet is swiped away ---------- */
+.md-side-sheet__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-side-sheet__scrim[data-swiping] {
+  transition: none;
+}
+
+.md-side-sheet__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.md-side-sheet__scrim[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Viewport ---------- */
+.md-side-sheet__viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.md-side-sheet__viewport--end {
+  justify-content: flex-end;
+}
+
+.md-side-sheet__viewport--start {
+  justify-content: flex-start;
+}
+
+/*
+ * A standard sheet is a pane in the page's layout. It keeps its width and
+ * slides in from its edge behind a negative margin, so the room it takes
+ * grows from nothing and pushes the content aside without reflowing either.
+ */
+.md-side-sheet-portal--standard {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+}
+
+.md-side-sheet__viewport--standard {
+  position: relative;
+  inset: auto;
+  justify-content: flex-start;
+}
+
+/* ---------- Container ---------- */
+.md-side-sheet {
+  --_radius: var(--md-sys-shape-corner-large);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 256px;
+  max-width: min(400px, 100%);
+  height: 100%;
+  color: var(--md-sys-color-on-surface-variant);
+  outline: none;
+}
+
+.md-side-sheet--end {
+  --_away: 1;
+}
+
+.md-side-sheet--start,
+.md-side-sheet--end:dir(rtl) {
+  --_away: -1;
+}
+
+.md-side-sheet--start:dir(rtl) {
+  --_away: 1;
+}
+
+.md-side-sheet--standard {
+  /* The viewport's width follows the sheet's: a percentage here would feed on itself. */
+  max-width: 400px;
+  background-color: var(--md-sys-color-surface);
+  transition: margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+/* A divider on the edge facing the content. */
+.md-side-sheet--standard.md-side-sheet--end {
+  border-inline-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.md-side-sheet--standard.md-side-sheet--start {
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.md-side-sheet--standard.md-side-sheet--end:is([data-starting-style], [data-ending-style]) {
+  /* 1dp past the edge: the spring rings around its target, and would show a sliver. */
+  margin-inline-end: -257px;
+}
+
+.md-side-sheet--standard.md-side-sheet--start:is([data-starting-style], [data-ending-style]) {
+  margin-inline-start: -257px;
+}
+
+.md-side-sheet--standard[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-side-sheet--modal {
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+}
+
+/* Attached to the window edge, only the corners facing the content are rounded. */
+.md-side-sheet--modal.md-side-sheet--end {
+  border-start-start-radius: var(--_radius);
+  border-end-start-radius: var(--_radius);
+}
+
+.md-side-sheet--modal.md-side-sheet--start {
+  border-start-end-radius: var(--_radius);
+  border-end-end-radius: var(--_radius);
+}
+
+/* The spring overshoots: the surface continues past the window edge so no gap opens. */
+.md-side-sheet:not(.md-side-sheet--detached)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 96px;
+  background-color: inherit;
+}
+
+.md-side-sheet--end::after {
+  inset-inline-start: 100%;
+}
+
+.md-side-sheet--start::after {
+  inset-inline-end: 100%;
+}
+
+.md-side-sheet--modal.md-side-sheet--detached {
+  --_inset: 16px;
+  height: auto;
+  margin: 16px;
+  border-radius: var(--_radius);
+}
+
+.md-side-sheet--modal:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(calc(var(--_away) * (100% + var(--_inset, 0px))));
+}
+
+.md-side-sheet--modal[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* ---------- Header: the headline 24dp from the top and start ---------- */
+.md-side-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  padding-block: 12px 16px;
+  padding-inline: 24px 12px;
+}
+
+.md-side-sheet__header--back {
+  padding-inline-start: 4px;
+}
+
+.md-side-sheet__headline {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding-top: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  overflow-wrap: anywhere;
+}
+
+.md-side-sheet__header > .md-side-sheet__back {
+  flex: none;
+  margin: 4px 8px;
+}
+
+.md-side-sheet__header > .md-side-sheet__close {
+  flex: none;
+  margin: 4px;
+}
+
+/* The back arrow points towards where reading starts. */
+.md-side-sheet__back:dir(rtl) .md-icon {
+  scale: -1 1;
+}
+
+/* ---------- Content ---------- */
+.md-side-sheet__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 24px;
+  padding-bottom: 24px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* ---------- Actions ---------- */
+.md-side-sheet__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.md-side-sheet__actions:empty {
+  display: none;
+}
+
+/* ---------- Accessibility ---------- */
+/* Reduced motion: a modal sheet doesn't travel; it fades with its scrim. */
+@media (prefers-reduced-motion: reduce) {
+  .md-side-sheet--modal,
+  .md-side-sheet--modal[data-ending-style] {
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  }
+  .md-side-sheet--modal:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-side-sheet {
+    outline: 1px solid CanvasText;
+  }
+}

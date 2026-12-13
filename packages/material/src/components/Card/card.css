@@ -1,0 +1,300 @@
+/*
+ * Card — https://m3.material.io/components/cards/specs
+ * Parts: .md-card, __action, __header, __media, __content, __headline,
+ *   __supporting-text, __actions
+ * State: data-dragged; :hover, :focus-visible, :active and :disabled or
+ *   aria-disabled of __action
+ */
+
+/* ---------- Container ---------- */
+.md-card {
+  --_container-color: var(--md-sys-color-surface-container-low);
+  --_outline-color: transparent;
+  --_elevation: var(--md-sys-elevation-level1);
+  --_elevation-hover: var(--md-sys-elevation-level2);
+  --_elevation-focus: var(--md-sys-elevation-level1);
+  --_elevation-pressed: var(--md-sys-elevation-level1);
+  --_elevation-dragged: var(--md-sys-elevation-level4);
+  --_elevation-disabled: var(--md-sys-elevation-level1);
+  --_disabled-container-color: var(--md-sys-color-surface);
+  --_shadow: var(--_elevation);
+
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--_container-color);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--_shadow);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  transition:
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    background-color var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* Layers, bottom up: content, action with its state layer, the card's own
+ * controls, outline (so media never hides it). */
+.md-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 1px solid var(--_outline-color);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The dragged state layer, over the content. */
+.md-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background-color: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.md-card--filled {
+  --_container-color: var(--md-sys-color-surface-container-highest);
+  --_elevation: var(--md-sys-elevation-level0);
+  --_elevation-hover: var(--md-sys-elevation-level1);
+  --_elevation-focus: var(--md-sys-elevation-level0);
+  --_elevation-pressed: var(--md-sys-elevation-level0);
+  --_elevation-dragged: var(--md-sys-elevation-level3);
+  --_elevation-disabled: var(--md-sys-elevation-level0);
+  /* The disabled diagram shows surface variant; its token says on surface. */
+  --_disabled-container-color: var(--md-sys-color-surface-variant);
+}
+
+.md-card--outlined {
+  --_container-color: var(--md-sys-color-surface);
+  --_outline-color: var(--md-sys-color-outline-variant);
+  --_elevation: var(--md-sys-elevation-level0);
+  --_elevation-hover: var(--md-sys-elevation-level1);
+  --_elevation-focus: var(--md-sys-elevation-level0);
+  --_elevation-pressed: var(--md-sys-elevation-level0);
+  --_elevation-dragged: var(--md-sys-elevation-level3);
+  --_elevation-disabled: var(--md-sys-elevation-level0);
+}
+
+.md-card--outlined:has(> .md-card__action:focus-visible) {
+  --_outline-color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- Action ---------- */
+.md-card__action {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+/* The card draws the focus indicator: the overlay's own would be clipped. */
+.md-card__action:focus-visible {
+  outline: none;
+  animation: none;
+}
+
+.md-card:has(> .md-card__action:focus-visible) {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: var(--md-focus-ring-offset, 2px);
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-card {
+    transition-duration: 0s;
+  }
+
+  .md-card:has(> .md-card__action:focus-visible) {
+    animation: none;
+  }
+}
+
+/* The content stacks in the card, so its controls can rise above the action. */
+.md-card > :not(.md-card__action) {
+  position: relative;
+}
+
+/* Presses outside the card's own controls go to the action beneath. */
+.md-card:has(> .md-card__action) > :not(.md-card__action) {
+  pointer-events: none;
+}
+
+.md-card:has(> .md-card__action)
+  > :not(.md-card__action)
+  :is(a[href], button, input, select, textarea, label, summary, [tabindex], .md-interactive) {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .md-card:has(> .md-card__action:hover:not(:disabled, [aria-disabled="true"])) {
+    --_shadow: var(--_elevation-hover);
+  }
+}
+
+.md-card:has(> .md-card__action:focus-visible) {
+  --_shadow: var(--_elevation-focus);
+}
+
+.md-card:has(> .md-card__action:active:not(:disabled, [aria-disabled="true"])) {
+  --_shadow: var(--_elevation-pressed);
+}
+
+.md-card[data-dragged] {
+  --_shadow: var(--_elevation-dragged);
+}
+
+.md-card[data-dragged]::before {
+  opacity: var(--md-sys-state-dragged-state-layer-opacity);
+}
+
+/* Disabled: container and content at 38%. */
+.md-card:has(> .md-card__action:is(:disabled, [aria-disabled="true"])) {
+  --_container-color: color-mix(in srgb, var(--_disabled-container-color) 38%, transparent);
+  --_shadow: var(--_elevation-disabled);
+}
+
+.md-card--outlined:has(> .md-card__action:is(:disabled, [aria-disabled="true"])) {
+  --_container-color: var(--md-sys-color-surface);
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
+}
+
+.md-card:has(> .md-card__action:is(:disabled, [aria-disabled="true"])) > :not(.md-card__action) {
+  opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+}
+
+/* ---------- Header ----------
+ * The site fixes only the 16dp side padding; the block sizes are ours. */
+.md-card__header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 12px 4px 12px 16px;
+}
+
+.md-card__header-content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.md-card__header-leading {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.md-card__header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.md-card__header-headline,
+.md-card__header-subhead {
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.md-card__header-trailing {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* ---------- Media ---------- */
+.md-card__media {
+  position: relative;
+  flex-shrink: 0;
+  height: 188px;
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.md-card__media-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Text content ---------- */
+.md-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 16px;
+}
+
+.md-card__headline {
+  display: flex;
+  flex-direction: column;
+}
+
+.md-card__title {
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-card__subhead {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-card__supporting-text {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 40px;
+}
+
+/* ---------- Horizontal layout ---------- */
+.md-card--horizontal {
+  flex-direction: row;
+  min-height: 80px;
+}
+
+.md-card--horizontal > .md-card__header {
+  flex: 1;
+  min-width: 0;
+  min-height: 80px;
+  padding: 16px;
+}
+
+.md-card--horizontal > .md-card__media {
+  width: 80px;
+  height: auto;
+  align-self: stretch;
+}
+
+@media (forced-colors: active) {
+  .md-card {
+    border: 1px solid CanvasText;
+  }
+}

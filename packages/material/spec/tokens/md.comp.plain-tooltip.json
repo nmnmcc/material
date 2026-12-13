@@ -1,0 +1,123 @@
+{
+ "name": "Tooltip - Plain",
+ "tokens": {
+  "md.comp.plain-tooltip.supporting-text.type": {
+   "reference": "md.sys.typescale.body-small",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.4,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.plain-tooltip.padding.horizontal": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.plain-tooltip.padding.vertical": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.plain-tooltip.gap.trigger-tooltip": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.plain-tooltip.max-height": {
+   "value": 56
+  },
+  "md.comp.plain-tooltip.max-width": {
+   "value": 320
+  },
+  "md.comp.plain-tooltip.min-height": {
+   "value": 24
+  },
+  "md.comp.plain-tooltip.min-width": {
+   "value": 40
+  },
+  "md.comp.plain-tooltip.supporting-text.tracking": {
+   "reference": "md.sys.typescale.body-small.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.4,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.plain-tooltip.supporting-text.weight": {
+   "reference": "md.sys.typescale.body-small.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.plain-tooltip.supporting-text.size": {
+   "reference": "md.sys.typescale.body-small.size",
+   "value": {
+    "fontSize": {
+     "value": 12,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.plain-tooltip.supporting-text.line-height": {
+   "reference": "md.sys.typescale.body-small.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.plain-tooltip.supporting-text.font": {
+   "reference": "md.sys.typescale.body-small.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.plain-tooltip.supporting-text.color": {
+   "reference": "md.sys.color.inverse-on-surface",
+   "value": "#f5eff7",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#322f35",
+   "darkMediumContrast": "#1d1b20",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.plain-tooltip.container.shape": {
+   "reference": "md.sys.shape.corner.extra-small",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 4,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.plain-tooltip.container.color": {
+   "reference": "md.sys.color.inverse-surface",
+   "value": "#322f35",
+   "dark": "#e6e0e9"
+  }
+ }
+}

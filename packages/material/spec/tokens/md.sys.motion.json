@@ -1,0 +1,280 @@
+{
+ "name": "Motion",
+ "tokens": {
+  "md.sys.motion.spring.slow.effects": {
+   "reference": "md.sys.motion.spring.slow.effects.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.slow.effects.damping": {
+   "value": {
+    "numeric": 1
+   }
+  },
+  "md.sys.motion.spring.slow.effects.stiffness": {
+   "value": {
+    "numeric": 800
+   }
+  },
+  "md.sys.motion.spring.slow.spatial": {
+   "reference": "md.sys.motion.spring.slow.spatial.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.slow.spatial.damping": {
+   "value": {
+    "numeric": 0.8
+   },
+   "standardScheme": {
+    "numeric": 0.9
+   }
+  },
+  "md.sys.motion.spring.slow.spatial.stiffness": {
+   "value": {
+    "numeric": 200
+   },
+   "standardScheme": {
+    "numeric": 300
+   }
+  },
+  "md.sys.motion.spring.default.effects": {
+   "reference": "md.sys.motion.spring.default.effects.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.default.effects.damping": {
+   "value": {
+    "numeric": 1
+   }
+  },
+  "md.sys.motion.spring.default.effects.stiffness": {
+   "value": {
+    "numeric": 1600
+   }
+  },
+  "md.sys.motion.spring.default.spatial": {
+   "reference": "md.sys.motion.spring.default.spatial.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.default.spatial.damping": {
+   "value": {
+    "numeric": 0.8
+   },
+   "standardScheme": {
+    "numeric": 0.9
+   }
+  },
+  "md.sys.motion.spring.default.spatial.stiffness": {
+   "value": {
+    "numeric": 380
+   },
+   "standardScheme": {
+    "numeric": 700
+   }
+  },
+  "md.sys.motion.spring.fast.spatial": {
+   "reference": "md.sys.motion.spring.fast.spatial.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.fast.spatial.damping": {
+   "value": {
+    "numeric": 0.6
+   },
+   "standardScheme": {
+    "numeric": 0.9
+   }
+  },
+  "md.sys.motion.spring.fast.spatial.stiffness": {
+   "value": {
+    "numeric": 800
+   },
+   "standardScheme": {
+    "numeric": 1400
+   }
+  },
+  "md.sys.motion.spring.fast.effects": {
+   "reference": "md.sys.motion.spring.fast.effects.damping",
+   "value": null
+  },
+  "md.sys.motion.spring.fast.effects.damping": {
+   "value": {
+    "numeric": 1
+   }
+  },
+  "md.sys.motion.spring.fast.effects.stiffness": {
+   "value": {
+    "numeric": 3800
+   }
+  },
+  "md.sys.motion.easing.linear": {
+   "value": {
+    "cubicBezier": {
+     "x1": 1,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.easing.legacy": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.4,
+     "x1": 0.2,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.duration.medium2": {
+   "value": {
+    "durationMs": 300
+   }
+  },
+  "md.sys.motion.path": {
+   "value": {
+    "motionPath": {
+     "standardPath": "LINEAR"
+    }
+   }
+  },
+  "md.sys.motion.easing.emphasized.accelerate": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.3,
+     "x1": 0.8,
+     "y1": 0.15
+    }
+   }
+  },
+  "md.sys.motion.easing.standard.decelerate": {
+   "value": {
+    "cubicBezier": {
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.duration.long3": {
+   "value": {
+    "durationMs": 550
+   }
+  },
+  "md.sys.motion.duration.short4": {
+   "value": {
+    "durationMs": 200
+   }
+  },
+  "md.sys.motion.duration.short1": {
+   "value": {
+    "durationMs": 50
+   }
+  },
+  "md.sys.motion.duration.short2": {
+   "value": {
+    "durationMs": 100
+   }
+  },
+  "md.sys.motion.duration.extra-long4": {
+   "value": {
+    "durationMs": 1000
+   }
+  },
+  "md.sys.motion.duration.extra-long1": {
+   "value": {
+    "durationMs": 700
+   }
+  },
+  "md.sys.motion.duration.long4": {
+   "value": {
+    "durationMs": 600
+   }
+  },
+  "md.sys.motion.duration.long1": {
+   "value": {
+    "durationMs": 450
+   }
+  },
+  "md.sys.motion.easing.standard": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.2,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.easing.legacy.accelerate": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.4,
+     "x1": 1,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.easing.legacy.decelerate": {
+   "value": {
+    "cubicBezier": {
+     "x1": 0.2,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.duration.extra-long3": {
+   "value": {
+    "durationMs": 900
+   }
+  },
+  "md.sys.motion.easing.standard.accelerate": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.3,
+     "x1": 1,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.duration.short3": {
+   "value": {
+    "durationMs": 150
+   }
+  },
+  "md.sys.motion.duration.extra-long2": {
+   "value": {
+    "durationMs": 800
+   }
+  },
+  "md.sys.motion.duration.medium3": {
+   "value": {
+    "durationMs": 350
+   }
+  },
+  "md.sys.motion.duration.long2": {
+   "value": {
+    "durationMs": 500
+   }
+  },
+  "md.sys.motion.easing.emphasized": {
+   "reference": "md.sys.motion.easing.standard",
+   "value": {
+    "cubicBezier": {
+     "x0": 0.2,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.easing.emphasized.decelerate": {
+   "value": {
+    "cubicBezier": {
+     "x0": 0.05,
+     "y0": 0.7,
+     "x1": 0.1,
+     "y1": 1
+    }
+   }
+  },
+  "md.sys.motion.duration.medium1": {
+   "value": {
+    "durationMs": 250
+   }
+  },
+  "md.sys.motion.duration.medium4": {
+   "value": {
+    "durationMs": 400
+   }
+  }
+ }
+}

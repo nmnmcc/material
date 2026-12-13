@@ -1,0 +1,170 @@
+/*
+ * Snackbar — https://m3.material.io/components/snackbar/specs
+ * Parts: md-snackbar-viewport, md-snackbar, md-snackbar__{message,actions,action,close}
+ * State: data-type, data-starting-style, data-ending-style, --toast-swipe-movement-{x,y}
+ */
+
+/* ---------- Viewport: 16dp above the bottom, centred; a manual popover, its box reset ---------- */
+.md-snackbar-viewport {
+  position: fixed;
+  inset: auto 0 var(--md-snackbar-bottom, 16px) 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  outline: none;
+}
+
+.md-snackbar-viewport--start {
+  inset-inline: 16px auto;
+  margin: 0;
+}
+
+/* ---------- Container: 48dp for one line, 68dp for two ---------- */
+.md-snackbar {
+  --_padding-end: 16px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  min-width: min(344px, 100vw - 32px);
+  max-width: min(600px, 100vw - 32px);
+  min-height: 48px;
+  padding: 0 var(--_padding-end) 0 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-inverse-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+  color: var(--md-sys-color-inverse-on-surface);
+  translate: var(--toast-swipe-movement-x, 0px) var(--toast-swipe-movement-y, 0px);
+  /* Outside the container by enough to leave its shadow whole. */
+  clip-path: inset(-16px round 20px);
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    clip-path var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-snackbar:has(.md-snackbar__action) {
+  --_padding-end: 8px;
+}
+
+.md-snackbar:has(.md-snackbar__close) {
+  --_padding-end: 0px;
+}
+
+.md-snackbar:has(.md-snackbar__close):not(:has(.md-snackbar__action)) {
+  gap: 0;
+}
+
+.md-snackbar__message {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: 14px;
+  overflow-wrap: anywhere;
+}
+
+.md-snackbar__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 48px;
+}
+
+/* ---------- Longer action: below the message, in a 48dp row 4dp from the bottom ---------- */
+.md-snackbar[data-type~="stacked"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.md-snackbar[data-type~="stacked"] > .md-snackbar__message {
+  padding-block: 14px 0;
+  padding-inline-end: calc(16px - var(--_padding-end));
+}
+
+/* ---------- Action: a text button in inverse primary ---------- */
+.md-snackbar .md-snackbar__action.md-button {
+  --_padding: 12px;
+  --_content-color: var(--md-sys-color-inverse-primary);
+  --md-focus-ring-color: var(--md-sys-color-inverse-primary);
+}
+
+/* ---------- Close: a 24dp icon 12dp from the end, in a 48dp target ---------- */
+.md-snackbar__close {
+  --md-ripple-color: var(--md-sys-color-inverse-on-surface);
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+  --md-focus-ring-color: var(--md-sys-color-inverse-on-surface);
+  --md-focus-ring-offset: -2px;
+
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-inverse-on-surface);
+  font: inherit;
+}
+
+.md-snackbar__close > .md-ripple {
+  inset: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* The snackbar itself takes focus inside the viewport (F6, Tab). */
+.md-snackbar.md-focus-ring {
+  --md-focus-ring-offset: 2px;
+}
+
+/* ---------- Motion: grows up from its bottom edge, then fades out ---------- */
+.md-snackbar > * {
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-snackbar[data-starting-style] {
+  clip-path: inset(100% 0 0 0 round 4px);
+}
+
+.md-snackbar[data-starting-style] > * {
+  opacity: 0;
+}
+
+.md-snackbar[data-ending-style] {
+  opacity: 0;
+}
+
+/* ---------- Accessibility ---------- */
+/* Reduced motion: snackbars only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .md-snackbar {
+    transition-property: opacity;
+  }
+  .md-snackbar[data-starting-style] {
+    clip-path: inset(-16px round 20px);
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-snackbar {
+    border: 1px solid CanvasText;
+  }
+}

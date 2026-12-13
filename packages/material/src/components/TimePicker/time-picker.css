@@ -1,0 +1,466 @@
+/*
+ * Time pickers — https://m3.material.io/components/time-pickers/specs
+ * Parts: .md-time-picker__selection, __time, __box, __input-field, __period, __dial, __actions
+ * State: data-mode, data-orientation, data-hour-cycle, aria-checked, data-selected,
+ *   data-dragging; --_angle and --_radius (the hand) from the markup
+ */
+
+/* ---------- Surface ---------- */
+.md-time-picker {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 304px;
+  padding: 12px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-time-picker:is([data-mode="input"], [data-mode="scroll"]) {
+  gap: 8px;
+}
+
+.md-time-picker[data-orientation="horizontal"] {
+  gap: 12px;
+  width: 572px;
+  padding: 24px;
+}
+
+/* ---------- Selection: the time over (or beside) the dial ---------- */
+.md-time-picker__selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.md-time-picker[data-orientation="horizontal"] .md-time-picker__selection {
+  flex-direction: row;
+  gap: 52px;
+}
+
+.md-time-picker:is([data-mode="input"], [data-mode="scroll"]) .md-time-picker__selection {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+
+.md-time-picker__time {
+  display: flex;
+  gap: 8px;
+}
+
+.md-time-picker[data-orientation="horizontal"] .md-time-picker__time {
+  flex-direction: column;
+  gap: 16px;
+  width: 216px;
+}
+
+.md-time-picker__boxes,
+.md-time-picker__inputs {
+  display: flex;
+}
+
+.md-time-picker__separator {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 120px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+}
+
+/* ---------- Time fields ---------- */
+.md-time-picker__box,
+.md-time-picker__input-box {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 120px;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-variant-numeric: tabular-nums;
+  transition:
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-time-picker__box {
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  margin: 0;
+  padding: 0;
+}
+
+/* Without AM and PM the two fields of the vertical picker widen. */
+.md-time-picker[data-hour-cycle="h23"][data-orientation="vertical"]
+  :is(.md-time-picker__box, .md-time-picker__input-box) {
+  width: 132px;
+}
+
+.md-time-picker__box[aria-checked="true"],
+.md-time-picker__input-field[data-selected] .md-time-picker__input-box {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+/* ---------- Period selector ---------- */
+.md-time-picker__period {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.md-time-picker[data-orientation="horizontal"] .md-time-picker__period {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.md-time-picker__period-button {
+  --md-ripple-color: var(--md-sys-color-on-surface);
+
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  /* Half the height, so that the morph to the selected corner runs evenly. */
+  border-radius: 28px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-time-picker[data-orientation="horizontal"] .md-time-picker__period-button {
+  width: 100px;
+}
+
+.md-time-picker__period-button[aria-checked="true"] {
+  --md-ripple-color: var(--md-sys-color-on-primary-container);
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: var(--md-sys-typescale-title-medium-weight-emphasized);
+}
+
+.md-time-picker[data-orientation="horizontal"] .md-time-picker__period-button[aria-checked="true"] {
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+/* ---------- Clock dial ---------- */
+.md-time-picker__dial {
+  position: relative;
+  flex: none;
+  width: 256px;
+  height: 256px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.md-time-picker__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Hours or minutes: the one the dial sets fades in over the other. */
+.md-time-picker__label-set {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-time-picker__label-set[data-active] {
+  opacity: 1;
+}
+
+.md-time-picker__label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  translate: -50% -50%;
+}
+
+/* The hand: a 256dp layer turned to the value, holding the line, the selector and the centre. */
+.md-time-picker__hand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  rotate: var(--_angle);
+  transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-time-picker__hand-line {
+  position: absolute;
+  top: calc(50% - var(--_radius));
+  left: calc(50% - 1px);
+  width: 2px;
+  height: var(--_radius);
+  background-color: var(--md-sys-color-primary);
+}
+
+.md-time-picker__selector {
+  position: absolute;
+  top: calc(50% - var(--_radius) - 24px);
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  overflow: hidden;
+}
+
+/* The selector's copy of the labels, turned back so both line up at every frame. */
+.md-time-picker__labels--selected {
+  inset: auto;
+  top: calc(var(--_radius) - 104px);
+  left: -104px;
+  width: 256px;
+  height: 256px;
+  transform-origin: 128px 128px;
+  rotate: calc(-1 * var(--_angle));
+  transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-time-picker__labels--selected .md-time-picker__label {
+  color: var(--md-sys-color-on-primary);
+}
+
+/* A minute between the labelled ones shows a dot (Compose). */
+.md-time-picker__selector[data-between]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-on-primary);
+}
+
+.md-time-picker__hand-line,
+.md-time-picker__selector,
+.md-time-picker__labels--selected {
+  transition-property: top, height, rotate;
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-time-picker__center {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+}
+
+/* While dragging, the hand follows the pointer without easing. */
+.md-time-picker__dial[data-dragging] :is(.md-time-picker__hand, .md-time-picker__labels--selected) {
+  transition: none;
+}
+
+/* ---------- Scroll fields ---------- */
+.md-time-picker[data-mode="scroll"] {
+  --md-scroll-field-width: 100px;
+  --md-scroll-field-height: 120px;
+}
+
+/* ---------- Typed fields ---------- */
+.md-time-picker__input-field {
+  display: flex;
+  min-width: 0;
+}
+
+.md-time-picker__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  caret-color: var(--md-sys-color-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- Actions ---------- */
+.md-time-picker__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+
+.md-time-picker__action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.md-time-picker__icon-button {
+  --md-ripple-color: var(--md-sys-color-on-surface-variant);
+  --md-icon-size: 24px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 4px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- Dialog ---------- */
+.md-time-picker-dialog__host {
+  display: contents;
+}
+
+.md-time-picker-dialog__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-time-picker-dialog__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.md-time-picker-dialog__scrim[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-time-picker-dialog__viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+  overflow: auto;
+}
+
+.md-time-picker-dialog__popup {
+  display: flex;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  box-shadow: var(--md-sys-elevation-level3);
+  outline: none;
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-time-picker-dialog__popup:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  translate: 0 -50px;
+}
+
+.md-time-picker-dialog__popup[data-ending-style] {
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .md-time-picker__box,
+  .md-time-picker__period-button,
+  .md-time-picker__hand,
+  .md-time-picker__hand-line,
+  .md-time-picker__selector,
+  .md-time-picker__labels--selected,
+  .md-time-picker__input-box,
+  .md-time-picker__label-set,
+  .md-time-picker-dialog__popup {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-time-picker,
+  .md-time-picker__dial,
+  .md-time-picker__box,
+  .md-time-picker__input-box,
+  .md-time-picker__period-button {
+    border: 1px solid CanvasText;
+  }
+
+  .md-time-picker__box[aria-checked="true"],
+  .md-time-picker__input-field[data-selected] .md-time-picker__input-box {
+    border: 3px solid Highlight;
+  }
+
+  .md-time-picker__period-button[aria-checked="true"],
+  .md-time-picker__selector,
+  .md-time-picker__hand-line,
+  .md-time-picker__center {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .md-time-picker__labels--selected .md-time-picker__label {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/@effect/docgen/schema.json",
+  "srcDir": "src",
+  "outDir": "docs/api",
+  "exclude": ["src/internal/**/*.ts"],
+  "enforceVersion": true,
+  "enforceDescriptions": true,
+  "runExamples": true,
+  "parseCompilerOptions": "./tsconfig.json",
+  "examplesCompilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true
+  },
+  "srcLink": "https://github.com/nmnmcc/material/blob/main/packages/material/src/"
+}

@@ -1,0 +1,244 @@
+/*
+ * Button — https://m3.material.io/components/buttons/specs
+ * Parts: .md-button, __icon, __label
+ * State: aria-pressed, :disabled, aria-disabled
+ */
+.md-button {
+  --_height: 40px;
+  --_padding: 16px;
+  --_gap: 8px;
+  --_icon-size: 20px;
+  --_outline-width: 1px;
+  --_radius-round: 20px;
+  --_radius-square: 12px;
+  --_radius-pressed: 8px;
+  --_radius: var(--_radius-round);
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+  --_outline-color: transparent;
+  --_elevation: var(--md-sys-elevation-level0);
+  --_elevation-hover: var(--md-sys-elevation-level1);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--_gap);
+  height: var(--_height);
+  min-width: 48px;
+  /* --md-button-padding-delta: a public hook that widens or narrows the
+     button by changing its padding (button groups use it). */
+  padding-inline: calc(var(--_padding) + var(--md-button-padding-delta, 0px));
+  margin: 0;
+  border: var(--_outline-width) solid var(--_outline-color);
+  border-radius: var(--_radius);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  box-shadow: var(--_elevation);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: 20;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition:
+    padding-inline var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* The state layer and ripple cover the border too, which is transparent on
+   every color but outlined: inside it they would leave an untinted rim. */
+.md-button > .md-ripple {
+  inset: calc(-1 * var(--_outline-width));
+}
+
+.md-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Sizes ---------- */
+.md-button--xs {
+  --_height: 32px;
+  --_padding: 12px;
+  --_gap: 4px;
+  --_radius-round: 16px;
+  --_radius-square: 12px;
+  --_radius-pressed: 8px;
+}
+
+.md-button--m {
+  --_height: 56px;
+  --_padding: 24px;
+  --_gap: 8px;
+  --_icon-size: 24px;
+  --_radius-round: 28px;
+  --_radius-square: 16px;
+  --_radius-pressed: 12px;
+  --md-icon-optical-size: 24;
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.md-button--l {
+  --_height: 96px;
+  --_padding: 48px;
+  --_gap: 12px;
+  --_icon-size: 32px;
+  --_outline-width: 2px;
+  --_radius-round: 48px;
+  --_radius-square: 28px;
+  --_radius-pressed: 16px;
+  --md-icon-optical-size: 40;
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+
+.md-button--xl {
+  --_height: 136px;
+  --_padding: 64px;
+  --_gap: 16px;
+  --_icon-size: 40px;
+  --_outline-width: 3px;
+  --_radius-round: 68px;
+  --_radius-square: 28px;
+  --_radius-pressed: 16px;
+  --md-icon-optical-size: 48;
+  font-family: var(--md-sys-typescale-headline-large-font);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+}
+
+/* ---------- Shapes ---------- */
+.md-button--square {
+  --_radius: var(--_radius-square);
+}
+
+/* A selected toggle button swaps its shape. */
+.md-button--toggle.md-button--round[aria-pressed="true"] {
+  --_radius: var(--_radius-square);
+}
+
+.md-button--toggle.md-button--square[aria-pressed="true"] {
+  --_radius: var(--_radius-round);
+}
+
+.md-button:active:not(:disabled, [aria-disabled="true"]) {
+  --_radius: var(--_radius-pressed);
+}
+
+/* ---------- Colors ---------- */
+.md-button--tonal {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-button--elevated {
+  --_container-color: var(--md-sys-color-surface-container-low);
+  --_content-color: var(--md-sys-color-primary);
+  --_elevation: var(--md-sys-elevation-level1);
+  --_elevation-hover: var(--md-sys-elevation-level2);
+}
+
+.md-button--outlined {
+  --_container-color: transparent;
+  --_content-color: var(--md-sys-color-on-surface-variant);
+  --_outline-color: var(--md-sys-color-outline-variant);
+  --_elevation-hover: none;
+}
+
+.md-button--text {
+  --_container-color: transparent;
+  --_content-color: var(--md-sys-color-primary);
+  --_elevation-hover: none;
+}
+
+/* Toggle buttons, unselected and selected. */
+.md-button--toggle.md-button--filled {
+  --_container-color: var(--md-sys-color-surface-container);
+  --_content-color: var(--md-sys-color-on-surface-variant);
+}
+.md-button--toggle.md-button--filled[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+.md-button--toggle.md-button--tonal[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-secondary);
+  --_content-color: var(--md-sys-color-on-secondary);
+}
+.md-button--toggle.md-button--elevated[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+.md-button--toggle.md-button--outlined[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-inverse-surface);
+  --_content-color: var(--md-sys-color-inverse-on-surface);
+  --_outline-color: transparent;
+}
+
+/* ---------- States ---------- */
+@media (hover: hover) {
+  .md-button:hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: var(--_elevation-hover);
+  }
+  .md-button--filled:not(.md-button--toggle):hover:not(:disabled, [aria-disabled="true"]),
+  .md-button--tonal:hover:not(:disabled, [aria-disabled="true"]),
+  .md-button--toggle[aria-pressed="true"]:not(.md-button--elevated, .md-button--outlined):hover {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+  .md-button--toggle.md-button--filled:not([aria-pressed="true"]):hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+
+/* Pressed, a button rests at its own level. Doubled class: the hover rules
+   above name a color, and would keep a pressed filled button raised. */
+.md-button.md-button:active:not(:disabled, [aria-disabled="true"]) {
+  box-shadow: var(--_elevation);
+}
+
+/* Doubled classes: disabled wins over the selected toggle colors. */
+.md-button.md-button:is(:disabled, [aria-disabled="true"]) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  box-shadow: none;
+}
+
+/* Disabled text and outlined buttons get the disabled container too. */
+.md-button.md-button--outlined:not([aria-pressed="true"]):is(:disabled, [aria-disabled="true"]) {
+  --_outline-color: var(--md-sys-color-outline-variant);
+}
+
+@media (forced-colors: active) {
+  .md-button {
+    border-color: ButtonText;
+  }
+  /* Fills are gone here, so the selection needs a system color. */
+  .md-button--toggle.md-button--toggle[aria-pressed="true"] {
+    /* Without this the text gets a Canvas backplate over Highlight. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .md-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

@@ -1,0 +1,361 @@
+/*
+ * Documentation site. Parts: .site (rail, drawer, main), .page (header, tabs,
+ * body, contents), .doc (Markdown), .doc-code (highlighted code)
+ * State: aria-current on navigation links
+ */
+
+/* ---------- Frame ---------- */
+.site {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.site-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  height: 100vh;
+}
+
+.site-chrome .md-navigation-rail {
+  background: var(--md-sys-color-surface-container);
+}
+
+.site-drawer {
+  width: 280px;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.site-main {
+  min-width: 0;
+  padding: 8px 8px 96px;
+}
+
+.site-search {
+  position: fixed;
+  z-index: 4;
+  top: 8px;
+  left: 104px;
+  width: min(720px, calc(100vw - 112px));
+}
+
+/* ---------- Page ---------- */
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(32px, 6vw, 56px);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+.page-header__title {
+  margin: 0;
+  font-family: var(--md-ref-typeface-brand);
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 1.1;
+  font-weight: 475;
+}
+
+.page-header__description {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.page-header__import .doc-code {
+  margin: 0;
+}
+
+.page > .md-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-block: 8px;
+  background: var(--md-sys-color-surface);
+}
+
+.page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 768px);
+  justify-content: center;
+  gap: 48px;
+  padding: 48px clamp(16px, 5vw, 64px) 0;
+}
+
+.page-contents {
+  display: none;
+}
+
+.page-contents p {
+  margin: 0 0 8px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.page-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-contents a {
+  display: block;
+  padding: 6px 0;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+}
+
+.page-contents a:hover {
+  color: var(--md-sys-color-primary);
+}
+
+@media (min-width: 1200px) {
+  .page-body {
+    grid-template-columns: minmax(0, 768px) 200px;
+  }
+
+  .page-contents {
+    position: sticky;
+    top: 96px;
+    display: block;
+    align-self: start;
+  }
+}
+
+.page-section {
+  padding: 48px clamp(16px, 5vw, 64px) 0;
+}
+
+.page-section h2 {
+  margin: 0 0 24px;
+}
+
+.page-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.page-demo {
+  padding: 32px clamp(16px, 5vw, 64px) 0;
+}
+
+.page-demo .demo-page > h1 {
+  display: none;
+}
+
+/* ---------- Markdown ---------- */
+.doc {
+  color: var(--md-sys-color-on-surface);
+}
+
+.doc-heading {
+  position: relative;
+  margin: 48px 0 16px;
+  scroll-margin-top: 96px;
+}
+
+.doc-heading:first-child {
+  margin-top: 0;
+}
+
+.doc-heading__anchor {
+  position: absolute;
+  inset-inline-start: -1.2em;
+  color: var(--md-sys-color-outline);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.doc-heading:hover .doc-heading__anchor {
+  opacity: 1;
+}
+
+.doc-paragraph,
+.doc-list {
+  margin: 0 0 16px;
+}
+
+.doc-list li {
+  margin-block: 6px;
+}
+
+.doc-link {
+  color: var(--md-sys-color-primary);
+  text-underline-offset: 3px;
+}
+
+.doc-code-inline,
+.doc-kbd {
+  padding: 0.1em 0.4em;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-high);
+  font-family: "Google Sans Code Variable", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.doc-kbd {
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.doc-block {
+  margin: 0 0 24px;
+}
+
+.doc-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font:
+    0.875rem / 1.6 "Google Sans Code Variable",
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+
+.doc-code code {
+  display: block;
+  /* The browser gives code its own monospace face; take the block's. */
+  font: inherit;
+  width: max-content;
+}
+
+.doc-code__line {
+  display: block;
+  min-height: 1.6em;
+}
+
+/* Token colors follow the theme's color roles. */
+[data-token="token-keyword"] {
+  color: var(--md-sys-color-primary);
+}
+
+[data-token="token-string"],
+[data-token="token-string-expression"] {
+  color: var(--md-sys-color-tertiary);
+}
+
+[data-token="token-function"] {
+  color: var(--md-sys-color-secondary);
+}
+
+[data-token="token-constant"],
+[data-token="token-parameter"] {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+[data-token="token-comment"] {
+  color: var(--md-sys-color-outline);
+  font-style: italic;
+}
+
+[data-token="token-punctuation"] {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.doc-example {
+  margin: 0 0 24px;
+  overflow: hidden;
+}
+
+.doc-example__live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 24px;
+}
+
+.doc-example__bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px 12px;
+}
+
+.doc-example .doc-code {
+  border-radius: 0;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.doc-callout {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.doc-callout[data-tone="tip"] {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.doc-callout[data-tone="warning"] {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.doc-callout > :last-child {
+  margin-bottom: 0;
+}
+
+.doc-table {
+  margin: 0 0 24px;
+  overflow-x: auto;
+}
+
+.doc-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.doc-table th,
+.doc-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  text-align: start;
+  vertical-align: top;
+}
+
+.doc-table [data-align="center"] {
+  text-align: center;
+}
+
+.doc-table [data-align="right"] {
+  text-align: end;
+}
+
+/* ---------- Compact windows ---------- */
+@media (max-width: 839px) {
+  .site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-chrome {
+    position: static;
+    height: auto;
+  }
+
+  .site-drawer {
+    display: none;
+  }
+}
+
+/* A plain wrapper lays its controls out in a row; a component keeps its own layout. */
+.doc-example__live > div:not([class]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

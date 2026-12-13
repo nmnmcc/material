@@ -1,0 +1,26 @@
+{
+ "name": "Slider - Size - Large",
+ "tokens": {
+  "md.comp.slider.large.icon.padding": {
+   "value": 6
+  },
+  "md.comp.slider.large.icon.size": {
+   "value": 24
+  },
+  "md.comp.slider.large.active.handle.height": {
+   "value": 68
+  },
+  "md.comp.slider.large.inactive.track.shape.trailing": {
+   "value": 16
+  },
+  "md.comp.slider.large.inactive.track.height": {
+   "value": 56
+  },
+  "md.comp.slider.large.active.track.shape.leading": {
+   "value": 16
+  },
+  "md.comp.slider.large.active.track.height": {
+   "value": 56
+  }
+ }
+}

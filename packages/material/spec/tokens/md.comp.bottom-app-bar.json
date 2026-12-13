@@ -1,0 +1,45 @@
+{
+ "name": "Bottom app bar (baseline)",
+ "tokens": {
+  "md.comp.bottom-app-bar.container.surface-tint-layer.color": {
+   "reference": "md.sys.color.surface-tint",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.bottom-app-bar.with-fab.container.height": {
+   "value": 72
+  },
+  "md.comp.bottom-app-bar.container.height": {
+   "value": 80
+  },
+  "md.comp.bottom-app-bar.container.elevation": {
+   "reference": "md.sys.elevation.level2",
+   "value": {
+    "elevation": {
+     "value": 3,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.bottom-app-bar.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.bottom-app-bar.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  }
+ }
+}

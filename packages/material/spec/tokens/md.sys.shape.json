@@ -1,0 +1,227 @@
+{
+ "name": "Shape",
+ "tokens": {
+  "md.sys.shape.corner-value.extra-extra-large": {
+   "value": 48
+  },
+  "md.sys.shape.corner-value.extra-large-increased": {
+   "value": 32
+  },
+  "md.sys.shape.corner-value.extra-large": {
+   "value": 28
+  },
+  "md.sys.shape.corner-value.large-increased": {
+   "value": 20
+  },
+  "md.sys.shape.corner-value.large": {
+   "value": 16
+  },
+  "md.sys.shape.corner-value.medium": {
+   "value": 12
+  },
+  "md.sys.shape.corner-value.small": {
+   "value": 8
+  },
+  "md.sys.shape.corner-value.none": {
+   "value": 0
+  },
+  "md.sys.shape.corner-value.extra-small": {
+   "value": 4
+  },
+  "md.sys.shape.corner.large-increased": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 20,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-large-increased": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 32,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-extra-large": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 48,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-small.top": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topLeft": {
+      "value": 4,
+      "unit": "DIPS"
+     },
+     "topRight": {
+      "value": 4,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-small": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 4,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.large": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.none": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.large.start": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topLeft": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "bottomLeft": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.medium": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 12,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.small": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 8,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.large.end": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topRight": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "bottomRight": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.large.top": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topLeft": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "topRight": {
+      "value": 16,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-large": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.extra-large.top": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topLeft": {
+      "value": 28,
+      "unit": "DIPS"
+     },
+     "topRight": {
+      "value": 28,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.sys.shape.corner.full": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  }
+ }
+}

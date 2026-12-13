@@ -1,0 +1,120 @@
+{
+ "name": "Badges",
+ "tokens": {
+  "md.comp.badge.large.label-text.type": {
+   "reference": "md.comp.badge.large.label-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 11,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.badge.large.label-text.font": {
+   "reference": "md.sys.typescale.label-small.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.badge.large.label-text.weight": {
+   "reference": "md.sys.typescale.label-small.weight",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.comp.badge.large.label-text.size": {
+   "reference": "md.sys.typescale.label-small.size",
+   "value": {
+    "fontSize": {
+     "value": 11,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.badge.large.label-text.line-height": {
+   "reference": "md.sys.typescale.label-small.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.badge.large.label-text.tracking": {
+   "reference": "md.sys.typescale.label-small.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.5,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.badge.large.label-text.color": {
+   "reference": "md.sys.color.on-error",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.badge.large.size": {
+   "value": 16
+  },
+  "md.comp.badge.large.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.badge.large.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.badge.size": {
+   "value": 6
+  },
+  "md.comp.badge.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.badge.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  }
+ }
+}

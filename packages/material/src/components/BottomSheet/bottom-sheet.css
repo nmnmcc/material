@@ -1,0 +1,200 @@
+/*
+ * Bottom sheet — https://m3.material.io/components/bottom-sheets/specs
+ * Parts: md-bottom-sheet, md-bottom-sheet__{scrim,viewport,header,handle,grip,handle-bar,content}
+ * State: data-starting-style, data-ending-style, data-swiping,
+ *   --drawer-snap-point-offset, --drawer-swipe-movement-y, --drawer-swipe-progress
+ */
+.md-bottom-sheet-host {
+  display: contents;
+}
+
+/* ---------- Scrim ---------- */
+.md-bottom-sheet__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  /* Without detents it fades as the sheet is dragged down. */
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* With detents the kit's progress measures the way between them, not to dismissal: the scrim stays. */
+.md-bottom-sheet__scrim--detents {
+  opacity: 1;
+}
+
+.md-bottom-sheet__scrim[data-swiping] {
+  transition: none;
+}
+
+.md-bottom-sheet__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.md-bottom-sheet__scrim[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Viewport ---------- */
+.md-bottom-sheet__viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* A standard sheet leaves the page around it usable. */
+.md-bottom-sheet__viewport--standard {
+  pointer-events: none;
+}
+
+.md-bottom-sheet__viewport--standard > .md-bottom-sheet {
+  pointer-events: auto;
+}
+
+/* ---------- Container ---------- */
+.md-bottom-sheet {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100% - 72px);
+  border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  outline: none;
+  transform: translateY(calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
+  transition: transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+/* The spring overshoots: the surface continues below the bottom edge so no gap opens. */
+.md-bottom-sheet::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 96px;
+  background-color: inherit;
+}
+
+/* Past 640dp the sheet keeps 56dp from the top and the sides. */
+@media (min-width: 641px) {
+  .md-bottom-sheet {
+    max-width: min(640px, 100% - 112px);
+    max-height: calc(100% - 56px);
+  }
+}
+
+.md-bottom-sheet:is([data-starting-style], [data-ending-style]) {
+  transform: translateY(100%);
+}
+
+.md-bottom-sheet[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* ---------- Header: the 32 × 4dp handle, 16dp above and below ---------- */
+.md-bottom-sheet__header {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  padding-block: 16px;
+  cursor: grab;
+}
+
+/* A resizable sheet reserves its top 48dp for the handle. */
+.md-bottom-sheet__header--resizable {
+  padding-bottom: 28px;
+}
+
+.md-bottom-sheet__header:empty {
+  display: none;
+}
+
+.md-bottom-sheet[data-swiping] :is(.md-bottom-sheet__header, .md-bottom-sheet__grip) {
+  cursor: grabbing;
+}
+
+.md-bottom-sheet__handle-bar {
+  display: block;
+  width: 32px;
+  height: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-on-surface-variant);
+}
+
+/* The button serves keyboard and assistive technology; the grip over it serves pointers. */
+.md-bottom-sheet__handle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 36px;
+  margin-block: -16px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: transparent;
+  pointer-events: none;
+  outline: none;
+}
+
+.md-bottom-sheet__grip {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.md-bottom-sheet__handle:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* ---------- Content ---------- */
+.md-bottom-sheet__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* The sheet doesn't travel; it fades with its scrim. */
+  .md-bottom-sheet,
+  .md-bottom-sheet[data-ending-style] {
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+  }
+  .md-bottom-sheet:is([data-starting-style], [data-ending-style]) {
+    transform: translateY(calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
+    opacity: 0;
+  }
+  .md-bottom-sheet__handle:focus-visible {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-bottom-sheet {
+    outline: 1px solid CanvasText;
+  }
+  .md-bottom-sheet__handle-bar {
+    background-color: CanvasText;
+  }
+}

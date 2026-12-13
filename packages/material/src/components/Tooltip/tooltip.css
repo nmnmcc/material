@@ -1,0 +1,144 @@
+/*
+ * Tooltip — https://m3.material.io/components/tooltips/specs
+ * Parts: md-tooltip-{anchor,trigger,positioner,portal}, md-plain-tooltip, md-rich-tooltip,
+ *   md-rich-tooltip__{subhead,supporting-text,actions}
+ * State: data-open, data-closed, data-starting-style, data-ending-style, data-instant
+ */
+
+/* The anchor wraps a trigger and its positioner without drawing a box. */
+.md-tooltip-anchor {
+  display: contents;
+}
+
+/* Touch has no hover: a long press shows the tooltip, so the system's
+ * callout and text selection stay out of the way. */
+.md-tooltip-trigger {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The kit's positioner is a manual popover: reset the browser's box. It
+ * stays shown until the popup's exit has run. */
+.md-tooltip-positioner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: inherit;
+  transition:
+    display var(--md-sys-motion-spring-fast-effects-duration) allow-discrete,
+    overlay var(--md-sys-motion-spring-fast-effects-duration) allow-discrete;
+}
+
+.md-plain-tooltip,
+.md-rich-tooltip {
+  transform-origin: var(--transform-origin, center);
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* ---------- Plain tooltip ---------- */
+.md-plain-tooltip {
+  box-sizing: border-box;
+  width: max-content;
+  min-height: 24px;
+  max-width: 320px;
+  padding: 4px 8px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Rich tooltip: 312dp at most ---------- */
+.md-rich-tooltip {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(312px, var(--available-width, 312px));
+  padding: 12px 16px 8px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level2);
+  color: var(--md-sys-color-on-surface-variant);
+  outline: none;
+}
+
+.md-rich-tooltip__subhead {
+  margin: 0 0 4px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-rich-tooltip__supporting-text {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-rich-tooltip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px -12px 0;
+}
+
+/* ---------- Motion: scale and fade in, fade out; instant for focus, Escape and clicks ---------- */
+@starting-style {
+  .md-plain-tooltip[data-open],
+  .md-rich-tooltip[data-open] {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+.md-plain-tooltip[data-closed],
+.md-rich-tooltip[data-closed],
+.md-rich-tooltip[data-ending-style] {
+  opacity: 0;
+}
+
+.md-rich-tooltip[data-starting-style] {
+  opacity: 0;
+  scale: 0.8;
+}
+
+.md-plain-tooltip[data-instant]:not([data-instant="delay"]),
+.md-rich-tooltip[data-instant]:not([data-instant="delay"]) {
+  transition: none;
+}
+
+.md-tooltip-positioner:has(> [data-instant]:not([data-instant="delay"])) {
+  transition: none;
+}
+
+/* ---------- Accessibility ---------- */
+/* Reduced motion: tooltips only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .md-plain-tooltip,
+  .md-rich-tooltip {
+    transition-property: opacity;
+  }
+  .md-rich-tooltip[data-starting-style] {
+    scale: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .md-plain-tooltip[data-open],
+    .md-rich-tooltip[data-open] {
+      scale: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .md-plain-tooltip,
+  .md-rich-tooltip {
+    border: 1px solid CanvasText;
+  }
+}

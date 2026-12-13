@@ -1,0 +1,20 @@
+{
+ "name": "Slider - Size - Small",
+ "tokens": {
+  "md.comp.slider.small.inactive.track.shape.trailing": {
+   "value": 8
+  },
+  "md.comp.slider.small.inactive.track.height": {
+   "value": 24
+  },
+  "md.comp.slider.small.active.handle.height": {
+   "value": 44
+  },
+  "md.comp.slider.small.active.track.shape.leading": {
+   "value": 8
+  },
+  "md.comp.slider.small.active.track.height": {
+   "value": 24
+  }
+ }
+}

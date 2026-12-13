@@ -1,0 +1,68 @@
+{
+ "name": "Progress Indicator - Common",
+ "tokens": {
+  "md.comp.progress-indicator.active-indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.progress-indicator.track.color": {
+   "reference": "md.sys.color.secondary-container",
+   "value": "#e8def8",
+   "mediumContrast": "#625b71",
+   "highContrast": "#4a4458",
+   "dark": "#4a4458",
+   "darkMediumContrast": "#958da5",
+   "darkHighContrast": "#ccc2dc"
+  },
+  "md.comp.progress-indicator.stop-indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.progress-indicator.active-indicator.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.progress-indicator.track.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.progress-indicator.stop-indicator.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.progress-indicator.active-indicator.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.track.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.stop-indicator.size": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.active-indicator-track-space": {
+   "value": 4
+  }
+ }
+}

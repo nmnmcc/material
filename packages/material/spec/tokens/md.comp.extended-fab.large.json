@@ -1,0 +1,57 @@
+{
+ "name": "Extended FAB - Size - Large",
+ "tokens": {
+  "md.comp.extended-fab.large.container.height": {
+   "value": 96
+  },
+  "md.comp.extended-fab.large.label-text": {
+   "reference": "md.sys.typescale.headline-small",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 24,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 32,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.extended-fab.large.icon.size": {
+   "value": 36
+  },
+  "md.comp.extended-fab.large.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.extended-fab.large.leading-space": {
+   "value": 28
+  },
+  "md.comp.extended-fab.large.icon-label-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.extended-fab.large.trailing-space": {
+   "value": 28
+  }
+ }
+}

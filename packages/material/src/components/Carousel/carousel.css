@@ -1,0 +1,213 @@
+/*
+ * Carousel — https://m3.material.io/components/carousel/specs
+ * Parts: md-carousel (__viewport, __track, __snap, __item, __content,
+ *   __caption, __label, __supporting-text)
+ * State: data-orientation, data-snap, data-visible; the view writes each
+ *   item's position, size and --md-carousel-item-expansion.
+ * Hooks: --md-carousel-height (220px by default).
+ */
+.md-carousel {
+  --_padding-block: 8px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  /* The caller sizes the carousel through --md-carousel-height. */
+  height: var(--md-carousel-height, 220px);
+  min-width: 0;
+}
+
+.md-carousel--fullScreen {
+  --_padding-block: 0px;
+  height: 100%;
+}
+
+/* ---------- Viewport and track ---------- */
+.md-carousel__viewport {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-carousel__viewport {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Scrollbars stay hidden where scrollbar-width is unsupported (Safari < 18.2). */
+.md-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* Multi-browse, hero and full-screen snap; uncontained layouts scroll freely. */
+.md-carousel[data-snap] > .md-carousel__viewport {
+  scroll-snap-type: x mandatory;
+}
+
+.md-carousel__track {
+  position: relative;
+  height: 100%;
+  /* Until measured, the track keeps to the viewport. */
+  min-width: 100%;
+}
+
+/* One snap point per item, as long as the viewport, at the scroll position
+   that brings the item into place. */
+.md-carousel__snap {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+
+/* ---------- Items ---------- */
+.md-carousel__item {
+  position: absolute;
+  top: var(--_padding-block);
+  bottom: var(--_padding-block);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level0);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  /* A stacking context, so the content paints under the outline and state layer. */
+  isolation: isolate;
+  transition: box-shadow var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+
+@media (hover: hover) {
+  .md-carousel__item.md-interactive:hover {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+
+.md-carousel--outlined .md-carousel__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Under the state layer, unlike other interactive content: the layer tints the image. */
+.md-carousel__item > .md-carousel__content {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+}
+
+/* Media fills the content box, which keeps a large item's size. */
+.md-carousel__content > :where(img, video, picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- Vertical (full-screen) ---------- */
+.md-carousel[data-orientation="vertical"] > .md-carousel__viewport {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: auto;
+  overscroll-behavior-y: contain;
+}
+
+.md-carousel[data-orientation="vertical"][data-snap] > .md-carousel__viewport {
+  scroll-snap-type: y mandatory;
+}
+
+.md-carousel[data-orientation="vertical"] .md-carousel__track {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 100%;
+}
+
+.md-carousel[data-orientation="vertical"] .md-carousel__snap {
+  inset-inline-start: 0;
+  width: 1px;
+}
+
+.md-carousel[data-orientation="vertical"] :is(.md-carousel__item, .md-carousel__content) {
+  top: auto;
+  bottom: auto;
+  inset-inline: 0;
+}
+
+/* Edge to edge, the viewport would clip an outer focus indicator. */
+.md-carousel--fullScreen .md-carousel__item {
+  --md-focus-ring-offset: -3px;
+}
+
+/* ---------- Caption ---------- */
+.md-carousel__caption {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px;
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--md-sys-color-scrim) 50%, transparent)
+  );
+  /* White over the image in both schemes: light surface-container-lowest. */
+  color-scheme: light;
+  color: var(--md-carousel-caption-color, var(--md-sys-color-surface-container-lowest));
+  /* Text shows on large items and is hidden on small ones. */
+  opacity: clamp(0, calc((var(--md-carousel-item-expansion, 1) - 0.5) * 2), 1);
+  pointer-events: none;
+}
+
+.md-carousel__label,
+.md-carousel__supporting-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-carousel__label {
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.md-carousel__supporting-text {
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+
+@media (forced-colors: active) {
+  .md-carousel__item {
+    border: 1px solid CanvasText;
+  }
+  .md-carousel__caption {
+    background-image: none;
+    color: CanvasText;
+  }
+}

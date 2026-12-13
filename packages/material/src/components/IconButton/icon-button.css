@@ -1,0 +1,202 @@
+/*
+ * Icon button — https://m3.material.io/components/icon-buttons/specs
+ * Parts: .md-icon-button, __icon
+ * State: aria-pressed, :disabled, aria-disabled
+ * --md-icon-button-width-delta widens it (button groups).
+ */
+.md-icon-button {
+  --_height: 40px;
+  --_width: 40px;
+  --_icon-size: 24px;
+  --_outline-width: 1px;
+  --_radius-round: calc(var(--_height) / 2);
+  --_radius-square: var(--md-sys-shape-corner-medium);
+  --_radius-pressed: var(--md-sys-shape-corner-small);
+  --_radius: var(--_radius-round);
+  --_container-color: transparent;
+  --_content-color: var(--md-sys-color-on-surface-variant);
+  --_outline-color: transparent;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--_width) + var(--md-icon-button-width-delta, 0px));
+  height: var(--_height);
+  padding: 0;
+  margin: 0;
+  border: var(--_outline-width) solid var(--_outline-color);
+  border-radius: var(--_radius);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: 24;
+  text-decoration: none;
+  vertical-align: middle;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* The state layer and ripple cover the border too, which is transparent on
+   every color but outlined: inside it they would leave an untinted rim. */
+.md-icon-button > .md-ripple {
+  inset: calc(-1 * var(--_outline-width));
+}
+
+/* ---------- Sizes: height, widths (narrow / default / wide), icon, corners ---------- */
+.md-icon-button--xs {
+  --_height: 32px;
+  --_width: 32px;
+  --_icon-size: 20px;
+  --md-icon-optical-size: 20;
+}
+.md-icon-button--xs.md-icon-button--narrow {
+  --_width: 28px;
+}
+.md-icon-button--xs.md-icon-button--wide {
+  --_width: 40px;
+}
+
+.md-icon-button--s.md-icon-button--narrow {
+  --_width: 32px;
+}
+.md-icon-button--s.md-icon-button--wide {
+  --_width: 52px;
+}
+
+.md-icon-button--m {
+  --_height: 56px;
+  --_width: 56px;
+  --_radius-square: var(--md-sys-shape-corner-large);
+  --_radius-pressed: var(--md-sys-shape-corner-medium);
+}
+.md-icon-button--m.md-icon-button--narrow {
+  --_width: 48px;
+}
+.md-icon-button--m.md-icon-button--wide {
+  --_width: 72px;
+}
+
+.md-icon-button--l {
+  --_height: 96px;
+  --_width: 96px;
+  --_icon-size: 32px;
+  --_outline-width: 2px;
+  --_radius-square: var(--md-sys-shape-corner-extra-large);
+  --_radius-pressed: var(--md-sys-shape-corner-large);
+  --md-icon-optical-size: 32;
+}
+.md-icon-button--l.md-icon-button--narrow {
+  --_width: 64px;
+}
+.md-icon-button--l.md-icon-button--wide {
+  --_width: 128px;
+}
+
+.md-icon-button--xl {
+  --_height: 136px;
+  --_width: 136px;
+  --_icon-size: 40px;
+  --_outline-width: 3px;
+  --_radius-square: var(--md-sys-shape-corner-extra-large);
+  --_radius-pressed: var(--md-sys-shape-corner-large);
+  --md-icon-optical-size: 40;
+}
+.md-icon-button--xl.md-icon-button--narrow {
+  --_width: 104px;
+}
+.md-icon-button--xl.md-icon-button--wide {
+  --_width: 184px;
+}
+
+/* ---------- Shapes ---------- */
+.md-icon-button--square {
+  --_radius: var(--_radius-square);
+}
+
+/* A selected toggle swaps its shape. */
+.md-icon-button--toggle.md-icon-button--round[aria-pressed="true"] {
+  --_radius: var(--_radius-square);
+}
+.md-icon-button--toggle.md-icon-button--square[aria-pressed="true"] {
+  --_radius: var(--_radius-round);
+}
+
+.md-icon-button:active:not(:disabled, [aria-disabled="true"]) {
+  --_radius: var(--_radius-pressed);
+}
+
+/* ---------- Colors ---------- */
+.md-icon-button--filled {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+
+.md-icon-button--tonal {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-icon-button--outlined {
+  --_outline-color: var(--md-sys-color-outline-variant);
+}
+
+/* Toggles, unselected and selected. */
+.md-icon-button--toggle.md-icon-button--filled {
+  --_container-color: var(--md-sys-color-surface-container);
+  --_content-color: var(--md-sys-color-on-surface-variant);
+}
+.md-icon-button--toggle.md-icon-button--filled[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+.md-icon-button--toggle.md-icon-button--tonal[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-secondary);
+  --_content-color: var(--md-sys-color-on-secondary);
+}
+.md-icon-button--toggle.md-icon-button--outlined[aria-pressed="true"] {
+  --_container-color: var(--md-sys-color-inverse-surface);
+  --_content-color: var(--md-sys-color-inverse-on-surface);
+  --_outline-color: transparent;
+}
+.md-icon-button--toggle.md-icon-button--standard[aria-pressed="true"] {
+  --_content-color: var(--md-sys-color-primary);
+}
+
+/* ---------- Disabled ----------
+ * Doubled classes outrank the selected toggle colors above. */
+.md-icon-button.md-icon-button:is(:disabled, [aria-disabled="true"]) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-icon-button--standard.md-icon-button:is(:disabled, [aria-disabled="true"]) {
+  --_container-color: transparent;
+}
+
+.md-icon-button--outlined.md-icon-button:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"]) {
+  --_container-color: transparent;
+  --_outline-color: var(--md-sys-color-outline-variant);
+}
+
+@media (forced-colors: active) {
+  .md-icon-button {
+    border-color: ButtonText;
+  }
+  .md-icon-button--toggle[aria-pressed="true"] {
+    /* Without this the text gets a Canvas backplate over Highlight. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .md-icon-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

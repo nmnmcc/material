@@ -1,0 +1,60 @@
+{
+ "name": "App bar - Size - Large (baseline)",
+ "tokens": {
+  "md.comp.app-bar.large.icon.size": {
+   "value": 24
+  },
+  "md.comp.app-bar.large.subtitle.font": {
+   "reference": "md.sys.typescale.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.app-bar.large.container.height": {
+   "value": 152
+  },
+  "md.comp.app-bar.large.title.font": {
+   "reference": "md.sys.typescale.headline-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 28,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 36,
+      "unit": "POINTS"
+     }
+    }
+   }
+  }
+ }
+}

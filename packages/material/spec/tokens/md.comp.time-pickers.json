@@ -1,0 +1,407 @@
+{
+ "name": "Time pickers",
+ "tokens": {
+  "md.comp.time-pickers.focused.indicator.outline.offset": {
+   "reference": "md.sys.state.focus-indicator.outer-offset",
+   "value": 2
+  },
+  "md.comp.time-pickers.focused.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.time-pickers.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.time-pickers.focused.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.time-pickers.hovered.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.time-pickers.focused.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-pickers.dial.selector.transition": {
+   "reference": "md.sys.motion.spring.fast.spatial",
+   "value": null
+  },
+  "md.comp.time-pickers.dial.selector.selected.state-layer.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-pickers.dial.selector.track.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-pickers.dial.selector.center.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-pickers.dial.selector.handle.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.time-pickers.dial.selector.track.width": {
+   "value": 2
+  },
+  "md.comp.time-pickers.dial.selector.center.container.size": {
+   "value": 8
+  },
+  "md.comp.time-pickers.dial.selector.handle.container.size": {
+   "value": 48
+  },
+  "md.comp.time-pickers.dial.hour.label-text.type": {
+   "reference": "md.sys.typescale.body-large",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.dial.face.container.size": {
+   "value": 256
+  },
+  "md.comp.time-pickers.dial.hour.selected.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-pickers.dial.hour.unselected.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-pickers.dial.face.container.color": {
+   "reference": "md.sys.color.surface-container-lowest",
+   "value": "#ffffff",
+   "dark": "#0f0d13"
+  },
+  "md.comp.time-pickers.dial.vertical.scroll-field.container.width": {
+   "value": 132
+  },
+  "md.comp.time-pickers.inline.scroll-field.items.gap": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.time-pickers.scroll-field.container.width": {
+   "value": 100
+  },
+  "md.comp.time-pickers.scroll-field.container.height": {
+   "value": 120
+  },
+  "md.comp.time-pickers.dial.horizontal.period-selector.selected.shape": {
+   "reference": "md.sys.shape.corner.medium",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 12,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.dial.horizontal.period-selector.width": {
+   "value": 100
+  },
+  "md.comp.time-pickers.inline.period-selector.selected.shape": {
+   "reference": "md.sys.shape.corner.medium",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 12,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.inline.period-selector.width": {
+   "value": 40
+  },
+  "md.comp.time-pickers.modal.period-selector.width": {
+   "value": 56
+  },
+  "md.comp.time-pickers.modal.period-selector.selected.shape": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.modal.period-selector.unselected.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.time-pickers.modal.period-selector.selected.state-layer.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-pickers.modal.period-selector.unselected.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-pickers.period-selector.selected.label-text.type": {
+   "reference": "md.sys.typescale.emphasized.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.period-selector.unselected.label-text.type": {
+   "reference": "md.sys.typescale.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.period-selector.selected.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.time-pickers.period-selector.unselected.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-pickers.period-selector.selected.container.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.comp.time-pickers.period-selector.unselected.container.color": {
+   "reference": "md.sys.color.surface-container-lowest",
+   "value": "#ffffff",
+   "dark": "#0f0d13"
+  },
+  "md.comp.time-pickers.separator.label-text.type": {
+   "reference": "md.sys.typescale.emphasized.display-large",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 57,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": -0.25,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 64,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.separator.width": {
+   "value": 16
+  },
+  "md.comp.time-pickers.separator.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.time-pickers.modal.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 28,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.time-pickers.modal.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.comp.time-pickers.inline.gap.periods-input-toggle": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.time-pickers.gap.actions": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.time-pickers.dial.horizontal.period-selector.gap": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.time-pickers.period-selector.gap": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.time-pickers.dial.horizontal.gap.fields-periods": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.time-pickers.gap.fields-periods": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.time-pickers.dial.horizontal.gap.horizontal": {
+   "value": 52
+  },
+  "md.comp.time-pickers.dial.horizontal.gap.vertical": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.time-pickers.dial.gap.vertical": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  },
+  "md.comp.time-pickers.dial.horizontal.padding.vertical": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.time-pickers.dial.horizontal.padding.horizontal": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.time-pickers.padding.vertical": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  },
+  "md.comp.time-pickers.padding.horizontal": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  }
+ }
+}

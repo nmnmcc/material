@@ -1,0 +1,480 @@
+/*
+ * Chips — https://m3.material.io/components/chips/specs
+ * Parts: md-chip, md-chip__outline, __leading, __label, __trailing, __check,
+ *   __primary, __remove, __avatar, __avatar-check, md-chip-set
+ * State: aria-pressed / data-selected, :disabled / data-disabled, data-dragged
+ */
+
+/* ---------- Container ---------- */
+/* Filter and input chips are Expressive unless --baseline; assist and
+ * suggestion chips only exist in the baseline style. */
+.md-chip {
+  --_container-color: transparent;
+  --_outline-color: var(--md-sys-color-outline-variant);
+  --_label-color: var(--md-sys-color-on-surface-variant);
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_trailing-color: var(--md-sys-color-on-surface-variant);
+  --_check-color: var(--md-sys-color-on-secondary-container);
+  --_shape: var(--md-sys-shape-corner-medium);
+  --_gap: 4px;
+  --_disabled-container: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  --_disabled-content: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_elevation: var(--md-sys-elevation-level0);
+  --_elevation-hover: var(--_elevation);
+  --_dragged-base: var(--md-sys-color-surface);
+  --_dragged-layer: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface-variant);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-inline-size: 100%;
+  /* 32dp, taller only when enlarged text needs it. */
+  min-block-size: 32px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--_shape);
+  background-color: var(--_container-color);
+  box-shadow: var(--_elevation);
+  color: var(--_label-color);
+  --md-icon-size: 18px;
+  --md-icon-optical-size: 20;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* A selected chip is a pill: half its height, as a length that can animate. */
+.md-chip[data-selected] {
+  --_shape: calc(0.5lh + 6px);
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_outline-color: transparent;
+  --_label-color: var(--md-sys-color-on-secondary-container);
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_trailing-color: var(--md-sys-color-on-secondary-container);
+  --_dragged-base: var(--md-sys-color-secondary-container);
+  --_dragged-layer: var(--md-sys-color-on-secondary-container);
+  --md-ripple-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-chip:is(.md-chip--assist, .md-chip--suggestion, .md-chip--baseline) {
+  --_shape: var(--md-sys-shape-corner-small);
+  --_gap: 8px;
+  --_disabled-container: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+}
+
+/* A flat selected chip lifts while hovered. Unselected ones stay flat, as the
+ * spec's state diagrams show. */
+.md-chip:is(.md-chip--filter, .md-chip--input:not(.md-chip--baseline))[data-selected] {
+  --_elevation-hover: var(--md-sys-elevation-level1);
+}
+
+/* People chips stay fully rounded. */
+.md-chip.md-chip--leading-avatar {
+  --_shape: calc(0.5lh + 6px);
+}
+
+/* The outline is a layer of its own, so it takes no room from the content. */
+.md-chip > .md-chip__outline {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 1px solid var(--_outline-color);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-chip__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-chip__icon {
+  color: var(--_icon-color);
+  transition: color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Leading and trailing slots ---------- */
+/* An empty slot is 8dp, which makes the 16dp padding beside a bare label. */
+.md-chip__leading,
+.md-chip__trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 8px;
+  block-size: 18px;
+}
+
+.md-chip__trailing .md-chip__icon {
+  color: var(--_trailing-color);
+}
+
+.md-chip--with-leading .md-chip__leading,
+.md-chip--filter[data-selected] .md-chip__leading {
+  inline-size: 18px;
+  margin-inline-end: var(--_gap);
+}
+
+.md-chip--with-trailing .md-chip__trailing {
+  inline-size: 18px;
+  margin-inline-start: var(--_gap);
+}
+
+.md-chip--filter .md-chip__leading {
+  transition:
+    inline-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    margin var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-chip__leading > * {
+  position: absolute;
+}
+
+.md-chip__image {
+  inline-size: 18px;
+  block-size: 18px;
+  object-fit: cover;
+}
+
+.md-chip__image--favicon {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* ---------- Checkmark ---------- */
+.md-chip--filter .md-chip__icon,
+.md-chip__check {
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-chip__check {
+  color: var(--_check-color);
+  opacity: 0;
+  scale: 0;
+}
+
+.md-chip--filter[data-selected] .md-chip__check {
+  opacity: 1;
+  scale: 1;
+}
+
+.md-chip--filter[data-selected] .md-chip__leading .md-chip__icon {
+  opacity: 0;
+  scale: 0;
+}
+
+/* Where the checkmark and the icon swap places, the leaving one fades out
+ * before the arriving one fades in, so the two glyphs don't overlap. */
+.md-chip--filter.md-chip--with-leading:not([data-selected]) .md-chip__check,
+.md-chip--filter[data-selected] .md-chip__leading .md-chip__icon {
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-duration-short1) linear,
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-chip--filter.md-chip--with-leading[data-selected] .md-chip__check,
+.md-chip--filter:not([data-selected]) .md-chip__leading .md-chip__icon {
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-duration-short2) linear var(--md-sys-motion-duration-short1),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Kinds ---------- */
+.md-chip--assist {
+  --_label-color: var(--md-sys-color-on-surface);
+  --_icon-color: var(--md-sys-color-primary);
+  --_dragged-layer: var(--md-sys-color-on-surface);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+}
+
+.md-chip:is(.md-chip--suggestion, .md-chip--filter.md-chip--baseline):not([data-selected]) {
+  --_icon-color: var(--md-sys-color-primary);
+}
+
+.md-chip--input.md-chip--baseline[data-selected] {
+  --_icon-color: var(--md-sys-color-primary);
+}
+
+/* The Expressive selected input chip fills its icon. */
+.md-chip--input:not(.md-chip--baseline)[data-selected] .md-chip__leading {
+  --md-icon-fill: 1;
+}
+
+.md-chip.md-chip.md-chip--elevated {
+  --_outline-color: transparent;
+  --_elevation: var(--md-sys-elevation-level1);
+  --_elevation-hover: var(--md-sys-elevation-level2);
+  --_dragged-base: var(--md-sys-color-surface-container-low);
+}
+
+.md-chip.md-chip--elevated:not([data-selected]) {
+  --_container-color: var(--md-sys-color-surface-container-low);
+}
+
+.md-chip.md-chip--elevated[data-selected] {
+  --_dragged-base: var(--md-sys-color-secondary-container);
+}
+
+/* ---------- Input chips ---------- */
+.md-chip--input {
+  position: relative;
+  padding: 0;
+}
+
+.md-chip--removable {
+  min-inline-size: 88px;
+}
+
+.md-chip__primary {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  /* Centres the content of a chip stretched to its minimum width. */
+  justify-content: center;
+  gap: var(--_gap);
+  align-self: stretch;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* The primary action's state layer covers the whole chip. */
+.md-chip--input > .md-chip__primary.md-interactive {
+  position: static;
+}
+
+.md-chip--leading-icon .md-chip__primary {
+  padding-inline-start: 8px;
+}
+
+.md-chip--leading-avatar .md-chip__primary {
+  padding-inline-start: 4px;
+}
+
+.md-chip--removable .md-chip__primary {
+  padding-inline-end: 0;
+}
+
+.md-chip--input .md-chip__leading {
+  position: relative;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+}
+
+.md-chip--input .md-chip__leading > :is(.md-chip__icon, .md-chip__avatar) {
+  position: static;
+}
+
+.md-chip__avatar,
+.md-chip__avatar-check {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.md-chip__avatar {
+  object-fit: cover;
+}
+
+.md-chip__avatar-check {
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--md-sys-color-on-secondary-container);
+  color: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* The disc fades over the avatar as a whole; only its checkmark grows. */
+.md-chip__avatar-check > .md-icon {
+  scale: 0.6;
+  transition: scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-chip--input[data-selected] .md-chip__avatar-check {
+  opacity: 1;
+}
+
+.md-chip--input[data-selected] .md-chip__avatar-check > .md-icon {
+  scale: 1;
+}
+
+/* A 24dp circle around the 18dp icon: the icon sits one gap after the label
+ * and 8dp from the end. */
+.md-chip__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block: 0;
+  margin-inline: calc(var(--_gap) - 3px) 5px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: inherit;
+  --md-ripple-color: var(--_trailing-color);
+  --md-focus-ring-offset: 0px;
+}
+
+.md-chip__remove .md-chip__icon {
+  color: var(--_trailing-color);
+}
+
+.md-chip__remove > .md-touch-target {
+  width: 34px;
+  height: 48px;
+}
+
+/* The focus indicator of the primary action goes around the whole chip. */
+.md-chip__primary:focus-visible {
+  outline: none;
+  animation: none;
+}
+
+.md-chip--input:has(> .md-chip__primary:focus-visible) {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: 2px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* ---------- States ---------- */
+@media (hover: hover) {
+  .md-chip.md-interactive:hover:not(:disabled, [aria-disabled="true"]),
+  .md-chip--input:not([data-disabled]):has(> .md-chip__primary:hover) {
+    box-shadow: var(--_elevation-hover);
+  }
+}
+
+.md-chip.md-interactive:active:not(:disabled, [aria-disabled="true"]),
+.md-chip--input:not([data-disabled]):has(> .md-chip__primary:active) {
+  box-shadow: var(--_elevation);
+}
+
+/* Expressive chips square up while pressed. */
+.md-chip:is(.md-chip--filter, .md-chip--input):not(.md-chip--baseline).md-interactive:active:not(:disabled),
+.md-chip--input:not(.md-chip--baseline, [data-disabled]):has(> .md-chip__primary:active) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+/* Baseline flat chips darken their outline while focused. */
+.md-chip--assist:not(.md-chip--elevated):focus-visible {
+  --_outline-color: var(--md-sys-color-on-surface);
+}
+
+.md-chip:is(.md-chip--suggestion, .md-chip--baseline):not(.md-chip--elevated, [data-selected]):is(
+    :focus-visible,
+    :has(> .md-chip__primary:focus-visible)
+  ) {
+  --_outline-color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-chip:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  --_outline-color: var(--_disabled-container);
+  --_label-color: var(--_disabled-content);
+  --_icon-color: var(--_disabled-content);
+  --_trailing-color: var(--_disabled-content);
+  --_check-color: var(--_disabled-content);
+  box-shadow: none;
+}
+
+.md-chip:is(.md-chip--elevated, [data-selected]):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  --_container-color: var(--_disabled-container);
+  --_outline-color: transparent;
+}
+
+.md-chip:is(:disabled, [aria-disabled="true"], [data-disabled])
+  :is(.md-chip__image, .md-chip__avatar, .md-chip__avatar-check) {
+  opacity: 0.38;
+}
+
+/* ---------- Dragged ---------- */
+/* Opaque because it floats over other content: the state layer is mixed into
+ * the container, under the label. */
+.md-chip.md-chip.md-chip[data-dragged]:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+  --_container-color: color-mix(
+    in srgb,
+    var(--_dragged-layer) calc(var(--md-sys-state-dragged-state-layer-opacity) * 100%),
+    var(--_dragged-base)
+  );
+  box-shadow: var(--md-sys-elevation-level4);
+  cursor: grabbing;
+}
+
+/* The dragged layer stands in for the hover layer. */
+.md-chip[data-dragged] .md-ripple::before {
+  opacity: 0;
+}
+
+/* ---------- Chip sets ---------- */
+.md-chip-set {
+  display: flex;
+  align-items: center;
+  gap: 16px 8px;
+  padding-block: 8px;
+}
+
+.md-chip-set__radios {
+  display: contents;
+}
+
+.md-chip-set--wrap {
+  flex-wrap: wrap;
+}
+
+.md-chip-set--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.md-chip-set--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .md-chip {
+    --_outline-color: CanvasText;
+  }
+  .md-chip[data-selected] {
+    --_outline-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .md-chip:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    --_outline-color: GrayText;
+    color: GrayText;
+  }
+}

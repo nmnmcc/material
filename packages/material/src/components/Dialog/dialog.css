@@ -1,0 +1,422 @@
+/*
+ * Dialog — https://m3.material.io/components/dialogs/specs
+ * Parts: md-dialog, md-dialog__{scrim,viewport,header,icon,headline,supporting-text,body,scroller,
+ *   sentinel,actions,top-bar,close,top-bar-actions}
+ * State: data-starting-style, data-ending-style, data-overflow-top, data-overflow-bottom
+ */
+.md-dialog-host {
+  display: contents;
+}
+
+/* ---------- Scrim ---------- */
+.md-dialog__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-dialog__scrim[data-starting-style],
+.md-dialog__scrim[data-ending-style] {
+  opacity: 0;
+}
+
+.md-dialog__scrim[data-ending-style] {
+  transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Viewport ---------- */
+.md-dialog__viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* ---------- Container ---------- */
+.md-dialog {
+  --_radius: var(--md-sys-shape-corner-extra-large);
+  --_padding: 24px;
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  max-width: min(560px, 100%);
+  max-height: min(560px, 100%);
+  width: max-content;
+  color: var(--md-sys-color-on-surface-variant);
+  outline: none;
+  /* Cuts the content at the growing container's bottom edge, clear of its shadow. */
+  clip-path: inset(-48px -48px -16px -48px);
+  transition:
+    clip-path var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* The surface is its own layer: it grows while the content holds still. */
+.md-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--_radius);
+  background-color: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level3);
+  transition: bottom var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+/*
+ * Enter: grows from 35% of its height and drops 50dp into place while fading in.
+ * The specs give no motion values; these are material-web's, on the M3 springs.
+ */
+.md-dialog[data-starting-style],
+.md-dialog[data-ending-style] {
+  clip-path: inset(-48px -48px 65% -48px);
+  translate: 0 -50px;
+  opacity: 0;
+}
+
+.md-dialog:is([data-starting-style], [data-ending-style])::before {
+  bottom: 65%;
+}
+
+.md-dialog[data-ending-style] {
+  transition:
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-dialog[data-ending-style]::before {
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial);
+}
+
+/* The content fades in after the container starts to grow, and out first. */
+.md-dialog > * {
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects)
+    var(--md-sys-motion-duration-short2);
+}
+
+.md-dialog:is([data-starting-style], [data-ending-style]) > * {
+  opacity: 0;
+}
+
+.md-dialog[data-ending-style] > * {
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* Actions ride the bottom edge of the growing container. */
+.md-dialog--basic > .md-dialog__actions {
+  transition:
+    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects)
+      var(--md-sys-motion-duration-short2);
+}
+
+.md-dialog--basic:is([data-starting-style], [data-ending-style]) > .md-dialog__actions {
+  translate: 0 calc(var(--_dialog-height, 0px) * -0.65);
+}
+
+.md-dialog--basic[data-ending-style] > .md-dialog__actions {
+  transition:
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Header ---------- */
+.md-dialog__header {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 16px;
+  padding: var(--_padding) var(--_padding) 0;
+}
+
+.md-dialog__header:empty {
+  display: none;
+}
+
+.md-dialog__icon {
+  --md-icon-size: 24px;
+  align-self: center;
+  color: var(--md-sys-color-secondary);
+}
+
+.md-dialog__headline {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  overflow-wrap: anywhere;
+}
+
+.md-dialog--hero .md-dialog__headline {
+  text-align: center;
+}
+
+.md-dialog__supporting-text {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* ---------- Body ---------- */
+.md-dialog__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: var(--_padding);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* No content: the body takes no room. */
+.md-dialog__body:not(:has(> .md-dialog__scroller > :not(.md-dialog__sentinel))) {
+  display: none;
+}
+
+/* A body that reaches a rounded corner clips its rows to it. */
+.md-dialog--basic > .md-dialog__header:empty + .md-dialog__body {
+  overflow: hidden;
+  padding-top: var(--_padding);
+  border-start-start-radius: var(--_radius);
+  border-start-end-radius: var(--_radius);
+}
+
+.md-dialog--basic > .md-dialog__body:has(+ .md-dialog__actions:empty) {
+  overflow: hidden;
+  border-end-start-radius: var(--_radius);
+  border-end-end-radius: var(--_radius);
+}
+
+.md-dialog__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--_padding);
+}
+
+.md-dialog--flush .md-dialog__scroller {
+  padding-inline: 0;
+}
+
+/* A baseline list paints a surface; in a dialog it shows the dialog's container. */
+.md-dialog__scroller > .md-list--baseline {
+  background-color: transparent;
+}
+
+.md-dialog__sentinel {
+  display: block;
+  height: 1px;
+}
+
+.md-dialog__sentinel:first-child {
+  margin-bottom: -1px;
+}
+
+.md-dialog__sentinel:last-child {
+  margin-top: -1px;
+}
+
+/* ---------- Dividers: shown while content is hidden past an edge ---------- */
+.md-dialog__body::before,
+.md-dialog__body::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--md-sys-color-outline);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-dialog__body::before {
+  top: var(--_padding);
+}
+
+.md-dialog__body::after {
+  bottom: 0;
+}
+
+.md-dialog__body[data-overflow-top]::before,
+.md-dialog__body[data-overflow-bottom]::after {
+  opacity: 1;
+}
+
+/* ---------- Actions ---------- */
+.md-dialog__actions {
+  display: flex;
+  flex: none;
+  /* Actions that don't fit stack with the confirming one, last in source, on top. */
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: var(--_padding);
+}
+
+.md-dialog__actions:empty {
+  display: none;
+}
+
+.md-dialog--basic > .md-dialog__body:has(+ .md-dialog__actions:empty),
+.md-dialog--basic
+  > .md-dialog__header:has(
+    + .md-dialog__body:not(:has(> .md-dialog__scroller > :not(.md-dialog__sentinel))) + .md-dialog__actions:empty
+  ) {
+  padding-bottom: var(--_padding);
+}
+
+/* ---------- Full screen ---------- */
+.md-dialog-portal:has(.md-dialog--full-screen) .md-dialog__viewport {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+  place-items: stretch center;
+}
+
+.md-dialog--full-screen {
+  --_radius: var(--md-sys-shape-corner-none);
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  max-height: none;
+  min-width: 0;
+  clip-path: none;
+  transition:
+    translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-dialog--full-screen::before {
+  background-color: var(--md-sys-color-surface);
+  box-shadow: none;
+  transition: none;
+}
+
+/* It rises into place as it fades in. */
+.md-dialog--full-screen:is([data-starting-style], [data-ending-style]) {
+  clip-path: none;
+  translate: 0 56px;
+  opacity: 0;
+}
+
+.md-dialog--full-screen:is([data-starting-style], [data-ending-style])::before {
+  bottom: 0;
+}
+
+.md-dialog--full-screen[data-ending-style] {
+  transition:
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-dialog--full-screen > * {
+  transition: none;
+}
+
+.md-dialog--full-screen:is([data-starting-style], [data-ending-style]) > * {
+  opacity: 1;
+}
+
+/* Close glyph 24dp from the start edge, headline 8dp after it, action 24dp from the end. */
+.md-dialog__top-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 56px;
+  padding-inline: 12px 24px;
+  background-color: var(--md-sys-color-surface);
+  transition:
+    background-color var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-dialog--full-screen:has(> .md-dialog__body[data-overflow-top]) > .md-dialog__top-bar {
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.md-dialog__top-bar .md-dialog__headline {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+
+.md-dialog__top-bar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+}
+
+.md-dialog__top-bar > .md-dialog__close {
+  flex: none;
+  margin-inline: 4px 0;
+  color: var(--md-sys-color-on-surface);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+}
+
+.md-dialog--full-screen .md-dialog__body {
+  padding-top: 0;
+}
+
+/* The top bar's colour and shadow mark scrolled content: no dividers. */
+.md-dialog--full-screen .md-dialog__body::before,
+.md-dialog--full-screen .md-dialog__body::after {
+  display: none;
+}
+
+.md-dialog--full-screen .md-dialog__scroller {
+  padding-bottom: var(--_padding);
+}
+
+.md-dialog--full-screen .md-dialog__supporting-text {
+  margin-block: 0 16px;
+}
+
+/* ---------- Accessibility ---------- */
+@media (forced-colors: active) {
+  .md-dialog::before {
+    border: 1px solid CanvasText;
+  }
+  .md-dialog__body::before,
+  .md-dialog__body::after {
+    background-color: CanvasText;
+  }
+}

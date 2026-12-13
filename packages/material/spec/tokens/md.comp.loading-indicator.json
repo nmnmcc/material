@@ -1,0 +1,58 @@
+{
+ "name": "Loading indicator",
+ "tokens": {
+  "md.comp.loading-indicator.active-indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.loading-indicator.active-indicator.size": {
+   "value": 38
+  },
+  "md.comp.loading-indicator.container.height": {
+   "value": 48
+  },
+  "md.comp.loading-indicator.container.width": {
+   "value": 48
+  },
+  "md.comp.loading-indicator.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.loading-indicator.contained.container.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.comp.loading-indicator.contained.active-indicator.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.loading-indicator.container.color": {
+   "reference": "md.sys.color.secondary-container",
+   "value": "#e8def8",
+   "mediumContrast": "#625b71",
+   "highContrast": "#4a4458",
+   "dark": "#4a4458",
+   "darkMediumContrast": "#958da5",
+   "darkHighContrast": "#ccc2dc"
+  }
+ }
+}

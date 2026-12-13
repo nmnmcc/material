@@ -1,0 +1,171 @@
+{
+ "name": "Extended FAB - Color - Tonal primary",
+ "tokens": {
+  "md.comp.extended-fab.primary-container.container.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "mediumContrast": "#6750a4",
+   "highContrast": "#4f378b",
+   "dark": "#4f378b",
+   "darkMediumContrast": "#9a82db",
+   "darkHighContrast": "#d0bcff"
+  },
+  "md.comp.extended-fab.primary-container.container.shadow-color": {
+   "reference": "md.sys.color.shadow",
+   "value": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.icon.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.hovered.state-layer.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.hovered.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.hovered.icon.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.hovered.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.extended-fab.primary-container.hovered.container.elevation": {
+   "reference": "md.sys.elevation.level4",
+   "value": {
+    "elevation": {
+     "value": 8,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.extended-fab.primary-container.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.extended-fab.primary-container.pressed.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.extended-fab.primary-container.pressed.state-layer.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.extended-fab.primary-container.pressed.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.pressed.icon.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.focused.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.extended-fab.primary-container.focused.state-layer.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.focused.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.extended-fab.primary-container.focused.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.extended-fab.primary-container.focused.icon.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "mediumContrast": "#ffffff",
+   "highContrast": "#ffffff",
+   "dark": "#eaddff",
+   "darkMediumContrast": "#000000",
+   "darkHighContrast": "#000000"
+  }
+ }
+}

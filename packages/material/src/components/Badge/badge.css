@@ -1,0 +1,69 @@
+/*
+ * Badge — https://m3.material.io/components/badges/specs
+ * Parts: .md-badge, --small, --large, .md-badge-anchor
+ * State: none
+ */
+
+/* ---------- Badge ---------- */
+.md-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+  vertical-align: middle;
+}
+
+.md-badge--small {
+  width: 6px;
+  height: 6px;
+}
+
+.md-badge--large {
+  height: 16px;
+  min-width: 16px;
+  max-width: 34px;
+  padding-inline: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  /* "999+" keeps its order in right-to-left text. */
+  unicode-bidi: plaintext;
+}
+
+/* ---------- Placement on an icon ----------
+ * From the icon's upper trailing corner to the badge's lower leading one:
+ * 6 × 6dp (small), 14dp down and 12dp in (large). */
+.md-badge-anchor {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.md-badge-anchor > .md-badge {
+  position: absolute;
+  pointer-events: none;
+}
+
+.md-badge-anchor > .md-badge--small {
+  top: 0;
+  inset-inline-start: calc(100% - 6px);
+}
+
+.md-badge-anchor > .md-badge--large {
+  top: -2px;
+  inset-inline-start: 50%;
+}
+
+@media (forced-colors: active) {
+  .md-badge {
+    outline: 1px solid CanvasText;
+  }
+}

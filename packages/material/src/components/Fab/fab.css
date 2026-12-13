@@ -1,0 +1,176 @@
+/*
+ * FAB and extended FAB — https://m3.material.io/components/floating-action-button/specs
+ * Parts: .md-fab, __icon, __label-box, __label
+ * State: data-collapsed
+ */
+.md-fab {
+  --_size: 56px;
+  --_padding: 16px;
+  --_collapsed-padding: 16px;
+  --_gap: 8px;
+  --_icon-size: 24px;
+  --_radius: var(--md-sys-shape-corner-large);
+  --_container-color: var(--md-sys-color-primary-container);
+  --_content-color: var(--md-sys-color-on-primary-container);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--_radius);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  box-shadow: var(--md-sys-elevation-level3);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: 24;
+  vertical-align: middle;
+  transition:
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Sizes ---------- */
+.md-fab--xs {
+  --_size: 40px;
+  --_radius: var(--md-sys-shape-corner-medium);
+}
+
+.md-fab--m {
+  --_size: 80px;
+  --_padding: 26px;
+  --_collapsed-padding: 26px;
+  --_gap: 12px;
+  --_icon-size: 28px;
+  --_radius: var(--md-sys-shape-corner-large-increased);
+  --md-icon-optical-size: 28;
+}
+
+.md-fab--l {
+  --_size: 96px;
+  --_padding: 28px;
+  /* A 36dp icon in a 96dp FAB. */
+  --_collapsed-padding: 30px;
+  --_gap: 16px;
+  --_icon-size: 36px;
+  --_radius: var(--md-sys-shape-corner-extra-large);
+  --md-icon-optical-size: 36;
+}
+
+/* ---------- Colors ---------- */
+.md-fab--secondary-container {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+}
+.md-fab--tertiary-container {
+  --_container-color: var(--md-sys-color-tertiary-container);
+  --_content-color: var(--md-sys-color-on-tertiary-container);
+}
+.md-fab--primary {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+.md-fab--secondary {
+  --_container-color: var(--md-sys-color-secondary);
+  --_content-color: var(--md-sys-color-on-secondary);
+}
+.md-fab--tertiary {
+  --_container-color: var(--md-sys-color-tertiary);
+  --_content-color: var(--md-sys-color-on-tertiary);
+}
+
+.md-fab--surface {
+  --_container-color: var(--md-sys-color-surface-container-high);
+  --_content-color: var(--md-sys-color-primary);
+}
+
+/* ---------- Elevation: level 3, level 4 while hovered ---------- */
+@media (hover: hover) {
+  .md-fab:hover {
+    box-shadow: var(--md-sys-elevation-level4);
+  }
+}
+.md-fab:focus-visible,
+.md-fab:active {
+  box-shadow: var(--md-sys-elevation-level3);
+}
+
+/* ---------- Extended FAB ----------
+ * The label sits in a one-column grid whose track goes from 1fr to 0fr to
+ * collapse: its width follows the spring without measuring the text. The
+ * gap and the padding follow it, so the collapsed box is the FAB's.
+ */
+.md-fab--extended {
+  width: auto;
+  min-width: var(--_size);
+  padding-inline: var(--_padding);
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  white-space: nowrap;
+  transition:
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    padding var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-fab--extended.md-fab--m {
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+
+.md-fab--extended.md-fab--l {
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+
+.md-fab__label-box {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-fab__icon + .md-fab__label-box {
+  margin-inline-start: var(--_gap);
+}
+
+.md-fab__label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.md-fab--extended[data-collapsed] {
+  padding-inline: var(--_collapsed-padding);
+}
+
+.md-fab--extended[data-collapsed] .md-fab__label-box {
+  grid-template-columns: 0fr;
+  margin-inline-start: 0;
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  .md-fab {
+    border: 1px solid ButtonText;
+  }
+}

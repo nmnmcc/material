@@ -1,0 +1,96 @@
+{
+ "name": "App bar - Size - Small",
+ "tokens": {
+  "md.comp.app-bar.small.search.label-text.font": {
+   "reference": "md.sys.typescale.body-large",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.app-bar.small.search.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.app-bar.small.search.container.height": {
+   "value": 56
+  },
+  "md.comp.app-bar.small.icon.size": {
+   "value": 24
+  },
+  "md.comp.app-bar.small.container.height": {
+   "value": 64
+  },
+  "md.comp.app-bar.small.title.font": {
+   "reference": "md.sys.typescale.title-large",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 22,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 28,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.app-bar.small.subtitle.font": {
+   "reference": "md.sys.typescale.label-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  }
+ }
+}

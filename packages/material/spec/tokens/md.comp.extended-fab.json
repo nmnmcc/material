@@ -1,0 +1,60 @@
+{
+ "name": "Extended FAB - Size - Baseline",
+ "tokens": {
+  "md.comp.extended-fab.container.height": {
+   "value": 56
+  },
+  "md.comp.extended-fab.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.extended-fab.icon-label-space": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  },
+  "md.comp.extended-fab.trailing-space": {
+   "reference": "md.sys.measurement.space250",
+   "value": 20
+  },
+  "md.comp.extended-fab.label-text": {
+   "reference": "md.sys.typescale.label-large",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.1,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.extended-fab.icon.size": {
+   "value": 24
+  },
+  "md.comp.extended-fab.container.shape": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  }
+ }
+}

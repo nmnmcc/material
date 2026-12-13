@@ -1,0 +1,347 @@
+/*
+ * Switch — https://m3.material.io/components/switch/specs
+ * Parts: md-switch, md-switch__handle-container, __handle, __icon,
+ *   md-switch-field
+ * State: data-checked, data-travel, data-dragging, :disabled, aria-readonly
+ */
+
+.md-switch {
+  --_track-color: var(--md-sys-color-surface-container-highest);
+  --_outline-color: var(--md-sys-color-outline);
+  --_handle-color: var(--md-sys-color-outline);
+  --_icon-color: var(--md-sys-color-surface-container-highest);
+  /* The handle's diameter in dp, unitless to scale the 28dp disc. */
+  --_handle-size: 16;
+  /* Where the 40dp handle box starts: centred 16dp from the track's start. */
+  --_handle-start: -4px;
+  /* M3's emphasized easing as measured from the spec's video; the system
+   * token only approximates its two curves. */
+  --_travel-easing: linear(
+    0,
+    0.013 4%,
+    0.056 8%,
+    0.146 12%,
+    0.341 16%,
+    0.52 18%,
+    0.636 20%,
+    0.754 24%,
+    0.818 28%,
+    0.86 32%,
+    0.89 36%,
+    0.922 42%,
+    0.951 50%,
+    0.973 60%,
+    0.989 72%,
+    0.998 86%,
+    1
+  );
+  --md-ripple-color: var(--md-sys-color-on-surface);
+
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_track-color);
+  box-shadow: inset 0 0 0 2px var(--_outline-color);
+  color: inherit;
+  vertical-align: middle;
+  /* A horizontal drag moves the handle; a vertical one still scrolls. */
+  touch-action: pan-y;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-switch[data-checked] {
+  --_track-color: var(--md-sys-color-primary);
+  --_outline-color: var(--md-sys-color-primary);
+  --_handle-color: var(--md-sys-color-on-primary);
+  --_icon-color: var(--md-sys-color-primary);
+  --_handle-size: 24;
+  --_handle-start: 16px;
+  --md-ripple-color: var(--md-sys-color-primary);
+}
+
+.md-switch--icons-both {
+  --_handle-size: 24;
+}
+
+@media (hover: hover) {
+  .md-switch:hover:not(:disabled) {
+    --_handle-color: var(--md-sys-color-on-surface-variant);
+  }
+  .md-switch[data-checked]:hover:not(:disabled) {
+    --_handle-color: var(--md-sys-color-primary-container);
+  }
+  .md-switch:hover:not(:disabled) .md-switch__handle-container > .md-ripple::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.md-switch:is(:focus-visible, :active):not(:disabled) {
+  --_handle-color: var(--md-sys-color-on-surface-variant);
+}
+.md-switch[data-checked]:is(:focus-visible, :active):not(:disabled) {
+  --_handle-color: var(--md-sys-color-primary-container);
+}
+.md-switch:focus-visible .md-switch__handle-container > .md-ripple::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+.md-switch:active:not(:disabled, [aria-readonly="true"]),
+.md-switch[data-dragging] {
+  --_handle-size: 28;
+}
+
+/* The handle follows the pointer while dragged. */
+.md-switch[data-dragging] :is(.md-switch__handle-container, .md-touch-target) {
+  transition: none;
+}
+
+/* ---------- Disabled ---------- */
+.md-switch:disabled {
+  --_track-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 12%, transparent);
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_handle-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 38%, transparent);
+}
+.md-switch[data-checked]:disabled {
+  --_track-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_outline-color: transparent;
+  --_handle-color: var(--md-sys-color-surface);
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-switch:disabled .md-switch__handle::before {
+  box-shadow: none;
+}
+
+/* ---------- Handle ---------- */
+.md-switch > .md-switch__handle-container {
+  position: absolute;
+  top: -4px;
+  inset-inline-start: var(--_handle-start);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: inset-inline-start var(--md-sys-motion-duration-long2) var(--_travel-easing);
+}
+
+/* Stays over the track by moving against the handle box, on the same spring. */
+.md-switch__handle-container > .md-touch-target {
+  top: -4px;
+  inset-inline-start: calc(-1 * var(--_handle-start));
+  width: 52px;
+  height: 48px;
+  transform: none;
+  transition: inset-inline-start var(--md-sys-motion-duration-long2) var(--_travel-easing);
+}
+
+.md-switch__handle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* A scaled disc, not a resized box: width and height snap to pixels apart,
+ * which flattens a side of the circle while it resizes. */
+.md-switch__handle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_handle-color);
+  box-shadow: var(--md-sys-elevation-level1);
+  scale: calc(var(--_handle-size) / 28);
+  transition:
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-switch__icon {
+  position: absolute;
+  --md-icon-size: 16px;
+  --md-icon-optical-size: 20;
+  color: var(--_icon-color);
+  opacity: 0;
+  rotate: -45deg;
+  /* The leaving glyph fades before the arriving one shows, as in material-web. */
+  transition:
+    opacity var(--md-sys-motion-duration-short1) linear,
+    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-switch[data-checked] .md-switch__icon--selected,
+.md-switch:not([data-checked]) .md-switch__icon--unselected {
+  opacity: 1;
+  rotate: 0deg;
+  transition:
+    opacity var(--md-sys-motion-duration-short1) linear var(--md-sys-motion-duration-short1),
+    rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+/* ---------- Travel ---------- */
+/* The disc stretches into a capsule along the way and squashes across it,
+ * keyed to the frames of the spec's video (the 28dp box's px). Its colors
+ * turn late in the travel, as there. Two names, so each change restarts it. */
+.md-switch[data-travel="on"] .md-switch__handle::before {
+  animation: md-switch-travel-on var(--md-sys-motion-duration-long2) linear;
+}
+
+.md-switch[data-travel="off"] .md-switch__handle::before {
+  animation: md-switch-travel-off var(--md-sys-motion-duration-long2) linear;
+}
+
+.md-switch[data-travel],
+.md-switch[data-travel] .md-switch__handle::before {
+  transition-duration: var(--md-sys-motion-duration-short1);
+  transition-delay: var(--md-sys-motion-duration-short2);
+  transition-timing-function: linear;
+}
+
+/* The size still springs at once; only the color waits. */
+.md-switch[data-travel] .md-switch__handle::before {
+  transition-property: scale, background-color;
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-duration-short1);
+  transition-delay: 0ms, var(--md-sys-motion-duration-short2);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial), linear;
+}
+
+@keyframes md-switch-travel-on {
+  6.6% {
+    inset-block: 0.28px;
+    inset-inline: -0.56px;
+  }
+  13% {
+    inset-block: 1.12px;
+    inset-inline: -1.82px;
+  }
+  20% {
+    inset-block: 1.54px;
+    inset-inline: -2.24px;
+  }
+  27% {
+    inset-block: 0.7px;
+    inset-inline: -1.26px;
+  }
+  33% {
+    inset-block: 0.42px;
+    inset-inline: -0.84px;
+  }
+  40% {
+    inset-block: 0.28px;
+    inset-inline: -0.56px;
+  }
+  60% {
+    inset-block: 0.14px;
+    inset-inline: -0.28px;
+  }
+}
+
+@keyframes md-switch-travel-off {
+  6.6% {
+    inset-block: 0.28px;
+    inset-inline: -0.56px;
+  }
+  13% {
+    inset-block: 1.12px;
+    inset-inline: -1.82px;
+  }
+  20% {
+    inset-block: 1.54px;
+    inset-inline: -2.24px;
+  }
+  27% {
+    inset-block: 0.7px;
+    inset-inline: -1.26px;
+  }
+  33% {
+    inset-block: 0.42px;
+    inset-inline: -0.84px;
+  }
+  40% {
+    inset-block: 0.28px;
+    inset-inline: -0.56px;
+  }
+  60% {
+    inset-block: 0.14px;
+    inset-inline: -0.28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-switch > .md-switch__handle-container,
+  .md-switch__handle-container > .md-touch-target {
+    transition: none;
+  }
+  .md-switch[data-travel] .md-switch__handle::before {
+    animation: none;
+  }
+}
+
+/* ---------- Label ---------- */
+.md-switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-switch-field[data-disabled] {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+/* ---------- Forced colors ---------- */
+/* The outline is a box shadow and the handle a background, both lost unless
+ * the switch opts out. The id in `:not()` outranks the state rules. */
+@media (forced-colors: active) {
+  .md-switch:not(#_) {
+    forced-color-adjust: none;
+    --_track-color: Canvas;
+    --_outline-color: CanvasText;
+    --_handle-color: CanvasText;
+    --_icon-color: Canvas;
+    --md-ripple-color: CanvasText;
+    --md-focus-ring-color: CanvasText;
+  }
+  .md-switch[data-checked]:not(#_) {
+    --_track-color: Highlight;
+    --_outline-color: Highlight;
+    --_handle-color: HighlightText;
+    --_icon-color: Highlight;
+  }
+  .md-switch:disabled:not(#_) {
+    --_outline-color: GrayText;
+    --_handle-color: GrayText;
+  }
+  .md-switch[data-checked]:disabled:not(#_) {
+    --_track-color: GrayText;
+    --_handle-color: Canvas;
+    --_icon-color: GrayText;
+  }
+}

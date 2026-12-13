@@ -1,0 +1,142 @@
+/*
+ * Split button — https://m3.material.io/components/split-button/specs
+ * Parts: .md-split-button, __leading, __menu, __trailing, __chevron
+ * State: aria-expanded, :disabled, aria-disabled
+ */
+.md-split-button {
+  --_outer: 20px;
+  --_inner: var(--md-sys-shape-corner-extra-small);
+  --_inner-active: var(--md-sys-shape-corner-medium);
+  --_leading-start: 16px;
+  --_leading-end: 12px;
+  --_trailing-width: 48px;
+  --_chevron-size: 22px;
+  --_chevron-optical-size: 22;
+  /* The chevron sits left of centre while the trailing corners differ. */
+  --_chevron-offset: 1px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+/* The trigger and the popover's box: no part in layout. */
+.md-split-button__menu {
+  display: contents;
+}
+
+.md-split-button .md-split-button__leading,
+.md-split-button .md-split-button__trailing {
+  /* The leading corner pair is the outer one, the trailing pair the inner one. */
+  --_start: var(--_outer);
+  --_end: var(--_inner);
+  border-radius: 0;
+  border-start-start-radius: var(--_start);
+  border-end-start-radius: var(--_start);
+  border-start-end-radius: var(--_end);
+  border-end-end-radius: var(--_end);
+}
+
+.md-split-button .md-split-button__leading {
+  padding-inline: var(--_leading-start) var(--_leading-end);
+}
+
+.md-split-button .md-split-button__trailing {
+  --_start: var(--_inner);
+  --_end: var(--_outer);
+  width: var(--_trailing-width);
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+}
+
+/* Hovered and pressed, the inner corners grow. */
+@media (hover: hover) {
+  .md-split-button .md-split-button__leading:hover:not(:disabled, [aria-disabled="true"]) {
+    --_end: var(--_inner-active);
+  }
+  .md-split-button .md-split-button__trailing:hover:not(:disabled, [aria-disabled="true"]) {
+    --_start: var(--_inner-active);
+  }
+}
+.md-split-button .md-split-button__leading:active:not(:disabled, [aria-disabled="true"]) {
+  --_end: var(--_inner-active);
+}
+.md-split-button .md-split-button__trailing:active:not(:disabled, [aria-disabled="true"]) {
+  --_start: var(--_inner-active);
+}
+
+/* Open, the trailing button is round, hovered and pressed too: the doubled
+   class outranks the rules above. */
+.md-split-button.md-split-button .md-split-button__trailing[aria-expanded="true"] {
+  --_start: var(--_outer);
+  --_end: var(--_outer);
+}
+
+/* Open, the trailing state layer shows at 10%. */
+.md-split-button__trailing[aria-expanded="true"] > .md-ripple::before {
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+
+.md-split-button__chevron {
+  --md-icon-size: var(--_chevron-size);
+  --md-icon-optical-size: var(--_chevron-optical-size);
+  translate: calc(-1 * var(--_chevron-offset)) 0;
+  rotate: 0deg;
+  transition:
+    translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    rotate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+.md-split-button__chevron:dir(rtl) {
+  translate: var(--_chevron-offset) 0;
+}
+
+/* Open, the chevron centres and turns over to point up. */
+.md-split-button__trailing[aria-expanded="true"] > .md-split-button__chevron {
+  translate: 0 0;
+  rotate: 180deg;
+}
+
+/* ---------- Sizes ---------- */
+.md-split-button--xs {
+  --_outer: 16px;
+  --_inner-active: var(--md-sys-shape-corner-small);
+  --_leading-start: 12px;
+  --_leading-end: 10px;
+}
+
+.md-split-button--m {
+  --_outer: 28px;
+  --_leading-start: 24px;
+  --_leading-end: 24px;
+  --_trailing-width: 56px;
+  --_chevron-size: 26px;
+  --_chevron-optical-size: 26;
+  --_chevron-offset: 2px;
+}
+
+.md-split-button--l {
+  --_outer: 48px;
+  --_inner: var(--md-sys-shape-corner-small);
+  --_inner-active: var(--md-sys-shape-corner-large-increased);
+  --_leading-start: 48px;
+  --_leading-end: 48px;
+  --_trailing-width: 96px;
+  --_chevron-size: 38px;
+  --_chevron-optical-size: 38;
+  --_chevron-offset: 3px;
+}
+
+.md-split-button--xl {
+  --_outer: 68px;
+  --_inner: var(--md-sys-shape-corner-medium);
+  --_inner-active: var(--md-sys-shape-corner-large-increased);
+  --_leading-start: 64px;
+  --_leading-end: 64px;
+  --_trailing-width: 136px;
+  --_chevron-size: 50px;
+  --_chevron-optical-size: 48;
+  --_chevron-offset: 6px;
+}

@@ -1,0 +1,11 @@
+/*
+ * Theme — https://m3.material.io/styles/color/roles
+ * Parts: .md-theme (drawn by Theme.ts)
+ */
+.md-theme {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

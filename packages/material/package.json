@@ -1,0 +1,146 @@
+{
+  "name": "@nmnmcc/material",
+  "version": "0.1.0",
+  "description": "Material Design 3 (Expressive) for Effect UI",
+  "keywords": [
+    "components",
+    "design-system",
+    "effect",
+    "effect-ui",
+    "material",
+    "material-3",
+    "material-design",
+    "material-you"
+  ],
+  "homepage": "https://nmnmcc.github.io/material/",
+  "bugs": {
+    "url": "https://github.com/nmnmcc/material/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nmnmcc/material.git",
+    "directory": "packages/material"
+  },
+  "files": [
+    "dist",
+    "src",
+    "spec",
+    "docs/index.md",
+    "docs/guides",
+    "docs/components",
+    "docs/examples",
+    "docs/demos",
+    "docs/api/modules",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./fonts.css": "./src/styles/fonts.css",
+    "./Color": "./src/Color.ts",
+    "./Elevation": "./src/Elevation.ts",
+    "./Icon": "./src/Icon.ts",
+    "./Motion": "./src/Motion.ts",
+    "./Ripple": "./src/Ripple.ts",
+    "./Shape": "./src/Shape.ts",
+    "./Testing": "./src/Testing.ts",
+    "./Theme": "./src/Theme.ts",
+    "./Typography": "./src/Typography.ts",
+    "./spec/*": "./spec/*",
+    "./package.json": "./package.json",
+    "./*": "./src/components/*/*.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles/index.css",
+      "./fonts.css": "./dist/styles/fonts.css",
+      "./Color": {
+        "types": "./dist/Color.d.ts",
+        "default": "./dist/Color.js"
+      },
+      "./Elevation": {
+        "types": "./dist/Elevation.d.ts",
+        "default": "./dist/Elevation.js"
+      },
+      "./Icon": {
+        "types": "./dist/Icon.d.ts",
+        "default": "./dist/Icon.js"
+      },
+      "./Motion": {
+        "types": "./dist/Motion.d.ts",
+        "default": "./dist/Motion.js"
+      },
+      "./Ripple": {
+        "types": "./dist/Ripple.d.ts",
+        "default": "./dist/Ripple.js"
+      },
+      "./Shape": {
+        "types": "./dist/Shape.d.ts",
+        "default": "./dist/Shape.js"
+      },
+      "./Testing": {
+        "types": "./dist/Testing.d.ts",
+        "default": "./dist/Testing.js"
+      },
+      "./Theme": {
+        "types": "./dist/Theme.d.ts",
+        "default": "./dist/Theme.js"
+      },
+      "./Typography": {
+        "types": "./dist/Typography.d.ts",
+        "default": "./dist/Typography.js"
+      },
+      "./spec/*": "./spec/*",
+      "./package.json": "./package.json",
+      "./*": {
+        "types": "./dist/components/*/*.d.ts",
+        "default": "./dist/components/*/*.js"
+      }
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown && pnpm docs:build",
+    "docgen": "docgen && node scripts/api-links.ts",
+    "docs": "pnpm docgen && vite docs",
+    "docs:build": "pnpm docgen && vite build docs",
+    "conformance": "vitest run --config test/conformance/vitest.config.ts",
+    "prepack": "cp ../../README.md README.md && pnpm build"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans": "5.3.4",
+    "@fontsource-variable/google-sans-flex": "5.3.5",
+    "@fontsource-variable/roboto": "5.3.1",
+    "@material/material-color-utilities": "0.4.0",
+    "material-symbols": "0.51.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@effect/docgen": "4.2.1",
+    "@effect/vitest": "4.2.1",
+    "@fontsource-variable/google-sans-code": "^5.3.3",
+    "effect": "4.2.1",
+    "marked": "^18.4.1",
+    "playwright": "1.66.0",
+    "publint": "^0.3.25",
+    "shiki": "^4.6.1",
+    "tsdown": "0.23.10",
+    "tsx": "^4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "effect": "4.2.1"
+  }
+}

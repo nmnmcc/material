@@ -1,0 +1,38 @@
+{
+ "name": "Toolbar - Docked",
+ "tokens": {
+  "md.comp.toolbar.docked.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.comp.toolbar.docked.container.height": {
+   "value": 64
+  },
+  "md.comp.toolbar.docked.container.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.toolbar.docked.container.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.toolbar.docked.container.max-spacing": {
+   "value": 32
+  },
+  "md.comp.toolbar.docked.container.min-spacing": {
+   "value": 4
+  },
+  "md.comp.toolbar.docked.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  }
+ }
+}

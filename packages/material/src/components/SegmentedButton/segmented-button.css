@@ -1,0 +1,198 @@
+/*
+ * Segmented button — https://m3.material.io/components/segmented-buttons/specs
+ * Parts: .md-segmented-button, __segment, __check, __icon, __label
+ * State: data-pressed, :disabled, aria-disabled
+ */
+.md-segmented-button {
+  --_height: 40px;
+
+  box-sizing: border-box;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  /* Room for the last segment's overlap. */
+  padding-inline-end: 1px;
+  vertical-align: middle;
+}
+
+.md-segmented-button--density-1 {
+  --_height: 36px;
+}
+.md-segmented-button--density-2 {
+  --_height: 32px;
+}
+.md-segmented-button--density-3 {
+  --_height: 28px;
+}
+
+.md-segmented-button__segment {
+  --_container-color: transparent;
+  --_content-color: var(--md-sys-color-on-surface);
+  --_outline-color: var(--md-sys-color-outline);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: var(--_height);
+  margin: 0;
+  margin-inline-end: -1px;
+  padding: 0 12px;
+  border: 1px solid var(--_outline-color);
+  border-radius: 0;
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: 18px;
+  --md-icon-optical-size: 20;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-segmented-button__segment:first-child {
+  border-start-start-radius: calc(var(--_height) / 2);
+  border-end-start-radius: calc(var(--_height) / 2);
+}
+
+.md-segmented-button__segment:last-child {
+  border-start-end-radius: calc(var(--_height) / 2);
+  border-end-end-radius: calc(var(--_height) / 2);
+}
+
+/* The focus indicator draws over the neighbours. */
+.md-segmented-button__segment:focus-visible {
+  z-index: 1;
+}
+
+.md-segmented-button__segment[data-pressed] {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+}
+
+/* ---------- Content ----------
+ * The checkmark opens its width (with the 8dp gap after it) on the fast
+ * spatial spring and draws in from the start. A segment keeps the room for it:
+ * its padding gives up exactly what the checkmark takes, at every point of the
+ * spring, so the group never changes width. `--_check` runs from 0 to 1 (and
+ * past them as the spring overshoots, where the checkmark's width stops at 0).
+ */
+@property --_check {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.md-segmented-button__segment:has(> .md-segmented-button__check) {
+  padding-inline: calc(12px + (26px - max(0px, 18px * var(--_check)) - 8px * var(--_check)) / 2);
+  transition:
+    --_check var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-segmented-button__segment[data-pressed] {
+  --_check: 1;
+}
+
+.md-segmented-button__check,
+.md-segmented-button__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    clip-path var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    font-variation-settings var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-segmented-button__check {
+  width: calc(18px * var(--_check));
+  margin-inline-end: calc(8px * var(--_check));
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.md-segmented-button__check:dir(rtl) {
+  clip-path: inset(0 0 0 100%);
+}
+
+.md-segmented-button__icon {
+  width: 18px;
+}
+
+/* The gap sits on the label: an icon is always `direction: ltr`, so a logical
+   margin on it would not mirror. */
+.md-segmented-button__icon + .md-segmented-button__label {
+  margin-inline-start: 8px;
+}
+
+.md-segmented-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-segmented-button__segment[data-pressed] > .md-segmented-button__check {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+/*
+ * With an icon and a label, the checkmark takes the icon's place: they share
+ * one 18dp slot, so nothing moves.
+ */
+.md-segmented-button__segment:has(> .md-segmented-button__icon + .md-segmented-button__label) {
+  padding-inline: 12px;
+}
+.md-segmented-button__check:has(+ .md-segmented-button__icon + .md-segmented-button__label) {
+  width: 18px;
+  margin-inline-end: -18px;
+}
+.md-segmented-button__segment[data-pressed]
+  > .md-segmented-button__check
+  + .md-segmented-button__icon:has(+ .md-segmented-button__label) {
+  opacity: 0;
+}
+
+/* ---------- Disabled ---------- */
+.md-segmented-button__segment:is(:disabled, [aria-disabled="true"]) {
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+}
+
+/* The spec has no disabled selected color: it keeps a disabled container. */
+.md-segmented-button__segment[data-pressed]:is(:disabled, [aria-disabled="true"]) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-segmented-button__segment.md-segmented-button__segment,
+  .md-segmented-button__check,
+  .md-segmented-button__icon {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-segmented-button__segment {
+    border-color: ButtonText;
+  }
+  .md-segmented-button__segment[data-pressed] {
+    /* Without this the text gets a Canvas backplate over Highlight. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .md-segmented-button__segment:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

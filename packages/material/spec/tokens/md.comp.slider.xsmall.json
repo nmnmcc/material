@@ -1,0 +1,20 @@
+{
+ "name": "Slider - Size - Xsmall",
+ "tokens": {
+  "md.comp.slider.xsmall.inactive.track.shape.trailing": {
+   "value": 8
+  },
+  "md.comp.slider.xsmall.active.handle.height": {
+   "value": 44
+  },
+  "md.comp.slider.xsmall.inactive.track.height": {
+   "value": 16
+  },
+  "md.comp.slider.xsmall.active.track.shape.leading": {
+   "value": 8
+  },
+  "md.comp.slider.xsmall.active.track.height": {
+   "value": 16
+  }
+ }
+}

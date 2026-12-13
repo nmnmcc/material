@@ -1,0 +1,121 @@
+{
+ "name": "Button - Size - Medium",
+ "tokens": {
+  "md.comp.button.medium.container.height": {
+   "value": 56
+  },
+  "md.comp.button.medium.outlined.outline.width": {
+   "value": 1
+  },
+  "md.comp.button.medium.label-text": {
+   "reference": "md.sys.typescale.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.button.medium.icon.size": {
+   "value": 24
+  },
+  "md.comp.button.medium.container.shape.round": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.button.medium.leading-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.button.medium.icon-label-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.button.medium.trailing-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.button.medium.container.shape.square": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.button.medium.pressed.container.shape": {
+   "reference": "md.sys.shape.corner.medium",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 12,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.button.medium.pressed.container.corner-size.motion.spring.damping": {
+   "reference": "md.sys.motion.spring.fast.spatial.damping",
+   "value": {
+    "numeric": 0.6
+   },
+   "standardScheme": {
+    "numeric": 0.9
+   }
+  },
+  "md.comp.button.medium.pressed.container.corner-size.motion.spring.stiffness": {
+   "reference": "md.sys.motion.spring.fast.spatial.stiffness",
+   "value": {
+    "numeric": 800
+   },
+   "standardScheme": {
+    "numeric": 1400
+   }
+  },
+  "md.comp.button.medium.selected.container.shape.round": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.button.medium.selected.container.shape.square": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  }
+ }
+}

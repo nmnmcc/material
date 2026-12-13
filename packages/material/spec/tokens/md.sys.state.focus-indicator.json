@@ -1,0 +1,14 @@
+{
+ "name": "State - focus indicator",
+ "tokens": {
+  "md.sys.state.focus-indicator.inner-offset": {
+   "value": -3
+  },
+  "md.sys.state.focus-indicator.outer-offset": {
+   "value": 2
+  },
+  "md.sys.state.focus-indicator.thickness": {
+   "value": 3
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "name": "Button group standard - Size - Small",
+ "tokens": {
+  "md.comp.button-group.standard.small.pressed.item.width.motion.spring.dampening": {
+   "reference": "md.sys.motion.spring.fast.spatial.damping",
+   "value": {
+    "numeric": 0.6
+   },
+   "standardScheme": {
+    "numeric": 0.9
+   }
+  },
+  "md.comp.button-group.standard.small.pressed.item.width.motion.spring.stiffness": {
+   "reference": "md.sys.motion.spring.fast.spatial.stiffness",
+   "value": {
+    "numeric": 800
+   },
+   "standardScheme": {
+    "numeric": 1400
+   }
+  },
+  "md.comp.button-group.standard.small.pressed.item.width.multiplier": {
+   "value": 15
+  },
+  "md.comp.button-group.standard.small.container.height": {
+   "value": 40
+  },
+  "md.comp.button-group.standard.small.between-space": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  }
+ }
+}

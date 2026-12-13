@@ -1,0 +1,104 @@
+{
+ "name": "Sheets - Bottom",
+ "tokens": {
+  "md.comp.sheet.bottom.focus.indicator.outline.offset": {
+   "reference": "md.sys.state.focus-indicator.outer-offset",
+   "value": 2
+  },
+  "md.comp.sheet.bottom.focus.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.sheet.bottom.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.sheet.bottom.docked.drag-handle.opacity": {
+   "value": {
+    "opacity": 0.4
+   }
+  },
+  "md.comp.sheet.bottom.docked.container.surface-tint-layer.color": {
+   "reference": "md.sys.color.surface-tint",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.sheet.bottom.docked.drag-handle.height": {
+   "value": 4
+  },
+  "md.comp.sheet.bottom.docked.drag-handle.width": {
+   "value": 32
+  },
+  "md.comp.sheet.bottom.docked.drag-handle.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.sheet.bottom.docked.minimized.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.sheet.bottom.docked.container.shape": {
+   "reference": "md.sys.shape.corner.extra-large.top",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "topLeft": {
+      "value": 28,
+      "unit": "DIPS"
+     },
+     "topRight": {
+      "value": 28,
+      "unit": "DIPS"
+     },
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.sheet.bottom.docked.standard.container.elevation": {
+   "reference": "md.sys.elevation.level1",
+   "value": {
+    "elevation": {
+     "value": 1,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.sheet.bottom.docked.modal.container.elevation": {
+   "reference": "md.sys.elevation.level1",
+   "value": {
+    "elevation": {
+     "value": 1,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.sheet.bottom.docked.container.color": {
+   "reference": "md.sys.color.surface-container-low",
+   "value": "#f7f2fa",
+   "dark": "#1d1b20"
+  }
+ }
+}

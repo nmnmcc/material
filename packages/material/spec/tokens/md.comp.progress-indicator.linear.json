@@ -1,0 +1,58 @@
+{
+ "name": "Progress indicator - Linear",
+ "tokens": {
+  "md.comp.progress-indicator.linear.indeterminate.active-indicator.wave.wavelength": {
+   "value": 20
+  },
+  "md.comp.progress-indicator.linear.height": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.with-wave.height": {
+   "value": 10
+  },
+  "md.comp.progress-indicator.linear.active-indicator.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.track.thickness": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.stop-indicator.size": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.stop-indicator.trailing-space": {
+   "reference": "md.sys.measurement.space0",
+   "value": 0
+  },
+  "md.comp.progress-indicator.linear.active-indicator.wave.amplitude": {
+   "value": 3
+  },
+  "md.comp.progress-indicator.linear.active-indicator.wave.wavelength": {
+   "value": 40
+  },
+  "md.comp.progress-indicator.linear.track-active-indicator-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.thick.height": {
+   "value": 8
+  },
+  "md.comp.progress-indicator.linear.thick.with-wave.height": {
+   "value": 14
+  },
+  "md.comp.progress-indicator.linear.thick.active-indicator.thickness": {
+   "value": 8
+  },
+  "md.comp.progress-indicator.linear.thick.track.thickness": {
+   "value": 8
+  },
+  "md.comp.progress-indicator.linear.thick.stop-indicator.size": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.thick.track-active-indicator-space": {
+   "value": 4
+  },
+  "md.comp.progress-indicator.linear.thick.stop-indicator.trailing-space": {
+   "value": 2
+  }
+ }
+}

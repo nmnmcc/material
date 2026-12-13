@@ -1,0 +1,31 @@
+{
+ "name": "Button group connected - Size - Small",
+ "tokens": {
+  "md.comp.button-group.connected.small.selected.inner-corner.corner-size": {
+   "value": 50
+  },
+  "md.comp.button-group.connected.small.pressed.inner-corner.corner-size": {
+   "reference": "md.sys.shape.corner-value.extra-small",
+   "value": 4
+  },
+  "md.comp.button-group.connected.small.inner-corner.corner-size": {
+   "reference": "md.sys.shape.corner-value.small",
+   "value": 8
+  },
+  "md.comp.button-group.connected.small.container.height": {
+   "value": 40
+  },
+  "md.comp.button-group.connected.small.between-space": {
+   "reference": "md.sys.measurement.space25",
+   "value": 2
+  },
+  "md.comp.button-group.connected.small.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,364 @@
+/*
+ * Toolbar — https://m3.material.io/components/toolbars/specs
+ * Parts: md-toolbar-frame (__collapsible), md-toolbar (__spacer),
+ *   md-toolbar-button, md-toolbar-toggle-button, md-toolbar-fab
+ * State: data-orientation, data-elevated, data-expanded, data-hidden,
+ *   aria-pressed, aria-disabled, :disabled
+ */
+
+/* ---------- Frame ---------- */
+.md-toolbar-frame {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  transition: transform var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.md-toolbar-frame--docked {
+  display: flex;
+  width: 100%;
+}
+
+.md-toolbar-frame--vertical {
+  flex-direction: column;
+}
+
+/* Off screen past the 16dp margin (24dp beside a vertical toolbar). Eased, not
+   sprung: an overshoot would lift a docked toolbar off the edge. */
+.md-toolbar-frame[data-hidden] {
+  transform: translateY(calc(100% + 16px));
+  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-accelerate);
+}
+
+.md-toolbar-frame--docked[data-hidden] {
+  transform: translateY(100%);
+}
+
+.md-toolbar-frame--vertical[data-hidden] {
+  transform: translateX(calc(100% + 24px));
+}
+
+.md-toolbar-frame--vertical[data-hidden]:dir(rtl) {
+  transform: translateX(calc(-100% - 24px));
+}
+
+/* ---------- Folding into the FAB ---------- */
+.md-toolbar-frame__collapsible {
+  display: inline-grid;
+  /* A zero minimum lets the track close past the toolbar's padding. */
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline-end: 8px;
+  opacity: 1;
+  transition:
+    grid-template-columns var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    grid-template-rows var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    margin var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial),
+    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-toolbar-frame--vertical > .md-toolbar-frame__collapsible {
+  grid-template-columns: auto;
+  grid-template-rows: minmax(0, 1fr);
+  margin-inline-end: 0;
+  margin-block-end: 8px;
+}
+
+.md-toolbar-frame__collapsible > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.md-toolbar-frame--with-fab:not([data-expanded]) > .md-toolbar-frame__collapsible {
+  grid-template-columns: minmax(0, 0fr);
+  margin-inline-end: 0;
+  opacity: 0;
+}
+
+.md-toolbar-frame--vertical.md-toolbar-frame--with-fab:not([data-expanded]) > .md-toolbar-frame__collapsible {
+  grid-template-columns: auto;
+  grid-template-rows: minmax(0, 0fr);
+  margin-block-end: 0;
+}
+
+/* The toolbar shrinks itself and clips its items in both directions; clipping
+   the track instead would cut the toolbar's shadow. */
+.md-toolbar-frame--with-fab .md-toolbar {
+  overflow: clip;
+  transition: padding var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-toolbar-frame--with-fab:not([data-expanded]) .md-toolbar {
+  padding-inline: 0;
+}
+
+.md-toolbar-frame--vertical.md-toolbar-frame--with-fab:not([data-expanded]) .md-toolbar {
+  min-height: 0;
+  padding-inline: 8px;
+  padding-block: 0;
+}
+
+/* ---------- Container ---------- */
+.md-toolbar {
+  --_container-color: var(--md-sys-color-surface-container);
+  --md-toolbar-button-color: var(--md-sys-color-on-surface-variant);
+  --md-toolbar-button-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-toolbar-button-selected-color: var(--md-sys-color-on-secondary-container);
+  --_toggle-container-color: var(--md-sys-color-surface-container);
+  --_toggle-color: var(--md-sys-color-on-surface-variant);
+  --_toggle-selected-container-color: var(--md-sys-color-secondary-container);
+  --_toggle-selected-color: var(--md-sys-color-on-secondary-container);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_container-color);
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+.md-toolbar[data-elevated] {
+  box-shadow: var(--md-sys-elevation-level3);
+}
+
+.md-toolbar--vibrant {
+  --_container-color: var(--md-sys-color-primary-container);
+  --md-toolbar-button-color: var(--md-sys-color-on-primary-container);
+  --md-toolbar-button-selected-container-color: var(--md-sys-color-surface-container);
+  --md-toolbar-button-selected-color: var(--md-sys-color-on-surface);
+  --_toggle-container-color: var(--md-sys-color-primary-container);
+  --_toggle-color: var(--md-sys-color-on-primary-container);
+  --_toggle-selected-container-color: var(--md-sys-color-surface-container);
+  --_toggle-selected-color: var(--md-sys-color-on-surface);
+}
+
+.md-toolbar[data-orientation="vertical"] {
+  flex-direction: column;
+  min-height: 0;
+  min-width: 64px;
+}
+
+/* Docked: full width, 16dp outside padding, items centred and spread by
+   spacers of 32dp that shrink to 4dp when room runs out. */
+.md-toolbar--docked {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: var(--md-sys-shape-corner-none);
+}
+
+.md-toolbar__spacer {
+  flex: 0 1 32px;
+  min-width: 4px;
+}
+
+/* ---------- Icon buttons: a 40dp container in a 48dp slot ---------- */
+.md-toolbar-button {
+  --_container-color: transparent;
+  --_content-color: var(--md-toolbar-button-color, var(--md-sys-color-on-surface-variant));
+  /* Half the height rather than 9999px, so the spring to the pressed 8dp
+     cannot overshoot through a square. */
+  --_radius: 20px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: 4px;
+  padding: 0;
+  border: none;
+  border-radius: var(--_radius);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+  font: inherit;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-toolbar-button--narrow {
+  width: 32px;
+  margin-inline: 8px;
+}
+
+.md-toolbar-button--wide {
+  width: 52px;
+}
+
+/* Emphasis: one filled (primary) or tonal (secondary container) action. */
+.md-toolbar-button--filled {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+}
+
+.md-toolbar-button--tonal {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-toolbar-button[aria-pressed="true"] {
+  --_container-color: var(--md-toolbar-button-selected-container-color, var(--md-sys-color-secondary-container));
+  --_content-color: var(--md-toolbar-button-selected-color, var(--md-sys-color-on-secondary-container));
+}
+
+.md-toolbar-button:active:not(:disabled, [aria-disabled="true"]) {
+  --_radius: 8px;
+}
+
+.md-toolbar-button:is(:disabled, [aria-disabled="true"]) {
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+/* Toggles and emphasised buttons have a container, which disabled turns to
+   on-surface 10%. */
+.md-toolbar-button:is(.md-toolbar-button--toggle, .md-toolbar-button--filled, .md-toolbar-button--tonal):is(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+/* ---------- Toggleable buttons: a 40dp tonal pill in a 48dp slot ---------- */
+.md-toolbar-toggle-button {
+  --_container-color: var(--_toggle-container-color, var(--md-sys-color-surface-container));
+  --_content-color: var(--_toggle-color, var(--md-sys-color-on-surface-variant));
+  --_radius: 20px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 40px;
+  margin: 4px 0;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--_radius);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  box-shadow: var(--md-sys-elevation-level0);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: 20px;
+  --md-icon-optical-size: 20;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+.md-toolbar-toggle-button[aria-pressed="true"] {
+  --_container-color: var(--_toggle-selected-container-color, var(--md-sys-color-secondary-container));
+  --_content-color: var(--_toggle-selected-color, var(--md-sys-color-on-secondary-container));
+}
+
+/* Tonal buttons rise to level 1 on hover (md.comp.filled-tonal-button). */
+@media (hover: hover) {
+  .md-toolbar-toggle-button:hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+
+.md-toolbar-toggle-button:active:not(:disabled, [aria-disabled="true"]) {
+  --_radius: 8px;
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+.md-toolbar-toggle-button:is(:disabled, [aria-disabled="true"]) {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+/* ---------- FAB: secondary container beside a standard toolbar, tertiary beside a vibrant one ---------- */
+.md-toolbar-fab {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+  --_elevation: var(--md-sys-elevation-level1);
+  --_elevation-hover: var(--md-sys-elevation-level2);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  box-shadow: var(--_elevation);
+  --md-ripple-color: var(--_content-color);
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+  transition: box-shadow var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+
+.md-toolbar-fab--vibrant {
+  --_container-color: var(--md-sys-color-tertiary-container);
+  --_content-color: var(--md-sys-color-on-tertiary-container);
+}
+
+.md-toolbar-fab--medium {
+  --_elevation: var(--md-sys-elevation-level2);
+  --_elevation-hover: var(--md-sys-elevation-level3);
+  width: 80px;
+  height: 80px;
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  --md-icon-size: 28px;
+  --md-icon-optical-size: 28;
+}
+
+/* Hover raises a FAB one level, as every M3 FAB does. */
+@media (hover: hover) {
+  .md-toolbar-fab:hover {
+    box-shadow: var(--_elevation-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-toolbar-frame,
+  .md-toolbar-frame[data-hidden] {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-toolbar,
+  .md-toolbar-fab {
+    outline: 1px solid CanvasText;
+  }
+  .md-toolbar-button[aria-pressed="true"],
+  .md-toolbar-button--filled,
+  .md-toolbar-button--tonal,
+  .md-toolbar-toggle-button {
+    border: 1px solid ButtonText;
+  }
+  .md-toolbar-button:is(:disabled, [aria-disabled="true"]),
+  .md-toolbar-toggle-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

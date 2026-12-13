@@ -1,0 +1,331 @@
+{
+ "name": "[Deprecated] Button - Filled",
+ "tokens": {
+  "md.comp.filled-button.with-icon.pressed.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.filled-button.pressed.state-layer.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.pressed.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.pressed.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.filled-button.with-icon.focus.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.filled-button.focus.state-layer.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.focus.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.focus.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.filled-button.focus.indicator.outline.offset": {
+   "reference": "md.sys.state.focus-indicator.outer-offset",
+   "value": 2
+  },
+  "md.comp.filled-button.focus.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.filled-button.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.filled-button.with-icon.hover.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.filled-button.hover.state-layer.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.hover.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.hover.container.elevation": {
+   "reference": "md.sys.elevation.level1",
+   "value": {
+    "elevation": {
+     "value": 1,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.filled-button.with-icon.disabled.icon.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.filled-button.with-icon.disabled.icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.filled-button.disabled.label-text.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.filled-button.disabled.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.filled-button.disabled.container.opacity": {
+   "value": {
+    "opacity": 0.12
+   }
+  },
+  "md.comp.filled-button.disabled.container.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.filled-button.disabled.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.filled-button.with-icon.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.with-icon.icon.size": {
+   "value": 18
+  },
+  "md.comp.filled-button.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.label-text.type": {
+   "reference": "md.comp.filled-button.label-text.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.1,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.filled-button.label-text.font": {
+   "reference": "md.sys.typescale.label-large.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.filled-button.label-text.weight": {
+   "reference": "md.sys.typescale.label-large.weight",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.comp.filled-button.label-text.size": {
+   "reference": "md.sys.typescale.label-large.size",
+   "value": {
+    "fontSize": {
+     "value": 14,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.filled-button.label-text.line-height": {
+   "reference": "md.sys.typescale.label-large.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 20,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.filled-button.label-text.tracking": {
+   "reference": "md.sys.typescale.label-large.tracking",
+   "value": {
+    "fontTracking": {
+     "value": 0.1,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.filled-button.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.filled-button.container.shadow-color": {
+   "reference": "md.sys.color.shadow",
+   "value": "#000000"
+  },
+  "md.comp.filled-button.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.filled-button.container.height": {
+   "value": 40
+  },
+  "md.comp.filled-button.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.filled-button.with-icon.dragged.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.dragged.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.dragged.state-layer.opacity": {
+   "reference": "md.sys.state.dragged.state-layer-opacity",
+   "value": {
+    "opacity": 0.16
+   }
+  },
+  "md.comp.filled-button.dragged.state-layer.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.filled-button.dragged.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  }
+ }
+}

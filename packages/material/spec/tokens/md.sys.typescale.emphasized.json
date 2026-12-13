@@ -1,0 +1,1958 @@
+{
+ "name": "Type scale - Emphasized ",
+ "tokens": {
+  "md.sys.typescale.emphasized.display-small": {
+   "reference": "md.sys.typescale.emphasized.display-small.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 36,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 44,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.size": {
+   "value": {
+    "fontSize": {
+     "value": 36,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 44,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 36
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-small.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large": {
+   "reference": "md.sys.typescale.emphasized.headline-large.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 32,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 40,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.size": {
+   "value": {
+    "fontSize": {
+     "value": 32,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 40,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 32
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-large.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium": {
+   "reference": "md.sys.typescale.emphasized.headline-medium.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 28,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 36,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.size": {
+   "value": {
+    "fontSize": {
+     "value": 28,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 36,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 28
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-medium.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large": {
+   "reference": "md.sys.typescale.emphasized.title-large.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 22,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 28,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.size": {
+   "value": {
+    "fontSize": {
+     "value": 22,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 28,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 22
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-large.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium": {
+   "reference": "md.sys.typescale.emphasized.title-medium.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.weight": {
+   "reference": "md.ref.typeface.weight-bold",
+   "value": {
+    "fontWeight": 700
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.size": {
+   "value": {
+    "fontSize": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 24,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.15,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 600
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 16
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-medium.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small": {
+   "reference": "md.sys.typescale.emphasized.title-small.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.1,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.weight": {
+   "reference": "md.ref.typeface.weight-bold",
+   "value": {
+    "fontWeight": 700
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.size": {
+   "value": {
+    "fontSize": {
+     "value": 14,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 20,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.1,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 600
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 14
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.title-small.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large": {
+   "reference": "md.sys.typescale.emphasized.body-large.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.size": {
+   "value": {
+    "fontSize": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 24,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.5,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 16
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-large.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium": {
+   "reference": "md.sys.typescale.emphasized.body-medium.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.25,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.size": {
+   "value": {
+    "fontSize": {
+     "value": 14,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 20,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.25,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 14
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-medium.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large": {
+   "reference": "md.sys.typescale.emphasized.label-large.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 14,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.1,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 20,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.weight": {
+   "reference": "md.ref.typeface.weight-bold",
+   "value": {
+    "fontWeight": 700
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.size": {
+   "value": {
+    "fontSize": {
+     "value": 14,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 20,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.1,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 600
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 14
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-large.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small": {
+   "reference": "md.sys.typescale.emphasized.body-small.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.4,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.size": {
+   "value": {
+    "fontSize": {
+     "value": 12,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.4,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 12
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.body-small.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium": {
+   "reference": "md.sys.typescale.emphasized.label-medium.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.weight": {
+   "reference": "md.ref.typeface.weight-bold",
+   "value": {
+    "fontWeight": 700
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.size": {
+   "value": {
+    "fontSize": {
+     "value": 12,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.5,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 600
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 12
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-medium.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small": {
+   "reference": "md.sys.typescale.emphasized.label-small.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 700,
+     "fontSize": {
+      "value": 11,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.font": {
+   "reference": "md.ref.typeface.plain",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.weight": {
+   "reference": "md.ref.typeface.weight-bold",
+   "value": {
+    "fontWeight": 700
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.size": {
+   "value": {
+    "fontSize": {
+     "value": 11,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 16,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": 0.5,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 600
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 11
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.label-small.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large": {
+   "reference": "md.sys.typescale.emphasized.display-large.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 57,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": -0.25,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 64,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.size": {
+   "value": {
+    "fontSize": {
+     "value": 57,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 64,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.tracking": {
+   "value": {
+    "fontTracking": {
+     "value": -0.25,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 57
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-large.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium": {
+   "reference": "md.sys.typescale.emphasized.display-medium.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 45,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 52,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.size": {
+   "value": {
+    "fontSize": {
+     "value": 45,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 52,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 45
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.display-medium.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small": {
+   "reference": "md.sys.typescale.emphasized.headline-small.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 24,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 32,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.font": {
+   "reference": "md.ref.typeface.brand",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.weight": {
+   "reference": "md.ref.typeface.weight-medium",
+   "value": {
+    "fontWeight": 500
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.size": {
+   "value": {
+    "fontSize": {
+     "value": 24,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.line-height": {
+   "value": {
+    "lineHeight": {
+     "value": 32,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.tracking": {
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.wdth": {
+   "value": {
+    "axisValue": {
+     "tag": "wdth",
+     "value": 100
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.wght": {
+   "value": {
+    "axisValue": {
+     "tag": "wght",
+     "value": 500
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.slnt": {
+   "value": {
+    "axisValue": {
+     "tag": "slnt"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.opsz": {
+   "value": {
+    "axisValue": {
+     "tag": "opsz",
+     "value": 24
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.grad": {
+   "value": {
+    "axisValue": {
+     "tag": "GRAD"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.rond": {
+   "value": {
+    "axisValue": {
+     "tag": "ROND"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.crsv": {
+   "value": {
+    "axisValue": {
+     "tag": "CRSV"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.hexp": {
+   "value": {
+    "axisValue": {
+     "tag": "HEXP"
+    }
+   }
+  },
+  "md.sys.typescale.emphasized.headline-small.fill": {
+   "value": {
+    "axisValue": {
+     "tag": "FILL"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,536 @@
+{
+ "name": "Checkbox",
+ "tokens": {
+  "md.comp.checkbox.unselected.error.focus.outline.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.focus.indicator.outline.offset": {
+   "reference": "md.sys.state.focus-indicator.outer-offset",
+   "value": 2
+  },
+  "md.comp.checkbox.focus.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.checkbox.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.container.width": {
+   "value": 18
+  },
+  "md.comp.checkbox.container.height": {
+   "value": 18
+  },
+  "md.comp.checkbox.container.shape": {
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 2,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.checkbox.unselected.error.outline.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.selected.error.container.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.unselected.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.selected.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.unselected.outline.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.container.size": {
+   "value": 18
+  },
+  "md.comp.checkbox.selected.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.unselected.error.pressed.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.selected.error.pressed.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.selected.error.focus.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.unselected.error.focus.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.selected.error.hover.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.unselected.error.hover.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.error.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.unselected.pressed.icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.unselected.focus.icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.unselected.hover.icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.disabled.unselected.icon.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.checkbox.disabled.unselected.icon.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.disabled.selected.icon.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.checkbox.disabled.selected.icon.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.unselected.icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.selected.error.pressed.icon.color": {
+   "reference": "md.sys.color.on-error",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.error.pressed.container.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.unselected.error.pressed.outline.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.error.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.error.pressed.state-layer.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.selected.pressed.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.selected.pressed.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.selected.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.selected.pressed.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.unselected.pressed.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.unselected.pressed.outline.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.unselected.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.unselected.pressed.state-layer.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.selected.error.focus.icon.color": {
+   "reference": "md.sys.color.on-error",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.error.focus.container.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.error.focus.state-layer.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.selected.focus.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.selected.focus.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.unselected.focus.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.unselected.focus.outline.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.selected.error.hover.icon.color": {
+   "reference": "md.sys.color.on-error",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.error.hover.container.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.unselected.error.hover.outline.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.error.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.checkbox.error.hover.state-layer.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "mediumContrast": "#8c1d18",
+   "highContrast": "#601410",
+   "dark": "#f2b8b5",
+   "darkMediumContrast": "#f9dedc",
+   "darkHighContrast": "#fceeee"
+  },
+  "md.comp.checkbox.selected.hover.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.selected.hover.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.unselected.hover.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.unselected.hover.outline.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.selected.disabled.icon.color": {
+   "reference": "md.sys.color.surface",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.comp.checkbox.selected.disabled.container.outline.width": {
+   "value": 0
+  },
+  "md.comp.checkbox.selected.disabled.container.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.checkbox.selected.disabled.container.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.unselected.disabled.container.opacity": {
+   "value": {
+    "opacity": 0.38
+   }
+  },
+  "md.comp.checkbox.unselected.disabled.outline.width": {
+   "value": 2
+  },
+  "md.comp.checkbox.unselected.disabled.outline.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.state-layer.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.checkbox.selected.error.icon.color": {
+   "reference": "md.sys.color.on-error",
+   "value": "#ffffff",
+   "dark": "#601410",
+   "darkMediumContrast": "#410e0b",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.icon.size": {
+   "value": 18
+  },
+  "md.comp.checkbox.unselected.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.unselected.focus.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.selected.focus.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": {
+    "opacity": 0.1
+   }
+  },
+  "md.comp.checkbox.selected.focus.state-layer.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.unselected.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.checkbox.unselected.hover.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.checkbox.selected.hover.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  },
+  "md.comp.checkbox.selected.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": {
+    "opacity": 0.08
+   }
+  },
+  "md.comp.checkbox.selected.hover.state-layer.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.checkbox.state-layer.size": {
+   "value": 40
+  },
+  "md.comp.checkbox.selected.pressed.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72",
+   "darkMediumContrast": "#21005d",
+   "darkHighContrast": "#000000"
+  }
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "name": "[Deprecated] Top app bar -  Large",
+ "tokens": {
+  "md.comp.top-app-bar.large.headline.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.top-app-bar.large.headline.type": {
+   "reference": "md.comp.top-app-bar.large.headline.font",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 400,
+     "fontSize": {
+      "value": 28,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 36,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.headline.font": {
+   "reference": "md.sys.typescale.headline-medium.font",
+   "value": {
+    "fontNames": {
+     "values": [
+      "Roboto"
+     ]
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.headline.weight": {
+   "reference": "md.sys.typescale.headline-medium.weight",
+   "value": {
+    "fontWeight": 400
+   }
+  },
+  "md.comp.top-app-bar.large.headline.size": {
+   "reference": "md.sys.typescale.headline-medium.size",
+   "value": {
+    "fontSize": {
+     "value": 28,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.headline.line-height": {
+   "reference": "md.sys.typescale.headline-medium.line-height",
+   "value": {
+    "lineHeight": {
+     "value": 36,
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.headline.tracking": {
+   "reference": "md.sys.typescale.headline-medium.tracking",
+   "value": {
+    "fontTracking": {
+     "unit": "POINTS"
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.trailing-icon.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.top-app-bar.large.trailing-icon.size": {
+   "value": 24
+  },
+  "md.comp.top-app-bar.large.leading-icon.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.top-app-bar.large.leading-icon.size": {
+   "value": 24
+  },
+  "md.comp.top-app-bar.large.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.container.height": {
+   "value": 152
+  },
+  "md.comp.top-app-bar.large.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.top-app-bar.large.container.color": {
+   "reference": "md.sys.color.surface",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.comp.top-app-bar.large.container.surface-tint-layer.color": {
+   "reference": "md.sys.color.surface-tint",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  }
+ }
+}

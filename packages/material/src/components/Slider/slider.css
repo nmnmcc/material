@@ -1,0 +1,472 @@
+/*
+ * Sliders — https://m3.material.io/components/sliders/specs
+ * Parts: .md-slider__control, __track, __segment, __handle, __value-indicator, __icon
+ * State: data-orientation, data-handle, data-disabled, data-dragging, :focus-visible
+ *
+ * The control's 6dp padding leaves the handle's travel, 100cqi long: a handle
+ * at p sits at 6px + p * 100cqi, and segments stop 6dp short of it. Logical
+ * properties make a vertical slider the same layout in vertical-lr, rtl.
+ */
+
+/* The handle widths, registered so that they animate with a spring and the
+ * track gaps follow them frame by frame. */
+@property --_slider-hw-0 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --_slider-hw-1 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+.md-slider {
+  --_track-height: 16px;
+  --_handle-height: 44px;
+  /* XS: 8dp, half its 16dp track. */
+  --_radius: var(--md-sys-shape-corner-large);
+  --_outer-radius: min(var(--_radius), calc(var(--_track-height) / 2));
+  --_inner-radius: 2px;
+  --_icon-size: 24px;
+  --_icon-pad: 6px;
+  --_slider-hw-0: 4px;
+  --_slider-hw-1: 4px;
+  /* The space between a handle's centre and the track on each side. */
+  --_hg0: calc(var(--_slider-hw-0) / 2 + 6px);
+  --_hg1: calc(var(--_slider-hw-1) / 2 + 6px);
+  --_g1: var(--_hg0);
+  --_g2: var(--_hg0);
+  /* The inset icon sits in the active segment while that holds it, else after
+   * the handle; `* 1000` turns the comparison into a step. */
+  --_active-length: calc(6px + var(--_p2) * 100cqi - var(--_g2));
+  --_icon-position: max(
+    var(--_icon-pad),
+    min(
+      calc(var(--_active-length) + 2 * var(--_g2) + var(--_icon-pad)),
+      calc((var(--_icon-size) + 2 * var(--_icon-pad) - var(--_active-length)) * 1000)
+    )
+  );
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  /* As wide as its container (as tall, when vertical), as Compose's
+   * fillMaxWidth and fillMaxHeight. */
+  inline-size: 100%;
+  block-size: var(--_handle-height);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    --_slider-hw-0 var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    --_slider-hw-1 var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-slider[data-orientation="vertical"] {
+  display: inline-block;
+  vertical-align: top;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+/* ---------- Sizes ---------- */
+.md-slider--s {
+  --_track-height: 24px;
+  --_radius: var(--md-sys-shape-corner-small);
+}
+
+.md-slider--m {
+  --_track-height: 40px;
+  --_handle-height: 52px;
+  --_radius: var(--md-sys-shape-corner-medium);
+}
+
+.md-slider--l {
+  --_track-height: 56px;
+  --_handle-height: 68px;
+  --_radius: var(--md-sys-shape-corner-large);
+}
+
+.md-slider--xl {
+  --_track-height: 96px;
+  --_handle-height: 108px;
+  --_radius: var(--md-sys-shape-corner-extra-large);
+  --_icon-size: 32px;
+  --_icon-pad: 8px;
+}
+
+/* ---------- Gaps ---------- */
+.md-slider--range {
+  --_g2: var(--_hg1);
+}
+
+/* A centered slider's active segment ends 2dp from the middle. */
+.md-slider--centered[data-handle="before"] {
+  --_g2: 2px;
+}
+
+.md-slider--centered[data-handle="after"] {
+  --_g1: 2px;
+}
+
+/* ---------- Control and track ---------- */
+.md-slider__control {
+  position: absolute;
+  inset: 0;
+  padding-inline: 6px;
+  container-type: inline-size;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.md-slider__track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - var(--_track-height) / 2);
+  block-size: var(--_track-height);
+  pointer-events: none;
+}
+
+.md-slider__segment {
+  --_color: var(--md-sys-color-secondary-container);
+  --_dot: var(--md-sys-color-on-secondary-container);
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_dot-image: radial-gradient(circle 2px at center, var(--_dot) 1.5px, transparent 2px);
+  /* The stops repeat every step, centred on x(k / steps). */
+  --_tick-length: calc(100cqi / var(--_steps, 1));
+  --_tick-offset: calc(6px - var(--_s) - var(--_tick-length) / 2);
+
+  /* The end stop indicator shows whole or not at all: a segment the handle
+   * has nearly covered would cut it in half. */
+  --_end-dot: clamp(0px, (var(--_e) - var(--_s) - 9px) * 1000, 4px);
+
+  position: absolute;
+  inset-block: 0;
+  box-sizing: border-box;
+  inset-inline-start: var(--_s);
+  /* A segment shorter than 4dp (twice the inner corner) would be a
+   * hairline by the handle: it is left out. */
+  inline-size: clamp(0px, (var(--_e) - var(--_s) - 4px) * 1000, var(--_e) - var(--_s));
+  overflow: hidden;
+  background-color: var(--_color);
+  background-repeat: no-repeat;
+}
+
+.md-slider__segment--start {
+  --_s: 0px;
+  --_e: calc(6px + var(--_p1) * 100cqi - var(--_g1));
+  border-start-start-radius: var(--_outer-radius);
+  border-end-start-radius: var(--_outer-radius);
+  border-start-end-radius: var(--_inner-radius);
+  border-end-end-radius: var(--_inner-radius);
+}
+
+.md-slider__segment--active {
+  --_s: calc(6px + var(--_p1) * 100cqi + var(--_g1));
+  --_e: calc(6px + var(--_p2) * 100cqi - var(--_g2));
+  --_color: var(--md-sys-color-primary);
+  --_dot: var(--md-sys-color-on-primary);
+  --_icon-color: var(--md-sys-color-on-primary);
+  border-radius: var(--_inner-radius);
+}
+
+/* A standard slider's active segment starts at the slider's start. */
+.md-slider--standard .md-slider__segment--active {
+  --_s: 0px;
+  border-start-start-radius: var(--_outer-radius);
+  border-end-start-radius: var(--_outer-radius);
+}
+
+.md-slider__segment--end {
+  --_s: calc(6px + var(--_p2) * 100cqi + var(--_g2));
+  --_e: calc(100cqi + 12px);
+  border-start-start-radius: var(--_inner-radius);
+  border-end-start-radius: var(--_inner-radius);
+  border-start-end-radius: var(--_outer-radius);
+  border-end-end-radius: var(--_outer-radius);
+}
+
+/* ---------- Stop indicators and stops ---------- */
+/* Each segment paints the dots that fall on it, in its own color. */
+.md-slider__segment--start {
+  background-image: var(--_dot-image);
+  background-size: var(--_end-dot) 100%;
+  background-position: left 4px center;
+}
+
+.md-slider__segment--end {
+  background-image: var(--_dot-image);
+  background-size: var(--_end-dot) 100%;
+  background-position: right 4px center;
+}
+
+.md-slider--stops .md-slider__segment {
+  background-image: var(--_dot-image);
+  background-size: var(--_tick-length) 100%;
+  background-position: var(--_tick-offset) center;
+  background-repeat: repeat-x;
+}
+
+.md-slider--stops .md-slider__segment--start {
+  background-image: var(--_dot-image), var(--_dot-image);
+  background-size:
+    var(--_tick-length) 100%,
+    var(--_end-dot) 100%;
+  background-position:
+    var(--_tick-offset) center,
+    left 4px center;
+  background-repeat: repeat-x, no-repeat;
+}
+
+.md-slider--stops .md-slider__segment--end {
+  background-image: var(--_dot-image), var(--_dot-image);
+  background-size:
+    var(--_tick-length) 100%,
+    var(--_end-dot) 100%;
+  background-position:
+    var(--_tick-offset) center,
+    right 4px center;
+  background-repeat: repeat-x, no-repeat;
+}
+
+/* Right to left: the start is on the right. */
+.md-slider:not([data-orientation="vertical"]):dir(rtl) .md-slider__segment--start {
+  background-position: right 4px center;
+}
+.md-slider:not([data-orientation="vertical"]):dir(rtl) .md-slider__segment--end {
+  background-position: left 4px center;
+}
+.md-slider--stops:not([data-orientation="vertical"]):dir(rtl) .md-slider__segment {
+  background-position: right var(--_tick-offset) center;
+}
+.md-slider--stops:not([data-orientation="vertical"]):dir(rtl) .md-slider__segment--start {
+  background-position:
+    right var(--_tick-offset) center,
+    right 4px center;
+}
+.md-slider--stops:not([data-orientation="vertical"]):dir(rtl) .md-slider__segment--end {
+  background-position:
+    right var(--_tick-offset) center,
+    left 4px center;
+}
+
+/* Vertical: the start is at the bottom. */
+.md-slider[data-orientation="vertical"] .md-slider__segment--start {
+  background-size: 100% var(--_end-dot);
+  background-position: center bottom 4px;
+}
+.md-slider[data-orientation="vertical"] .md-slider__segment--end {
+  background-size: 100% var(--_end-dot);
+  background-position: center top 4px;
+}
+.md-slider--stops[data-orientation="vertical"] .md-slider__segment {
+  background-size: 100% var(--_tick-length);
+  background-position: center bottom var(--_tick-offset);
+  background-repeat: repeat-y;
+}
+.md-slider--stops[data-orientation="vertical"] .md-slider__segment--start {
+  background-size:
+    100% var(--_tick-length),
+    100% var(--_end-dot);
+  background-position:
+    center bottom var(--_tick-offset),
+    center bottom 4px;
+  background-repeat: repeat-y, no-repeat;
+}
+.md-slider--stops[data-orientation="vertical"] .md-slider__segment--end {
+  background-size:
+    100% var(--_tick-length),
+    100% var(--_end-dot);
+  background-position:
+    center bottom var(--_tick-offset),
+    center top 4px;
+  background-repeat: repeat-y, no-repeat;
+}
+
+/* ---------- Inset icon ----------
+ * Drawn in the active and the end segment at the same place; each segment
+ * clips it, so it shows in the one it falls on, in that segment's color. */
+.md-slider__icon {
+  position: absolute;
+  inset-inline-start: calc(var(--_icon-position) - var(--_s));
+  inset-block-start: calc(50% - var(--_icon-size) / 2);
+  inline-size: var(--_icon-size);
+  block-size: var(--_icon-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--_icon-color);
+  --md-icon-size: var(--_icon-size);
+  --md-icon-optical-size: 24;
+}
+
+.md-slider--xl .md-slider__icon {
+  --md-icon-optical-size: 40;
+}
+
+.md-slider__icon > .md-icon {
+  writing-mode: horizontal-tb;
+}
+
+/* ---------- Handle ---------- */
+.md-slider__handle {
+  --_hw: var(--_slider-hw-0);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(6px + var(--_p) * 100cqi - var(--_hw) / 2);
+  inline-size: var(--_hw);
+  box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  outline: none;
+}
+
+.md-slider__handle[data-index="1"] {
+  --_hw: var(--_slider-hw-1);
+}
+
+/* Dragged or focused from the keyboard, a handle narrows to 2dp. The
+ * dragged handle's input has focus without a focus ring. (`:has()` can't
+ * nest, so each case is its own rule.) */
+.md-slider:has(> .md-slider__control > .md-slider__handle[data-index="0"][data-dragging]:focus-within),
+.md-slider:has(> .md-slider__control > .md-slider__handle[data-index="0"] > :focus-visible) {
+  --_slider-hw-0: 2px;
+}
+
+.md-slider:has(> .md-slider__control > .md-slider__handle[data-index="1"][data-dragging]:focus-within),
+.md-slider:has(> .md-slider__control > .md-slider__handle[data-index="1"] > :focus-visible) {
+  --_slider-hw-1: 2px;
+}
+
+/* ---------- Value indicator ---------- */
+.md-slider__value-indicator {
+  position: absolute;
+  writing-mode: horizontal-tb;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.5;
+  /* 4dp above the handle, centred on it. */
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: bottom center;
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-slider__value-text {
+  unicode-bidi: plaintext;
+}
+
+/* Vertical: 4dp to the left of the handle. */
+.md-slider[data-orientation="vertical"] .md-slider__value-indicator {
+  bottom: auto;
+  left: auto;
+  right: calc(100% + 4px);
+  top: 50%;
+  translate: 0 -50%;
+  transform-origin: right center;
+}
+
+.md-slider__handle[data-dragging]:focus-within > .md-slider__value-indicator,
+.md-slider__handle:has(> :focus-visible) > .md-slider__value-indicator {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The keyboard focus ring reaches 5dp past the handle: the indicator stays
+ * clear of it. */
+.md-slider__handle:has(> :focus-visible) > .md-slider__value-indicator {
+  bottom: calc(100% + 6px);
+}
+
+.md-slider[data-orientation="vertical"] .md-slider__handle:has(> :focus-visible) > .md-slider__value-indicator {
+  bottom: auto;
+  right: calc(100% + 6px);
+}
+
+/* ---------- Disabled ---------- */
+.md-slider[data-disabled] .md-slider__control {
+  cursor: default;
+}
+
+.md-slider[data-disabled] .md-slider__segment--active {
+  --_color: var(--md-sys-color-on-surface);
+  --_dot: var(--md-sys-color-inverse-on-surface);
+  --_icon-color: var(--md-sys-color-inverse-on-surface);
+  opacity: var(--md-sys-state-disabled-content-opacity);
+}
+
+.md-slider[data-disabled] :is(.md-slider__segment--start, .md-slider__segment--end) {
+  --_color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_dot: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.md-slider[data-disabled] .md-slider__handle {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+@media (forced-colors: active) {
+  .md-slider {
+    forced-color-adjust: none;
+  }
+  .md-slider__segment {
+    --_color: Canvas;
+    --_dot: CanvasText;
+    --_icon-color: CanvasText;
+    border: 1px solid CanvasText;
+    /* The border must not move the stops. */
+    background-origin: border-box;
+  }
+  .md-slider__segment--active {
+    --_color: Highlight;
+    --_dot: HighlightText;
+    --_icon-color: HighlightText;
+  }
+  .md-slider__handle {
+    background-color: CanvasText;
+  }
+  .md-slider[data-disabled] .md-slider__segment {
+    --_color: Canvas;
+    --_dot: GrayText;
+    --_icon-color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+  .md-slider[data-disabled] .md-slider__segment--active {
+    --_color: GrayText;
+    --_dot: Canvas;
+    --_icon-color: Canvas;
+  }
+  .md-slider[data-disabled] .md-slider__handle {
+    background-color: GrayText;
+  }
+  .md-slider__value-indicator {
+    background-color: CanvasText;
+    color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-slider__value-indicator {
+    scale: 1;
+  }
+}

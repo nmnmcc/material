@@ -1,0 +1,302 @@
+/*
+ * TopAppBar — https://m3.material.io/components/app-bars/specs
+ * Parts: md-top-app-bar (__surface, __leading, __trailing, __headline,
+ *   __expanded, __title, __subtitle, __image, __search, __search-field,
+ *   __avatar)
+ * State: data-scrolled; the view writes --_start, --_end and the title
+ *   opacities on the surface.
+ */
+.md-top-app-bar {
+  /* The expanded headline's type; overridden for medium and large. */
+  --_title-font: var(--md-sys-typescale-title-large-font);
+  --_title-size: var(--md-sys-typescale-title-large-size);
+  --_title-line-height: var(--md-sys-typescale-title-large-line-height);
+  --_title-tracking: var(--md-sys-typescale-title-large-tracking);
+  --_subtitle-font: var(--md-sys-typescale-label-medium-font);
+  --_subtitle-weight: var(--md-sys-typescale-label-medium-weight);
+  --_subtitle-size: var(--md-sys-typescale-label-medium-size);
+  --_subtitle-line-height: var(--md-sys-typescale-label-medium-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-label-medium-tracking);
+  --_gap: 0px;
+
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  /* The header keeps the expanded height so the content starts below it;
+     only the surface catches the pointer. */
+  pointer-events: none;
+}
+
+.md-top-app-bar--medium {
+  --_title-font: var(--md-sys-typescale-headline-medium-font);
+  --_title-size: var(--md-sys-typescale-headline-medium-size);
+  --_title-line-height: var(--md-sys-typescale-headline-medium-line-height);
+  --_title-tracking: var(--md-sys-typescale-headline-medium-tracking);
+  --_subtitle-font: var(--md-sys-typescale-label-large-font);
+  --_subtitle-weight: var(--md-sys-typescale-label-large-weight);
+  --_subtitle-size: var(--md-sys-typescale-label-large-size);
+  --_subtitle-line-height: var(--md-sys-typescale-label-large-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-label-large-tracking);
+  --_gap: 4px;
+}
+
+.md-top-app-bar--large {
+  --_title-font: var(--md-sys-typescale-display-small-font);
+  --_title-size: var(--md-sys-typescale-display-small-size);
+  --_title-line-height: var(--md-sys-typescale-display-small-line-height);
+  --_title-tracking: var(--md-sys-typescale-display-small-tracking);
+  --_subtitle-font: var(--md-sys-typescale-title-medium-font);
+  --_subtitle-weight: var(--md-sys-typescale-title-medium-weight);
+  --_subtitle-size: var(--md-sys-typescale-title-medium-size);
+  --_subtitle-line-height: var(--md-sys-typescale-title-medium-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-title-medium-tracking);
+  --_gap: 8px;
+}
+
+.md-top-app-bar__surface {
+  --_start: 16px;
+  --_end: 16px;
+
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: auto;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  transition: background-color var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+
+/* On scroll the container turns surface container. */
+.md-top-app-bar[data-scrolled] > .md-top-app-bar__surface {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* ---------- Leading and trailing slots: 48dp, 4dp from the edges, 8dp from the top ---------- */
+.md-top-app-bar__leading,
+.md-top-app-bar__trailing {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  z-index: 1;
+}
+
+.md-top-app-bar__leading {
+  inset-inline-start: 4px;
+}
+
+.md-top-app-bar__trailing {
+  inset-inline-end: 4px;
+}
+
+.md-top-app-bar__navigation {
+  --md-toolbar-button-color: var(--md-sys-color-on-surface);
+}
+
+.md-top-app-bar__action {
+  --md-toolbar-button-color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- Headline ---------- */
+
+/* The top row's title, centred in the 64dp row past the slots. */
+.md-top-app-bar__headline {
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--_start);
+  inset-inline-end: var(--_end);
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  opacity: var(--_top-title-opacity, 1);
+}
+
+/* The bottom row shrinks with the collapse and clips the expanded title. */
+.md-top-app-bar__expanded {
+  position: absolute;
+  top: 64px;
+  bottom: 0;
+  inset-inline: 0;
+  overflow: hidden;
+  opacity: var(--_bottom-title-opacity, 1);
+}
+
+.md-top-app-bar__headline--expanded {
+  top: auto;
+  bottom: 12px;
+  inset-inline: 16px;
+  height: auto;
+  gap: var(--_gap);
+  opacity: 1;
+}
+
+.md-top-app-bar--center .md-top-app-bar__headline {
+  text-align: center;
+}
+
+.md-top-app-bar__title,
+.md-top-app-bar__subtitle {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-top-app-bar__title {
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-top-app-bar__subtitle {
+  font-family: var(--md-sys-typescale-label-medium-font);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-top-app-bar__headline--expanded > .md-top-app-bar__title {
+  font-family: var(--_title-font);
+  font-size: var(--_title-size);
+  line-height: var(--_title-line-height);
+  letter-spacing: var(--_title-tracking);
+}
+
+.md-top-app-bar__headline--expanded > .md-top-app-bar__subtitle {
+  font-family: var(--_subtitle-font);
+  font-weight: var(--_subtitle-weight);
+  font-size: var(--_subtitle-size);
+  line-height: var(--_subtitle-line-height);
+  letter-spacing: var(--_subtitle-tracking);
+}
+
+/* An image in place of a small bar's title, 40dp tall. */
+.md-top-app-bar__image {
+  display: block;
+  height: 40px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* ---------- Search app bar: a 56dp search bar 8dp from the slots ---------- */
+.md-top-app-bar__search {
+  --_container-color: var(--md-sys-color-surface-container);
+
+  position: absolute;
+  top: 4px;
+  inset-inline-start: var(--_start);
+  inset-inline-end: var(--_end);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  /* md.comp.search-bar.contained.trailing-actions.trailing-space */
+  padding-inline-end: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+  background-color: var(--_container-color);
+  transition: background-color var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects);
+}
+
+.md-top-app-bar[data-scrolled] .md-top-app-bar__search {
+  --_container-color: var(--md-sys-color-surface-container-highest);
+}
+
+/* The field covers the bar, so the whole bar opens search. */
+.md-top-app-bar__search-field {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  /* md.comp.search-bar.contained.no-actions.leading-space / trailing-space */
+  padding: 0 16px;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  text-align: start;
+}
+
+.md-top-app-bar__search:has(.md-top-app-bar__search-action) > .md-top-app-bar__search-field {
+  padding-inline-end: 52px;
+}
+
+.md-top-app-bar--center .md-top-app-bar__search-field {
+  justify-content: center;
+}
+
+.md-top-app-bar__search > .md-top-app-bar__search-action {
+  position: relative;
+  margin-inline-start: auto;
+  --md-toolbar-button-color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-top-app-bar__search-placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Avatar: 32dp in a 48dp slot ---------- */
+.md-top-app-bar__avatar {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: 8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  --md-ripple-color: var(--md-sys-color-on-primary);
+}
+
+.md-top-app-bar__avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-top-app-bar__avatar-monogram {
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+@media (forced-colors: active) {
+  .md-top-app-bar[data-scrolled] > .md-top-app-bar__surface {
+    border-bottom: 1px solid CanvasText;
+  }
+  .md-top-app-bar__search {
+    border: 1px solid ButtonText;
+  }
+}

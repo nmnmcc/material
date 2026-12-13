@@ -1,0 +1,9 @@
+/*
+ * Fonts — https://m3.material.io/styles/typography/fonts
+ * Roboto (default), Google Sans Flex, Google Sans and Material Symbols.
+ */
+@import "@fontsource-variable/roboto/wght.css";
+@import "@fontsource-variable/google-sans-flex/full.css";
+@import "@fontsource-variable/google-sans/full.css";
+@import "material-symbols/outlined.css";
+@import "material-symbols/rounded.css";

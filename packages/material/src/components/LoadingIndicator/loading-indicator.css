@@ -1,0 +1,62 @@
+/*
+ * Loading indicator — https://m3.material.io/components/loading-indicator/specs
+ * Parts: .md-loading-indicator__indicator, __shape
+ * State: --contained; aria-valuenow (absent while indeterminate)
+ */
+
+.md-loading-indicator {
+  --_size: var(--md-loading-indicator-size, 48px);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--_size);
+  height: var(--_size);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-primary);
+  vertical-align: middle;
+}
+
+.md-loading-indicator--contained {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.md-loading-indicator__indicator {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.md-loading-indicator__shape {
+  fill: currentColor;
+}
+
+/* With reduced motion the still shape pulses, to show work goes on. */
+@keyframes md-loading-indicator-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-loading-indicator:not([aria-valuenow]) .md-loading-indicator__shape {
+    animation: md-loading-indicator-pulse 1300ms var(--md-sys-motion-easing-standard) infinite alternate;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-loading-indicator {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+  .md-loading-indicator--contained {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

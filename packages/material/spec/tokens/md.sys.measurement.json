@@ -1,0 +1,59 @@
+{
+ "name": "Spacing",
+ "tokens": {
+  "md.sys.measurement.space500": {
+   "value": 40
+  },
+  "md.sys.measurement.space0": {
+   "value": 0
+  },
+  "md.sys.measurement.space25": {
+   "value": 2
+  },
+  "md.sys.measurement.space50": {
+   "value": 4
+  },
+  "md.sys.measurement.space75": {
+   "value": 6
+  },
+  "md.sys.measurement.space100": {
+   "value": 8
+  },
+  "md.sys.measurement.space125": {
+   "value": 10
+  },
+  "md.sys.measurement.space150": {
+   "value": 12
+  },
+  "md.sys.measurement.space175": {
+   "value": 14
+  },
+  "md.sys.measurement.space200": {
+   "value": 16
+  },
+  "md.sys.measurement.space250": {
+   "value": 20
+  },
+  "md.sys.measurement.space300": {
+   "value": 24
+  },
+  "md.sys.measurement.space400": {
+   "value": 32
+  },
+  "md.sys.measurement.space450": {
+   "value": 36
+  },
+  "md.sys.measurement.space600": {
+   "value": 48
+  },
+  "md.sys.measurement.space700": {
+   "value": 56
+  },
+  "md.sys.measurement.space800": {
+   "value": 64
+  },
+  "md.sys.measurement.space900": {
+   "value": 72
+  }
+ }
+}

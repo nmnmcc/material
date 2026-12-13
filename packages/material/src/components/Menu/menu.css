@@ -1,0 +1,458 @@
+/*
+ * Menu — https://m3.material.io/components/menus/specs
+ * Parts: md-menu-positioner, md-menu, md-menu__{group,label,divider},
+ *   md-menu-item, md-menu-item__{container,leading,indent,text,label,supporting-text,trailing,
+ *   trailing-text,trailing-icon,badge}
+ * State: data-starting-style, data-ending-style, data-instant, data-highlighted, data-checked,
+ *   data-disabled, aria-expanded
+ */
+
+/* ---------- Positioner: the popup carries the look ---------- */
+.md-menu-positioner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: inherit;
+  outline: none;
+}
+
+/* ---------- Container ---------- */
+.md-menu {
+  --_container: var(--md-sys-color-surface-container-low);
+  --_label: var(--md-sys-color-on-surface);
+  --_icon: var(--md-sys-color-on-surface-variant);
+  --_supporting: var(--md-sys-color-on-surface-variant);
+  --_trailing: var(--md-sys-color-on-surface-variant);
+  --_selected-container: var(--md-sys-color-tertiary-container);
+  --_selected-content: var(--md-sys-color-on-tertiary-container);
+  --_radius: var(--md-sys-shape-corner-large);
+  --_elevation: var(--md-sys-elevation-level2);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 112px;
+  max-width: 280px;
+  max-height: var(--available-height, none);
+  margin: 0;
+  padding: 2px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--_radius);
+  background-color: var(--_container);
+  box-shadow: var(--_elevation);
+  color: var(--_label);
+  outline: none;
+  /* Concentric with the container, far enough out to leave the shadow whole. */
+  clip-path: inset(-16px round calc(var(--_radius) + 16px));
+  transform-origin: top center;
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    scale var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-menu--vibrant {
+  --_container: var(--md-sys-color-tertiary-container);
+  --_label: var(--md-sys-color-on-tertiary-container);
+  --_icon: var(--md-sys-color-on-tertiary-container);
+  --_supporting: var(--md-sys-color-on-tertiary-container);
+  --_trailing: var(--md-sys-color-on-tertiary-container);
+  --_selected-container: var(--md-sys-color-tertiary);
+  --_selected-content: var(--md-sys-color-on-tertiary);
+}
+
+.md-menu--match-anchor {
+  min-width: max(112px, var(--anchor-width, 0px));
+  max-width: max(280px, var(--anchor-width, 0px));
+}
+
+/* A menu whose submenu is open gives up its rounder corners to the submenu. */
+.md-menu:has(> .md-menu-item[aria-expanded="true"], > * > .md-menu-item[aria-expanded="true"]) {
+  --_radius: var(--md-sys-shape-corner-small);
+}
+
+/*
+ * Enter and exit: the container grows from, and collapses to, the edge at its
+ * anchor while decompressing its items and fading, as in the guidelines' motion videos.
+ */
+.md-menu[data-side="top"] {
+  transform-origin: bottom center;
+}
+
+.md-menu[data-side="right"] {
+  transform-origin: top left;
+}
+
+.md-menu[data-side="left"] {
+  transform-origin: top right;
+}
+
+.md-menu:is([data-starting-style], [data-ending-style]) {
+  clip-path: inset(0 0 70% 0 round var(--_radius));
+  scale: 1 0.72;
+  opacity: 0;
+}
+
+.md-menu[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+  clip-path: inset(70% 0 0 0 round var(--_radius));
+}
+
+/* The side can flip while the menu is being placed: take the start state as it is then. */
+.md-menu[data-starting-style] {
+  transition: none;
+}
+
+.md-menu:is([data-instant="dismiss"], [data-instant="trigger-change"], [data-instant="group"]) {
+  transition: none;
+}
+
+/* ---------- Groups: each a container, 2dp apart, instead of the menu's own ---------- */
+.md-menu:has(> .md-menu__group) {
+  gap: 2px;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.md-menu__group {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--_container);
+  box-shadow: var(--_elevation);
+  transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+}
+
+.md-menu__group:first-child {
+  border-top-left-radius: var(--_radius);
+  border-top-right-radius: var(--_radius);
+}
+
+.md-menu__group:last-child {
+  border-bottom-left-radius: var(--_radius);
+  border-bottom-right-radius: var(--_radius);
+}
+
+.md-menu__group[hidden] {
+  display: none;
+}
+
+/* ---------- Group label and divider ---------- */
+.md-menu__label {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+.md-menu--vibrant .md-menu__label {
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.md-menu__divider {
+  flex: none;
+  height: 1px;
+  margin: 4px 12px 3px;
+  background-color: var(--md-sys-color-outline-variant);
+}
+
+/* ---------- Items: a 48dp row around the 44dp container that holds the state layer ---------- */
+.md-menu-item {
+  display: block;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-menu-item[hidden] {
+  display: none;
+}
+
+.md-menu-item__container {
+  --_shape: var(--md-sys-shape-corner-extra-small);
+  --md-ripple-color: var(--_label);
+  --md-icon-size: 20px;
+  --md-icon-optical-size: 20;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px;
+  border-radius: var(--_shape);
+  background-color: transparent;
+  color: var(--_label);
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-menu-item__leading {
+  color: var(--_icon);
+}
+
+.md-menu-item__indent {
+  width: var(--md-icon-size);
+  height: var(--md-icon-size);
+  flex: none;
+}
+
+.md-menu-item__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.md-menu-item__label {
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+.md-menu-item__supporting-text {
+  color: var(--_supporting);
+  font-family: var(--md-sys-typescale-body-small-font);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.md-menu-item__trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  /* 12dp at least between the text and what follows it. */
+  margin-inline-start: 4px;
+  color: var(--_icon);
+}
+
+.md-menu-item__trailing-text {
+  color: var(--_trailing);
+  white-space: nowrap;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+/* A tonal badge, as in the anatomy diagram. */
+.md-menu-item__badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  max-width: 34px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+}
+
+/* The first and last item of a menu or group round their outer corners to medium. */
+:is(.md-menu:not(.md-menu--baseline), .md-menu__group)
+  > :is(.md-menu-item:nth-child(1 of .md-menu-item), :first-child > .md-menu-item:nth-child(1 of .md-menu-item))
+  > .md-menu-item__container {
+  border-start-start-radius: var(--md-sys-shape-corner-medium);
+  border-start-end-radius: var(--md-sys-shape-corner-medium);
+}
+
+:is(.md-menu:not(.md-menu--baseline), .md-menu__group)
+  > :is(
+    .md-menu-item:nth-last-child(1 of .md-menu-item),
+    :last-child > .md-menu-item:nth-last-child(1 of .md-menu-item)
+  )
+  > .md-menu-item__container {
+  border-end-start-radius: var(--md-sys-shape-corner-medium);
+  border-end-end-radius: var(--md-sys-shape-corner-medium);
+}
+
+/* Selected: the container fills and its corners grow to medium. */
+.md-menu-item[data-checked] > .md-menu-item__container {
+  --_shape: var(--md-sys-shape-corner-medium);
+  --_label: var(--_selected-content);
+  --_icon: var(--_selected-content);
+  --_supporting: var(--_selected-content);
+  --_trailing: var(--_selected-content);
+  background-color: var(--_selected-container);
+}
+
+.md-menu-item[data-checked] .md-icon {
+  --md-icon-fill: 1;
+}
+
+/* State layers: hover from the pointer's highlight or an open submenu, focus from the keyboard. */
+.md-menu-item:is([data-highlighted], [aria-expanded="true"]):not([data-disabled])
+  > .md-menu-item__container
+  > .md-ripple::before {
+  opacity: var(--md-sys-state-hover-state-layer-opacity);
+}
+
+.md-menu-item:focus-visible:not([data-disabled]) > .md-menu-item__container > .md-ripple::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+/* The focus indicator: 3dp of secondary, inside the container. */
+.md-menu-item__container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--md-sys-color-secondary);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.md-menu-item:focus-visible > .md-menu-item__container::after {
+  opacity: 1;
+}
+
+/* Disabled: content at 38%, no state layer; a selected item keeps a fill at 38%. */
+.md-menu-item[data-disabled] {
+  cursor: default;
+}
+
+.md-menu-item[data-disabled]:not([data-checked]) > .md-menu-item__container {
+  --_icon: var(--_label);
+  --_supporting: var(--_label);
+  --_trailing: var(--_label);
+}
+
+.md-menu-item[data-disabled][data-checked] > .md-menu-item__container {
+  background-color: color-mix(in srgb, var(--_selected-container) 38%, transparent);
+}
+
+.md-menu-item[data-disabled] > .md-menu-item__container > :not(.md-ripple) {
+  opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+}
+
+.md-menu-item[data-disabled] > .md-menu-item__container > .md-ripple {
+  display: none;
+}
+
+/* The trigger of an open menu shows as pressed. */
+.md-interactive[aria-haspopup="menu"][aria-expanded="true"]:not(.md-menu-item) > .md-ripple::before {
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+
+/* ---------- Baseline menu: 48dp items, down to 36dp at density -3 ---------- */
+.md-menu--baseline {
+  --_container: var(--md-sys-color-surface-container);
+  --_radius: var(--md-sys-shape-corner-extra-small);
+  --_selected-container: var(--md-sys-color-secondary-container);
+  --_selected-content: var(--md-sys-color-on-secondary-container);
+  --_item-height: 48px;
+  padding: 8px 0;
+}
+
+.md-menu--density-1 {
+  --_item-height: 44px;
+}
+
+.md-menu--density-2 {
+  --_item-height: 40px;
+}
+
+.md-menu--density-3 {
+  --_item-height: 36px;
+}
+
+.md-menu--baseline .md-menu-item {
+  padding: 0;
+}
+
+.md-menu--baseline .md-menu-item__container {
+  --_shape: 0px;
+  --md-icon-size: 24px;
+  --md-icon-optical-size: 24;
+  gap: 12px;
+  min-height: var(--_item-height);
+  padding: 4px 12px;
+}
+
+.md-menu--baseline .md-menu-item__trailing {
+  margin-inline-start: 0;
+}
+
+.md-menu--baseline .md-menu-item[data-checked] > .md-menu-item__container {
+  --_shape: 0px;
+}
+
+.md-menu--baseline .md-menu-item[data-checked] .md-icon {
+  --md-icon-fill: 0;
+}
+
+/* A full-width divider with 8dp above and below. */
+.md-menu--baseline .md-menu__divider {
+  margin: 8px 0;
+}
+
+.md-menu--baseline .md-menu__label {
+  padding: 6px 12px;
+}
+
+/* ---------- Accessibility ---------- */
+/* Reduced motion: the menu only fades; corners change at once. */
+@media (prefers-reduced-motion: reduce) {
+  .md-menu:is([data-starting-style], [data-ending-style]),
+  .md-menu[data-side]:is([data-starting-style], [data-ending-style]) {
+    clip-path: inset(-16px round calc(var(--_radius) + 16px));
+    scale: none;
+  }
+  .md-menu,
+  .md-menu[data-side="top"],
+  .md-menu-item__container {
+    transition-property: opacity, background-color, color;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-menu,
+  .md-menu__group {
+    border: 1px solid CanvasText;
+  }
+  .md-menu:has(> .md-menu__group) {
+    border: 0;
+  }
+  .md-menu-item[data-checked] > .md-menu-item__container {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .md-menu-item[data-disabled] {
+    color: GrayText;
+  }
+}

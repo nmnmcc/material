@@ -1,0 +1,537 @@
+/*
+ * Navigation rail — https://m3.material.io/components/navigation-rail/specs
+ * Parts: .md-navigation-rail, __header, __menu, __fab, __sections, __section,
+ *   __section-header, __destinations, __slot, __item, __sizer, __footer,
+ *   __popup, __scrim
+ * State: data-expanded, data-alignment, data-labels, aria-current; the kit's
+ *   data-starting-style and data-ending-style
+ *
+ * Expanded rules exclude a popup that is entering or leaving, so a modal rail
+ * grows out of the collapsed one. Widths interpolate without keyword sizes:
+ * each item is a grid "96px 0fr" → "0px 1fr" whose flexible track holds a
+ * hidden sizer as wide as the expanded item, and the rail hugs its items.
+ */
+
+/* ---------- Container ---------- */
+.md-navigation-rail {
+  --_spatial: var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+  --_effects: var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects);
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: max-content;
+  min-width: 96px;
+  max-width: 360px;
+  block-size: 100%;
+  padding: 44px 0 56px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+  transition:
+    min-width var(--_spatial),
+    padding var(--_spatial);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  ) {
+  min-width: 220px;
+  padding: 44px 20px 20px;
+}
+
+.md-navigation-rail[data-alignment="middle"] {
+  justify-content: center;
+}
+
+/* ---------- Header: menu button and FAB ---------- */
+.md-navigation-rail__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-inline: 20px;
+  transition: margin var(--_spatial);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__header {
+  margin-inline: 0;
+}
+
+.md-navigation-rail[data-alignment="middle"] .md-navigation-rail__header {
+  position: absolute;
+  top: 44px;
+  inset-inline-start: 0;
+  margin-inline: 0;
+  padding-inline: 20px;
+}
+
+.md-navigation-rail__fab {
+  display: flex;
+}
+
+/* A FAB nested in the rail rests at level 0. */
+.md-navigation-rail__fab > .md-fab:not(:hover, :active) {
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+/* A 56dp standard icon button. */
+.md-navigation-rail__menu {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface-variant);
+  --md-icon-size: 24px;
+}
+
+/* ---------- Footer ----------
+ * At the bottom, staying there when the rail scrolls. It keeps the collapsed
+ * width, so its content stays centred on the icons while expanded. */
+.md-navigation-rail__footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  margin-top: auto;
+  /* The rail's own container color, so scrolled items pass under it. */
+  background-color: inherit;
+  transition: margin var(--_spatial);
+}
+
+.md-navigation-rail:has(> .md-navigation-rail__footer) {
+  padding-bottom: 20px;
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  > .md-navigation-rail__footer {
+  margin-inline-start: -20px;
+}
+
+/* Centred destinations stay centred: the footer is out of the flow. */
+.md-navigation-rail[data-alignment="middle"] > .md-navigation-rail__footer {
+  position: absolute;
+  bottom: 20px;
+  inset-inline-start: 0;
+  margin: 0;
+}
+
+/* ---------- Sections ---------- */
+.md-navigation-rail__sections,
+.md-navigation-rail__destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: gap var(--_spatial);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__sections {
+  gap: 12px;
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__destinations {
+  gap: 0;
+}
+
+.md-navigation-rail__slot {
+  display: flex;
+}
+
+/* 12dp above the text (the sections' gap) and 8dp below. Hidden collapsed. */
+.md-navigation-rail__section-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  /* Doesn't widen the rail, which hugs its items. */
+  contain: inline-size;
+  height: 0;
+  padding-inline: 16px;
+  overflow: hidden;
+  opacity: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  transition:
+    height var(--_spatial),
+    opacity var(--_effects);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__section-header {
+  height: 28px;
+  opacity: 1;
+}
+
+/* ---------- Item ---------- */
+.md-navigation-rail__item {
+  --_indicator-radius: 16px;
+  /* The hit area is laid out in fixed numbers here, and an expanded item
+   * hugs its content, which size containment would hide. */
+  container-type: normal;
+  display: grid;
+  grid-template-columns: 96px 0fr;
+  grid-template-rows: 100%;
+  flex-shrink: 0;
+  height: 64px;
+  transition:
+    grid-template-columns var(--_spatial),
+    height var(--_spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item {
+  --_indicator-radius: 28px;
+  --_current-label-color: var(--md-sys-color-on-secondary-container);
+  grid-template-columns: 0px 1fr;
+  height: 56px;
+}
+
+/* The body fills the item and takes no part in its width: the sizer does. */
+.md-navigation-rail__item .md-navigation-item__body {
+  grid-area: 1 / 1 / 2 / -1;
+  contain: inline-size;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline-start: 48px;
+}
+
+.md-navigation-rail__sizer {
+  grid-area: 1 / 2;
+  min-width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.md-navigation-rail__sizer-content {
+  display: flex;
+  width: max-content;
+  padding-inline: 48px 16px;
+}
+
+.md-navigation-rail__item .md-navigation-item__indicator {
+  inset-inline-start: 20px;
+  top: 6px;
+  width: 56px;
+  height: 32px;
+  transition:
+    inset-inline-start var(--_spatial),
+    top var(--_spatial),
+    width var(--_spatial),
+    height var(--_spatial),
+    border-radius var(--_spatial);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__indicator {
+  inset-inline-start: 0;
+  top: 0;
+  width: 100%;
+  height: 56px;
+}
+
+.md-navigation-rail__item .md-navigation-item__indicator::after {
+  inset: -6px -20px -26px;
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__indicator::after {
+  inset: 0;
+}
+
+.md-navigation-rail__item .md-navigation-item__icon {
+  position: absolute;
+  inset-inline-start: 36px;
+  top: 10px;
+  transition:
+    inset-inline-start var(--_spatial),
+    top var(--_spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__icon {
+  inset-inline-start: 16px;
+  top: 16px;
+}
+
+/* ---------- Labels ----------
+ * The two labels swap, as Compose's do half way through the spring (about a
+ * fifth of its duration): what leaves fades out in that time, then what comes
+ * fades in. `--_leave` is the leaving fade, `--_enter` the coming one.
+ */
+.md-navigation-rail {
+  --_half: calc(var(--md-sys-motion-spring-default-spatial-duration) * 0.18);
+  --_leave: var(--_half) linear;
+  --_enter: calc(var(--_half) * 2) linear var(--_half);
+}
+
+/* Under the icon, centred on it. */
+.md-navigation-rail__item .md-navigation-item__label {
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 42px;
+  width: 88px;
+  text-align: center;
+  transition:
+    opacity var(--_enter),
+    inset-inline-start var(--_spatial);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__label {
+  inset-inline-start: -16px;
+  opacity: 0;
+  transition:
+    opacity var(--_leave),
+    inset-inline-start var(--_spatial);
+}
+
+/* Beside the icon. Its text is generated, so the name is read once. */
+.md-navigation-item__side-label {
+  /* Positioned so it paints over the indicator, as the badge after it is. */
+  position: relative;
+  flex: none;
+  max-width: 256px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+.md-navigation-item__side-label::before {
+  content: attr(data-label);
+}
+
+/* A large badge sits on the icon while collapsed and after the label,
+ * 8dp away, while expanded. */
+.md-navigation-rail__item .md-navigation-item__trailing-badge {
+  position: relative;
+  margin-inline-start: 8px;
+}
+
+.md-navigation-rail__item
+  .md-navigation-item__body
+  > :is(.md-navigation-item__side-label, .md-navigation-item__trailing-badge) {
+  opacity: 0;
+  transition: opacity var(--_leave);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__body
+  > :is(.md-navigation-item__side-label, .md-navigation-item__trailing-badge) {
+  opacity: 1;
+  transition: opacity var(--_enter);
+}
+
+.md-navigation-rail__item .md-navigation-item__icon > .md-badge--large {
+  transition: opacity var(--_enter);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item
+  .md-navigation-item__icon
+  > .md-badge--large {
+  opacity: 0;
+  transition: opacity var(--_leave);
+}
+
+/* Collapsed without labels: a 56 × 56 indicator, 4dp from the top. */
+.md-navigation-rail[data-labels="hidden"] .md-navigation-rail__item {
+  --_indicator-radius: 28px;
+}
+
+.md-navigation-rail[data-labels="hidden"] .md-navigation-rail__item .md-navigation-item__indicator {
+  top: 4px;
+  height: 56px;
+}
+
+.md-navigation-rail[data-labels="hidden"] .md-navigation-rail__item .md-navigation-item__indicator::after {
+  inset: -4px -20px;
+}
+
+.md-navigation-rail[data-labels="hidden"] .md-navigation-rail__item .md-navigation-item__icon {
+  top: 20px;
+}
+
+.md-navigation-rail[data-labels="hidden"] .md-navigation-rail__item .md-navigation-item__label {
+  opacity: 0;
+}
+
+/* Focus: 3dp inside the item, 12dp corners, collapsed; 2dp outside the
+ * indicator, expanded. */
+.md-navigation-rail__item:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+  border-radius: 15px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item:focus-visible {
+  outline: none;
+  animation: none;
+}
+
+.md-navigation-rail[data-expanded]:not(
+    .md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) *
+  )
+  .md-navigation-rail__item:focus-visible
+  .md-navigation-item__indicator {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: 2px;
+  animation: md-focus-ring 600ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* ---------- Modal ---------- */
+.md-navigation-rail-host {
+  display: contents;
+}
+
+.md-navigation-rail__modal {
+  display: contents;
+}
+
+.md-navigation-rail__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: var(--md-sys-color-scrim);
+  opacity: 0.32;
+  transition: opacity
+    var(--_effects, var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects));
+}
+
+.md-navigation-rail__scrim:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.md-navigation-rail__popup {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level2);
+  overflow: hidden;
+  outline: none;
+  translate: var(--drawer-swipe-movement-x, 0) 0;
+  /* The popup stays mounted as long as its own transitions run: the colour
+   * takes the spatial spring's duration so the rail can shrink all the way. */
+  transition:
+    box-shadow var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects),
+    background-color var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-effects);
+}
+
+/* It grows out of, and shrinks into, the collapsed rail: its surface color,
+ * no shadow, and an extended FAB collapsed. */
+.md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style]) {
+  background-color: var(--md-sys-color-surface);
+  box-shadow: none;
+}
+
+.md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style])
+  .md-fab--extended {
+  padding-inline: var(--_collapsed-padding);
+}
+
+.md-navigation-rail__popup:not(.md-navigation-rail__popup--slide):is([data-starting-style], [data-ending-style])
+  .md-fab--extended
+  .md-fab__label-box {
+  grid-template-columns: 0fr;
+  margin-inline-start: 0;
+  opacity: 0;
+}
+
+/* Without a collapsed rail it slides in from the edge. */
+.md-navigation-rail__popup--slide {
+  transition: translate var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial);
+}
+
+.md-navigation-rail__popup--slide:is([data-starting-style], [data-ending-style]) {
+  translate: -100% 0;
+}
+
+.md-navigation-rail__popup--slide:dir(rtl):is([data-starting-style], [data-ending-style]) {
+  translate: 100% 0;
+}
+
+.md-navigation-rail__popup > .md-navigation-rail {
+  background-color: inherit;
+}
+
+@media (forced-colors: active) {
+  .md-navigation-rail[data-expanded] .md-navigation-item[aria-current="page"] .md-navigation-item__side-label {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .md-navigation-rail__popup {
+    border-inline-end: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "name": "Split button - Size - Xlarge",
+ "tokens": {
+  "md.comp.split-button.xlarge.inner-corner.corner-size": {
+   "reference": "md.sys.shape.corner-value.medium",
+   "value": 12
+  },
+  "md.comp.split-button.xlarge.inner-corner.hovered.corner-size": {
+   "reference": "md.sys.shape.corner-value.large-increased",
+   "value": 20
+  },
+  "md.comp.split-button.xlarge.trailing-button.inner-corner.selected.corner-size": {
+   "value": 50
+  },
+  "md.comp.split-button.xlarge.inner-corner.pressed.corner-size": {
+   "reference": "md.sys.shape.corner-value.large-increased",
+   "value": 20
+  },
+  "md.comp.split-button.xlarge.container.height": {
+   "value": 136
+  },
+  "md.comp.split-button.xlarge.between-space": {
+   "reference": "md.sys.measurement.space25",
+   "value": 2
+  },
+  "md.comp.split-button.xlarge.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.split-button.xlarge.leading-button.leading-space": {
+   "reference": "md.sys.measurement.space800",
+   "value": 64
+  },
+  "md.comp.split-button.xlarge.leading-button.trailing-space": {
+   "reference": "md.sys.measurement.space800",
+   "value": 64
+  },
+  "md.comp.split-button.xlarge.trailing-button.icon.size": {
+   "value": 50
+  },
+  "md.comp.split-button.xlarge.trailing-button.leading-space": {
+   "value": 43
+  },
+  "md.comp.split-button.xlarge.trailing-button.trailing-space": {
+   "value": 43
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "name": "Divider",
+ "tokens": {
+  "md.comp.divider.color": {
+   "reference": "md.sys.color.outline-variant",
+   "value": "#cac4d0",
+   "mediumContrast": "#79747e",
+   "highContrast": "#49454f",
+   "dark": "#49454f",
+   "darkMediumContrast": "#938f99"
+  },
+  "md.comp.divider.thickness": {
+   "value": 1
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "name": "Elevation",
+ "tokens": {
+  "md.sys.elevation.level0": {
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.level1": {
+   "value": {
+    "elevation": {
+     "value": 1,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.level2": {
+   "value": {
+    "elevation": {
+     "value": 3,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.level3": {
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.level4": {
+   "value": {
+    "elevation": {
+     "value": 8,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.level5": {
+   "value": {
+    "elevation": {
+     "value": 12,
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.sys.elevation.surface-tint-color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "mediumContrast": "#4f378b",
+   "highContrast": "#381e72",
+   "dark": "#d0bcff",
+   "darkMediumContrast": "#eaddff",
+   "darkHighContrast": "#f6edff"
+  }
+ }
+}

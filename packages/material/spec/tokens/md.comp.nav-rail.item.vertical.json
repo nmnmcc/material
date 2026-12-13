@@ -1,0 +1,48 @@
+{
+ "name": "Nav rail item - Vertical",
+ "tokens": {
+  "md.comp.nav-rail.item.vertical.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.nav-rail.item.vertical.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.nav-rail.item.vertical.active-indicator.height": {
+   "value": 32
+  },
+  "md.comp.nav-rail.item.vertical.icon-label-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.nav-rail.item.vertical.label-text.font": {
+   "reference": "md.sys.typescale.label-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.nav-rail.item.vertical.active-indicator.width": {
+   "value": 56
+  }
+ }
+}

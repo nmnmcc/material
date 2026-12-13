@@ -1,0 +1,53 @@
+{
+ "name": "Nav rail item - Common",
+ "tokens": {
+  "md.comp.nav-rail.item.icon.size": {
+   "value": 24
+  },
+  "md.comp.nav-rail.item.active-indicator.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.nav-rail.item.active-indicator.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.nav-rail.item.active-indicator.icon-label-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.nav-rail.item.active-indicator.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.nav-rail.item.container.height": {
+   "value": 64
+  },
+  "md.comp.nav-rail.item.container.vertical-space": {
+   "reference": "md.sys.measurement.space75",
+   "value": 6
+  },
+  "md.comp.nav-rail.item.header-space-minimum": {
+   "reference": "md.sys.measurement.space500",
+   "value": 40
+  },
+  "md.comp.nav-rail.item.container.shape": {
+   "reference": "md.sys.shape.corner.none",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.nav-rail.item.short.container.height": {
+   "value": 56
+  }
+ }
+}

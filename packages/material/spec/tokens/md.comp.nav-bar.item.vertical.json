@@ -1,0 +1,44 @@
+{
+ "name": "Nav bar - Item - Vertical",
+ "tokens": {
+  "md.comp.nav-bar.item.vertical.label-text.font": {
+   "reference": "md.sys.typescale.label-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 12,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.5,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 16,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.nav-bar.item.vertical.active-indicator.height": {
+   "value": 32
+  },
+  "md.comp.nav-bar.item.vertical.active-indicator.width": {
+   "value": 56
+  },
+  "md.comp.nav-bar.item.vertical.container.between-space": {
+   "reference": "md.sys.measurement.space75",
+   "value": 6
+  },
+  "md.comp.nav-bar.item.vertical.active-indicator.icon-label-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  }
+ }
+}

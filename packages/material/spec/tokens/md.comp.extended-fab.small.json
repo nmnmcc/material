@@ -1,0 +1,60 @@
+{
+ "name": "Extended FAB - Size - Small",
+ "tokens": {
+  "md.comp.extended-fab.small.container.height": {
+   "value": 56
+  },
+  "md.comp.extended-fab.small.label-text": {
+   "reference": "md.sys.typescale.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.extended-fab.small.icon.size": {
+   "value": 24
+  },
+  "md.comp.extended-fab.small.container.shape": {
+   "reference": "md.sys.shape.corner.large",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_ROUNDED_CORNERS",
+     "defaultSize": {
+      "value": 16,
+      "unit": "DIPS"
+     }
+    }
+   }
+  },
+  "md.comp.extended-fab.small.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.extended-fab.small.icon-label-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.extended-fab.small.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  }
+ }
+}

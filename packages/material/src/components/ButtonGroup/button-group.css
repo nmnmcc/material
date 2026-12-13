@@ -1,0 +1,155 @@
+/*
+ * Button group — https://m3.material.io/components/button-groups/specs
+ * Parts: .md-button-group; its children are buttons and icon buttons, and
+ * .md-button-group__press where a standard group follows presses
+ * State: aria-pressed, data-group-pressed
+ */
+.md-button-group {
+  --_gap: 12px;
+  --_group-height: 40px;
+  --_group-inner: var(--md-sys-shape-corner-small);
+  --_group-inner-pressed: var(--md-sys-shape-corner-extra-small);
+  --_group-full: calc(var(--_group-height) / 2);
+  --_group-outer: var(--_group-full);
+  --_press-delta: 0px;
+
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+/* ---------- Sizes ---------- */
+.md-button-group--square {
+  --_group-outer: var(--_group-inner);
+}
+
+.md-button-group--xs {
+  --_gap: 18px;
+  --_group-height: 32px;
+}
+
+/* A square group's outer corners are 4dp at this size; its inner ones are the
+   token's 8dp. */
+.md-button-group--xs.md-button-group--square {
+  --_group-outer: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-button-group--m {
+  --_gap: 8px;
+  --_group-height: 56px;
+}
+
+.md-button-group--l {
+  --_gap: 8px;
+  --_group-height: 96px;
+  --_group-inner: var(--md-sys-shape-corner-large);
+  --_group-inner-pressed: var(--md-sys-shape-corner-medium);
+}
+
+.md-button-group--xl {
+  --_gap: 8px;
+  --_group-height: 136px;
+  --_group-inner: var(--md-sys-shape-corner-large-increased);
+  --_group-inner-pressed: var(--md-sys-shape-corner-large);
+}
+
+/* ---------- Standard ----------
+ * A pressed button grows by `--_press-delta`; a neighbour on each side gives up
+ * half of it, a single neighbour all of it, so the group keeps its width.
+ */
+.md-button-group--standard {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--_gap);
+}
+
+.md-button-group--standard > * {
+  --_group-adjust: 0px;
+}
+
+.md-button-group--standard > [data-group-pressed] {
+  --_group-adjust: var(--_press-delta);
+}
+
+.md-button-group--standard > :has(+ [data-group-pressed]),
+.md-button-group--standard > [data-group-pressed] + * {
+  --_group-adjust: calc(var(--_press-delta) / -2);
+}
+
+.md-button-group--standard > :first-child[data-group-pressed] + *,
+.md-button-group--standard > :has(+ :nth-last-child(1 of .md-interactive)[data-group-pressed]) {
+  --_group-adjust: calc(var(--_press-delta) * -1);
+}
+
+/* Common buttons hug their label, so they change width by their padding. */
+.md-button-group--standard > .md-button {
+  --md-button-padding-delta: calc(var(--_group-adjust) / 2);
+}
+
+/* Icon buttons have a fixed width, which they widen by the delta. */
+.md-button-group--standard > .md-icon-button {
+  --md-icon-button-width-delta: var(--_group-adjust);
+}
+
+/* ---------- Connected ----------
+ * Equal segments. Pressed tightens the inner corners, selected rounds them
+ * fully, pressed winning.
+ */
+.md-button-group__press {
+  display: none;
+}
+
+.md-button-group--connected {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  gap: 2px;
+}
+
+.md-button-group--square {
+  --_group-outer: var(--_group-inner);
+}
+
+.md-button-group--connected > * {
+  --_inner: var(--_group-inner);
+  --_start: var(--_inner);
+  --_end: var(--_inner);
+  min-width: 48px;
+  border-start-start-radius: var(--_start);
+  border-end-start-radius: var(--_start);
+  border-start-end-radius: var(--_end);
+  border-end-end-radius: var(--_end);
+}
+
+.md-button-group--connected > :first-child {
+  --_start: var(--_group-outer);
+}
+
+.md-button-group--connected > :last-child {
+  --_end: var(--_group-outer);
+}
+
+.md-button-group--connected > [aria-pressed="true"] {
+  --_inner: var(--_group-full);
+  --_start: var(--_group-full);
+  --_end: var(--_group-full);
+}
+
+.md-button-group--connected > :active:not(:disabled, [aria-disabled="true"]) {
+  --_inner: var(--_group-inner-pressed);
+  --_start: var(--_inner);
+  --_end: var(--_inner);
+}
+
+.md-button-group--connected > :first-child:active:not(:disabled, [aria-disabled="true"]) {
+  --_start: var(--_group-outer);
+}
+
+.md-button-group--connected > :last-child:active:not(:disabled, [aria-disabled="true"]) {
+  --_end: var(--_group-outer);
+}
+
+/* The focus indicator of a segment draws over its neighbours. */
+.md-button-group--connected > :focus-visible {
+  z-index: 1;
+}

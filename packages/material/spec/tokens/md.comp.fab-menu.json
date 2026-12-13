@@ -1,0 +1,98 @@
+{
+ "name": "FAB menu - Common",
+ "tokens": {
+  "md.comp.fab-menu.menu-item.trailing-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.fab-menu.menu-item.between-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.fab-menu.menu-item.icon-label-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.fab-menu.menu-item.leading-space": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.fab-menu.menu-item.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.fab-menu.menu-item.container.elevation": {
+   "reference": "md.sys.elevation.level0",
+   "value": {
+    "elevation": {
+     "unit": "DIPS"
+    }
+   }
+  },
+  "md.comp.fab-menu.menu-item.icon.size": {
+   "value": 24
+  },
+  "md.comp.fab-menu.menu-item.label-text": {
+   "reference": "md.sys.typescale.title-medium",
+   "value": {
+    "type": {
+     "fontNames": {
+      "values": [
+       "Roboto"
+      ]
+     },
+     "fontWeight": 500,
+     "fontSize": {
+      "value": 16,
+      "unit": "POINTS"
+     },
+     "fontTracking": {
+      "value": 0.15,
+      "unit": "POINTS"
+     },
+     "lineHeight": {
+      "value": 24,
+      "unit": "POINTS"
+     }
+    }
+   }
+  },
+  "md.comp.fab-menu.menu-item.container.height": {
+   "value": 56
+  },
+  "md.comp.fab-menu.close-button.container.height": {
+   "value": 56
+  },
+  "md.comp.fab-menu.close-button.container.width": {
+   "value": 56
+  },
+  "md.comp.fab-menu.close-button.icon.size": {
+   "value": 20
+  },
+  "md.comp.fab-menu.close-button.between-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.fab-menu.close-button.container.shape": {
+   "reference": "md.sys.shape.corner.full",
+   "value": {
+    "shape": {
+     "family": "SHAPE_FAMILY_CIRCULAR"
+    }
+   }
+  },
+  "md.comp.fab-menu.close-button.container.elevation": {
+   "reference": "md.sys.elevation.level3",
+   "value": {
+    "elevation": {
+     "value": 6,
+     "unit": "DIPS"
+    }
+   }
+  }
+ }
+}

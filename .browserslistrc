@@ -1,0 +1,22 @@
+# The support floor (tier B): everything works at or above these versions.
+# README.md (Browser support) explains the tiers. Keep it and
+# packages/material/docs/vite.config.ts in step.
+chrome >= 123
+edge >= 123
+and_chr >= 123
+android >= 123
+firefox >= 128
+and_ff >= 128
+safari >= 17.5
+ios_saf >= 17.5
+not dead
+
+# Full fidelity (tier A).
+[full]
+last 2 Chrome versions
+last 2 Edge versions
+last 2 ChromeAndroid versions
+last 2 Firefox versions
+Firefox ESR
+last 2 Safari versions
+last 2 iOS versions
