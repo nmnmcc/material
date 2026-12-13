@@ -20,7 +20,13 @@
     PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
   }
-  // lib.optionalAttrs pkgs.stdenv.isLinux { PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1"; };
+  // lib.optionalAttrs pkgs.stdenv.isLinux {
+    PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1";
+    # Headless WebKit (WPE) draws through EGL. Nix's libglvnd looks for its
+    # vendor in /run/opengl-driver, which only NixOS has: point it at Mesa,
+    # whose software renderer needs no GPU.
+    __EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
+  };
 
   scripts = {
     check = {

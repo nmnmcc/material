@@ -2,7 +2,7 @@
 // https://m3.material.io/components/dialogs/specs and md.comp.dialog, md.comp.full-screen-dialog tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, type GalleryPage, hex, px } from "./Gallery.ts"
+import { Gallery, navigate, type GalleryPage, hex, px } from "./Gallery.ts"
 
 const popup = ".md-dialog:not([data-ending-style])"
 
@@ -11,9 +11,7 @@ const openDialog = Effect.fnUntraced(function* (which: string, colorScheme: "lig
   const g = yield* Gallery
   yield* g.open("dialogs", { colorScheme })
   yield* Effect.promise(async () => {
-    await g.page.reload()
-    await g.page.waitForLoadState("networkidle")
-    await g.page.evaluate(() => document.fonts.ready.then(() => undefined))
+    await navigate(g.page)
     await g.page.locator(`[data-demo="open-${which}"]`).click()
     await g.page.locator(`${popup}:not([data-starting-style])`).first().waitFor()
     await g.page.waitForTimeout(400)
@@ -241,7 +239,11 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       assert.strictEqual(action.y + action.height / 2, 28, "centered in the bar")
       yield* Effect.promise(async () => {
         await g.page.locator(`${popup} .md-dialog__scroller`).evaluate((el) => el.scrollTo(0, 80))
-        await g.page.waitForTimeout(400)
+        await g.page.locator(`${popup} > .md-dialog__body[data-overflow-top]`).waitFor()
+        // A slow engine is still mid-way through the colour change after a fixed wait.
+        await g.page
+          .locator(`${popup} .md-dialog__top-bar`)
+          .evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
       })
       const scrolled = yield* g.style(`${popup} .md-dialog__top-bar`, ["background-color"])
       assert.strictEqual(hex(scrolled["background-color"]), "#f3edf7", "surface container once scrolled")

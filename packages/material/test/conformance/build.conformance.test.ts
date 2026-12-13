@@ -10,8 +10,14 @@ const root = new URL("../../docs/", import.meta.url).pathname
 const site = Effect.gen(function* () {
   const server = yield* Effect.acquireRelease(
     Effect.promise(async () => {
-      const options = { root, configFile: `${root}vite.config.ts`, logLevel: "error" as const }
-      await build({ ...options, build: { outDir: "../dist/docs-test", emptyOutDir: true } })
+      // Preview serves `build.outDir`, so both must name the same directory.
+      const options = {
+        root,
+        configFile: `${root}vite.config.ts`,
+        logLevel: "error" as const,
+        build: { outDir: "../dist/docs-test", emptyOutDir: true }
+      }
+      await build(options)
       return preview({ ...options, preview: { port: 0, host: "127.0.0.1" } })
     }),
     (running) => Effect.promise(() => running.close())
@@ -39,7 +45,8 @@ describe("production build", () => {
           page.on("console", (message) => {
             if (message.type() === "error" || /\bERROR\b/.test(message.text())) errors.push(message.text())
           })
-          await page.goto(url)
+          // Firefox now and then never reports the load event; drawing is what counts here.
+          await page.goto(url, { waitUntil: "commit" })
           const surface = () =>
             page.locator(".demo-frame").evaluate((element) => getComputedStyle(element).backgroundColor)
           // If the page never draws, say what it showed and logged instead of only timing out.

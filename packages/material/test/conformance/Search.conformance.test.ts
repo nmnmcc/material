@@ -3,7 +3,7 @@
 // and md.comp.search-view tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, navigate, px } from "./Gallery.ts"
 
 const demo = (id: string) => `[data-demo="${id}"]`
 
@@ -19,8 +19,7 @@ const light = {
 const openView = Effect.fnUntraced(function* (id: string, colorScheme: "light" | "dark" = "light") {
   const g = yield* Gallery
   yield* g.open("search", { colorScheme })
-  yield* Effect.promise(() => g.page.reload())
-  yield* Effect.promise(() => g.page.evaluate(() => document.fonts.ready.then(() => undefined)))
+  yield* Effect.promise(() => navigate(g.page))
   yield* Effect.promise(() => g.page.locator(`${demo(id)} .md-search__trigger`).click())
   yield* Effect.promise(() => g.page.waitForTimeout(500))
   return g

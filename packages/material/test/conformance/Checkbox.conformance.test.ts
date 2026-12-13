@@ -2,7 +2,7 @@
 // https://m3.material.io/components/checkbox/specs and the md.comp.checkbox tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, navigate, px } from "./Gallery.ts"
 
 const at = (demo: string) => `[data-demo="${demo}"] .md-checkbox`
 
@@ -112,7 +112,7 @@ layer(Gallery.layer)("Checkbox conformance", (it) => {
         ),
         (opened) => Effect.promise(() => opened.close())
       )
-      yield* Effect.promise(() => retina.goto(url, { waitUntil: "networkidle" }))
+      yield* Effect.promise(() => navigate(retina, url))
       // Each pixel of the container, at 2x, classified: the mark's colour (1),
       // the container's (0), or anything in between (2).
       const pixels = (demo: string) =>

@@ -66,14 +66,19 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         const item = yield* g.style(`${field(id)}__sizer`, ["padding-left", "padding-right"])
         assert.strictEqual(px(item["padding-left"]), padding)
         assert.strictEqual(px(item["padding-right"]), padding)
+        // The widest value, as the sizer lays it out at the selected size.
         const text = yield* Effect.promise(() =>
-          g.page.locator(selected(id)).evaluate((el) => {
-            const range = document.createRange()
-            range.selectNodeContents(el)
-            return range.getBoundingClientRect().width
-          })
+          g.page.locator(`${field(id)}__sizer`).evaluate((sizer) =>
+            Math.max(
+              ...Array.from(sizer.children, (el) => {
+                const range = document.createRange()
+                range.selectNodeContents(el)
+                return range.getBoundingClientRect().width
+              })
+            )
+          )
         )
-        // Hugs the content, down to the minimum.
+        // Hugs the widest value, down to the minimum, so it holds still while scrolling.
         near(b.width, Math.max(width, text + 2 * padding), `${id} width`, 6)
         assert.isTrue(b.width >= width)
         const s = yield* g.style(box(id), ["border-top-left-radius", "background-color"])

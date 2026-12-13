@@ -2,7 +2,7 @@
 // https://m3.material.io/components/bottom-sheets/specs and md.comp.sheet.bottom tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, type GalleryPage, hex, px } from "./Gallery.ts"
+import { Gallery, navigate, type GalleryPage, hex, px } from "./Gallery.ts"
 
 const sheet = ".md-bottom-sheet:not([data-ending-style])"
 
@@ -11,9 +11,7 @@ const openSheet = Effect.fnUntraced(function* (which: string, colorScheme: "ligh
   const g = yield* Gallery
   yield* g.open("sheets", { colorScheme })
   yield* Effect.promise(async () => {
-    await g.page.reload()
-    await g.page.waitForLoadState("networkidle")
-    await g.page.evaluate(() => document.fonts.ready.then(() => undefined))
+    await navigate(g.page)
     await g.page.locator(`[data-demo="open-${which}"]`).click()
     await g.page.locator(`${sheet}:not([data-starting-style])`).first().waitFor()
     await g.page.waitForTimeout(400)

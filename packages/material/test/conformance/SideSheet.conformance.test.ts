@@ -2,7 +2,7 @@
 // https://m3.material.io/components/side-sheets/specs and md.comp.sheet.side tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, type GalleryPage, hex, px } from "./Gallery.ts"
+import { Gallery, navigate, type GalleryPage, hex, px } from "./Gallery.ts"
 
 const modal = ".md-side-sheet--modal:not([data-ending-style])"
 const standard = ".md-side-sheet--standard"
@@ -11,9 +11,7 @@ const fresh = Effect.fnUntraced(function* (colorScheme: "light" | "dark" = "ligh
   const g = yield* Gallery
   yield* g.open("sheets", { colorScheme })
   yield* Effect.promise(async () => {
-    await g.page.reload()
-    await g.page.waitForLoadState("networkidle")
-    await g.page.evaluate(() => document.fonts.ready.then(() => undefined))
+    await navigate(g.page)
     await g.page.waitForTimeout(300)
   })
   return g

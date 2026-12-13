@@ -17,6 +17,24 @@ export const engine = Config.schema(Schema.Literals(["chromium", "firefox", "web
   Config.map((name) => engines[name])
 )
 
+/**
+ * Waits until the page has loaded, its network is quiet and its fonts are
+ * ready. Firefox now and then never reports the load or network-idle event of
+ * a page that has finished loading, so that wait is bounded and the page
+ * itself confirms it has loaded.
+ */
+export const settle = async (page: Page): Promise<void> => {
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined)
+  await page.waitForFunction(() => document.readyState === "complete")
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+}
+
+/** Opens `url`, or reloads the page when there is none, and waits as `settle` does. */
+export const navigate = async (page: Page, url?: string): Promise<void> => {
+  await (url === undefined ? page.reload({ waitUntil: "commit" }) : page.goto(url, { waitUntil: "commit" }))
+  await settle(page)
+}
+
 export interface GalleryPage {
   readonly page: Page
   /** Opens the demo page `/demos/<route>` in light or dark mode and waits for fonts. */
@@ -63,9 +81,7 @@ export class Gallery extends Context.Service<Gallery, GalleryPage>()("gallery/co
         yield* Effect.promise(() =>
           page.emulateMedia({ colorScheme: options?.colorScheme ?? "light", reducedMotion: "reduce" })
         )
-        yield* Effect.promise(() => page.goto(`${base}demos/${route}`))
-        yield* Effect.promise(() => page.waitForLoadState("networkidle"))
-        yield* Effect.promise(() => page.evaluate(() => document.fonts.ready.then(() => undefined)))
+        yield* Effect.promise(() => navigate(page, `${base}demos/${route}`))
       })
 
       const box = (selector: string) =>
