@@ -32,12 +32,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/devenv
-      - id: playwright
-        run: echo "version=$(node -p 'require("./packages/material/node_modules/playwright/package.json").version')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
-      # The browser's system libraries come from apt; the browser from the cache.
-      - run: browsers ${{ matrix.browser }} --with-deps
       - run: conformance ${{ matrix.browser }}

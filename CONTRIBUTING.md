@@ -19,7 +19,7 @@ Exact implementation of [Material Design 3 (Expressive)](https://m3.material.io)
 
 ## Setup & Commands
 
-The environment is defined by [devenv](https://devenv.sh) (`devenv.nix`, pinned by `devenv.lock`): Node.js 26, pnpm 12.9.0 and the commands below. CI enters the same shell, so a command that passes here passes there.
+The environment is defined by [devenv](https://devenv.sh) (`devenv.nix`, pinned by `devenv.lock`): Node.js 26, pnpm 12.9.0, Playwright's browsers (from nixpkgs, so the npm `playwright` must be the same version: devenv refuses a mismatch) and the commands below. CI enters the same shell, so a command that passes here passes there.
 
 ```sh
 devenv shell   # or direnv: .envrc enters it on cd; installs packages on entry
@@ -28,12 +28,11 @@ devenv test    # the full gate, exactly as CI runs it
 
 Inside the shell:
 
-| Command                                   | Purpose                                                                          |
-| ----------------------------------------- | -------------------------------------------------------------------------------- |
-| `check`                                   | Same as `pnpm check`                                                             |
-| `conformance [chromium\|firefox\|webkit]` | Install that browser if missing, generate the API docs, run the Playwright specs |
-| `browsers [names...]`                     | Install Playwright's browsers (all three by default)                             |
-| `docs-site`                               | Build the GitHub Pages site into `packages/material/dist/docs`                   |
+| Command                                   | Purpose                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `check`                                   | Same as `pnpm check`                                               |
+| `conformance [chromium\|firefox\|webkit]` | Generate the API docs and run the Playwright specs in that browser |
+| `docs-site`                               | Build the GitHub Pages site into `packages/material/dist/docs`     |
 
 | Command                        | Purpose                                                 |
 | ------------------------------ | ------------------------------------------------------- |
@@ -76,7 +75,7 @@ Every module ships with:
 4. Visual check (`node packages/material/test/conformance/shot.ts <route> <out.png> [light|dark] [selector]`) — light and dark, zero console errors.
 5. Motion check (`node packages/material/test/conformance/film.ts <route> <out.png> --act click:<selector> --clip <selector>`) — entrances, exits, and small parts at 20× slow-motion.
 
-Run `devenv test` before opening a PR. CI (`.github/workflows/ci.yml`) runs `devenv test` and `conformance` for `chromium`, `firefox` and `webkit` in the devenv shell (`.github/actions/devenv`), caching the Nix store, the pnpm store and the browsers; Pages and Release build in the same shell.
+Run `devenv test` before opening a PR. CI (`.github/workflows/ci.yml`) runs `devenv test` and `conformance` for `chromium`, `firefox` and `webkit` in the devenv shell (`.github/actions/devenv`), caching the Nix store (browsers included) and the pnpm store; Pages and Release build in the same shell.
 
 ## Parallel Work
 

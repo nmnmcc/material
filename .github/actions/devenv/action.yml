@@ -1,5 +1,6 @@
 # The devenv shell of devenv.nix, as on a laptop, with its caches: the Nix
-# store, keyed by the devenv files, and pnpm's store, keyed by the lockfile.
+# store (Node, pnpm, Playwright's browsers), keyed by the devenv files, and
+# pnpm's store, keyed by the lockfile.
 name: devenv
 description: Install Nix and devenv, restore the caches and enter the shell once.
 
@@ -18,7 +19,7 @@ runs:
       with:
         primary-key: nix-${{ runner.os }}-${{ hashFiles('devenv.nix', 'devenv.yaml', 'devenv.lock') }}
         restore-prefixes-first-match: nix-${{ runner.os }}-
-        gc-max-store-size-linux: 3G
+        gc-max-store-size-linux: 6G
     # devenv itself, from the nixpkgs devenv.lock pins.
     - shell: bash
       run: |

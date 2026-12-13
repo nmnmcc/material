@@ -1,5 +1,3 @@
-# The development environment, the same on a laptop and in CI: Node, pnpm and
-# the commands that check the library. `devenv test` runs the full check.
 { pkgs, lib, ... }:
 
 {
@@ -18,14 +16,10 @@
     pkgs.nixfmt
   ];
 
-  # Playwright's browsers stay in its per-user cache, versioned by the
-  # lockfile; installing one must not delete the versions other projects use.
   env = {
-    PLAYWRIGHT_SKIP_BROWSER_GC = "1";
+    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
   }
-  # On Linux the browsers link to the system's libraries (`browsers --with-deps`
-  # installs them), but Playwright checks them with the shell's ldd, Nix's,
-  # which does not search /usr/lib and reports every one missing.
   // lib.optionalAttrs pkgs.stdenv.isLinux { PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1"; };
 
   scripts = {
@@ -33,20 +27,11 @@
       description = "Format, lint, type-check, test and build everything.";
       exec = "pnpm check";
     };
-    browsers = {
-      description = "Install Playwright's browsers (default: all three), with --with-deps on Linux CI.";
-      exec = ''
-        set -euo pipefail
-        if [ "$#" -eq 0 ]; then set -- chromium firefox webkit; fi
-        pnpm --filter @nmnmcc/material exec playwright install "$@"
-      '';
-    };
     conformance = {
       description = "Measure the demo pages in a real browser: conformance [chromium|firefox|webkit].";
       exec = ''
         set -euo pipefail
         browser="''${1:-chromium}"
-        browsers "$browser"
         pnpm --filter @nmnmcc/material docgen
         GALLERY_BROWSER="$browser" pnpm conformance
       '';
