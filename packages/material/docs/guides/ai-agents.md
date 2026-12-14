@@ -23,9 +23,9 @@ All paths are under `node_modules/@nmnmcc/material/`.
 | `docs/examples/<slug>/<name>.ts`                  | The live examples the pages embed, each a complete component                            |
 | `docs/api/modules/<Module>.ts.md`                 | The API reference of the foundation modules (`Theme`, `Color`, `Motion`, ...)           |
 | `docs/api/modules/components/<Name>/<Name>.ts.md` | The API reference of each component module                                              |
-| `docs/api/modules/extended/**`                    | The API reference of `@nmnmcc/material/extended` (`Chart` and chart components)         |
+| `docs/api/modules/extended/**`                    | The API reference of `@nmnmcc/material/extended` (charts and `DataTable`)               |
 | `src/components/<Name>/<Name>.ts`                 | The source, whose header comment gives anatomy, behaviour, accessibility and deviations |
-| `src/extended/`                                   | Extended component sources and styles (`src/extended/styles/chart.css`)                 |
+| `src/extended/`                                   | Extended component sources and styles (`src/extended/styles/`)                          |
 | `dist/**/*.d.ts`                                  | The types, with the same documentation                                                  |
 | `spec/`                                           | The pinned pages and tokens of m3.material.io, plus `spec/extended/`                    |
 | `dist/docs/`                                      | This site, built                                                                        |

@@ -209,9 +209,13 @@ const draw = <M>(h: Html.H<M>, chart: ChartParts, kind: Kind, options: SliceChar
   })
 }
 
-/** A pie, doughnut or polar area chart under its `ChartState`. */
-export const SliceChart = <M>(h: Html.H<M>, kind: Kind, options: SliceChartOptions<M>) =>
-  ChartState(h, {
+/** A pie, doughnut or polar area chart under its `ChartState`; a non-finite value counts as 0. */
+export const SliceChart = <M>(h: Html.H<M>, kind: Kind, given: SliceChartOptions<M>) => {
+  const options = {
+    ...given,
+    slices: given.slices.map((slice) => (Number.isFinite(slice.value) ? slice : { ...slice, value: 0 }))
+  }
+  return ChartState(h, {
     key: options.key,
     props: {
       count: options.slices.length,
@@ -224,3 +228,4 @@ export const SliceChart = <M>(h: Html.H<M>, kind: Kind, options: SliceChartOptio
     onEmit: { ToggledSeries: ({ hidden }) => options.onToggleSeries?.(hidden) },
     view: (chart) => draw(h, chart, kind, options)
   })
+}

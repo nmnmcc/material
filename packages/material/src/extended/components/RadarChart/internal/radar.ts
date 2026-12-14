@@ -20,7 +20,14 @@ import {
   seriesColor,
   spec
 } from "../../../Chart.ts"
-import { type ChartParts, Frame, sentence, type TooltipRow, type TooltipSpec } from "../../../internal/frame.ts"
+import {
+  type ChartParts,
+  finiteSeries,
+  Frame,
+  sentence,
+  type TooltipRow,
+  type TooltipSpec
+} from "../../../internal/frame.ts"
 
 export interface RadarChartOptions<M = never> extends ChartOptions<M> {
   readonly labels: ReadonlyArray<string>
@@ -244,9 +251,10 @@ const draw = <M>(h: Html.H<M>, chart: ChartParts, options: RadarChartOptions<M>)
   })
 }
 
-/** A radar chart under its `ChartState`. */
-export const RadarChartView = <M>(h: Html.H<M>, options: RadarChartOptions<M>) =>
-  ChartState(h, {
+/** A radar chart under its `ChartState`; a non-finite value is a gap. */
+export const RadarChartView = <M>(h: Html.H<M>, given: RadarChartOptions<M>) => {
+  const options = { ...given, series: finiteSeries(given.series) }
+  return ChartState(h, {
     key: options.key,
     props: {
       count: options.labels.length,
@@ -257,3 +265,4 @@ export const RadarChartView = <M>(h: Html.H<M>, options: RadarChartOptions<M>) =
     onEmit: { ToggledSeries: ({ hidden }) => options.onToggleSeries?.(hidden) },
     view: (chart) => draw(h, chart, options)
   })
+}

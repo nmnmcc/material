@@ -2,7 +2,7 @@
 // https://m3.material.io/components/button-groups/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 // Standard gap, wide icon button width, height, connected inner, pressed inner
 // and square outer corner.
@@ -15,15 +15,7 @@ const sizes = {
 } as const
 
 // Waits for the springs under `selector` to settle.
-const settle = (page: import("playwright").Page, selector: string) =>
-  Effect.promise(() =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((root) =>
-        Promise.all(root.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => undefined)
-      )
-  )
+const settle = (page: import("playwright").Page, selector: string) => Effect.promise(() => settleMotion(page, selector))
 
 const radii = [
   "border-top-left-radius",

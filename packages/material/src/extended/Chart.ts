@@ -1008,7 +1008,9 @@ export const ChartState = Html.component({
         return b
           .attrs({
             type: "button",
-            "aria-pressed": `${pressed}`,
+            // A slice of 0 has nothing to show or hide: a plain, disabled
+            // button, not one that reads (and is struck through) as hidden.
+            ...(isToggleable ? { "aria-pressed": `${pressed}` } : {}),
             ...(disabled ? { "aria-disabled": "true" } : {})
           })
           .on("click", ChartStateMessage.ToggledSeries({ series }))

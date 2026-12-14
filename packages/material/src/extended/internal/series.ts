@@ -19,7 +19,7 @@ import {
   seriesColor,
   spec
 } from "../Chart.ts"
-import { type AxisLabel, type ChartParts, Frame, labelStep, sentence, type TooltipRow } from "./frame.ts"
+import { type AxisLabel, type ChartParts, finiteSeries, Frame, labelStep, sentence, type TooltipRow } from "./frame.ts"
 
 export interface SeriesChartOptions<M = never> extends ChartOptions<M> {
   readonly labels: ReadonlyArray<string>
@@ -368,9 +368,10 @@ const draw = <M>(h: Html.H<M>, chart: ChartParts, kind: Kind, options: SeriesCha
   })
 }
 
-/** A line, area or bar chart under its `ChartState`. */
-export const SeriesChart = <M>(h: Html.H<M>, kind: Kind, options: SeriesChartOptions<M>) =>
-  ChartState(h, {
+/** A line, area or bar chart under its `ChartState`; a non-finite value is a gap. */
+export const SeriesChart = <M>(h: Html.H<M>, kind: Kind, given: SeriesChartOptions<M>) => {
+  const options = { ...given, series: finiteSeries(given.series) }
+  return ChartState(h, {
     key: options.key,
     props: {
       count: options.labels.length,
@@ -381,3 +382,4 @@ export const SeriesChart = <M>(h: Html.H<M>, kind: Kind, options: SeriesChartOpt
     onEmit: { ToggledSeries: ({ hidden }) => options.onToggleSeries?.(hidden) },
     view: (chart) => draw(h, chart, kind, options)
   })
+}

@@ -41,4 +41,4 @@ pnpm add @nmnmcc/material effect
   how events come back.
 - [Components](components): every component, with live examples.
 - [Extended](extended): components beyond m3.material.io, built on its
-  foundations (charts).
+  foundations (charts and data tables).

@@ -91,6 +91,7 @@ import "@nmnmcc/material/extended/styles.css"
 | Category | Modules                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Charts   | `Chart`, `LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, `BubbleChart`, `PieChart`, `PolarAreaChart`, `RadarChart` |
+| Tables   | `DataTable`                                                                                                              |
 
 ## Browser support
 

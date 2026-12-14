@@ -2,7 +2,7 @@
 // https://m3.material.io/components/dialogs/specs and md.comp.dialog, md.comp.full-screen-dialog tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, navigate, type GalleryPage, hex, px } from "./Gallery.ts"
+import { Gallery, navigate, type GalleryPage, hex, px, settleMotion } from "./Gallery.ts"
 
 const popup = ".md-dialog:not([data-ending-style])"
 
@@ -241,9 +241,7 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
         await g.page.locator(`${popup} .md-dialog__scroller`).evaluate((el) => el.scrollTo(0, 80))
         await g.page.locator(`${popup} > .md-dialog__body[data-overflow-top]`).waitFor()
         // A slow engine is still mid-way through the colour change after a fixed wait.
-        await g.page
-          .locator(`${popup} .md-dialog__top-bar`)
-          .evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
+        await settleMotion(g.page, `${popup} .md-dialog__top-bar`)
       })
       const scrolled = yield* g.style(`${popup} .md-dialog__top-bar`, ["background-color"])
       assert.strictEqual(hex(scrolled["background-color"]), "#f3edf7", "surface container once scrolled")

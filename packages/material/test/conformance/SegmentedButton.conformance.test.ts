@@ -2,20 +2,12 @@
 // https://m3.material.io/components/segmented-buttons/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 const segment = (demo: string, n: number) => `[data-demo="${demo}"] .md-segmented-button__segment:nth-child(${n})`
 
 // Waits for the springs under `selector` to settle.
-const settle = (page: import("playwright").Page, selector: string) =>
-  Effect.promise(() =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((root) =>
-        Promise.all(root.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => undefined)
-      )
-  )
+const settle = (page: import("playwright").Page, selector: string) => Effect.promise(() => settleMotion(page, selector))
 
 layer(Gallery.layer)("SegmentedButton conformance", (it) => {
   it.effect("segments: 40dp, equal widths, overlapping 1dp outlines, pill ends", () =>

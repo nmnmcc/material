@@ -273,3 +273,61 @@ layer(TestHost.layer(), { buildPerTest: true })("Charts", (it) => {
     })
   )
 })
+
+/** Values as `0 / 0` and overflow make them. */
+const NonFinite = Html.component({ name: "NonFinite", model: Schema.Null, message: DemoMessage }).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    h.div(
+      LineChart(h, {
+        key: "line",
+        label: "Ratio",
+        labels: ["Jan", "Feb", "Mar"],
+        series: [{ label: "Rate", data: [1, Number.NaN, 3] }],
+        locale: "en-US"
+      }),
+      BubbleChart(h, {
+        key: "bubble",
+        label: "Sizes",
+        xLabel: "Growth",
+        yLabel: "Margin",
+        sizeLabel: "Revenue",
+        series: [
+          {
+            label: "Regions",
+            data: [
+              { x: 4, y: 12, size: 80 },
+              { x: 9, y: 7, size: Number.NaN },
+              { x: Number.POSITIVE_INFINITY, y: 7, size: 10 }
+            ]
+          }
+        ],
+        locale: "en-US"
+      }),
+      PieChart(h, {
+        key: "pie",
+        label: "Shares",
+        slices: [
+          { label: "Known", value: 3 },
+          { label: "Unknown", value: Number.NaN }
+        ],
+        locale: "en-US"
+      })
+    )
+})
+
+layer(TestHost.layer(), { buildPerTest: true })("Charts with non-finite values", (it) => {
+  it.effect("leave a gap for a non-finite value, a bubble out, and a slice at 0, never writing NaN", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(NonFinite, {})
+      const line = HtmlLocator.role("table", { name: "Ratio" })
+      yield* play.expect(HtmlLocator.role("cell", { name: "–" }).pipe(Locator.inside(line))).toExist()
+      const bubble = Locator.className("md-chart--bubble")
+      yield* play.expect(Locator.className("md-chart__bubble").pipe(Locator.inside(bubble))).toHaveCount(1)
+      yield* play.expect(HtmlLocator.role("cell", { name: "0" })).toExist()
+      yield* play.expect(Locator.text("NaN")).toBeAbsent()
+      yield* play.expect(Locator.text("∞")).toBeAbsent()
+    })
+  )
+})

@@ -29,15 +29,39 @@ export const engine = Config.schema(Schema.Literals(["chromium", "firefox", "web
 export const settle = async (page: Page): Promise<void> => {
   await page.waitForFunction(() => document.readyState === "complete")
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
-        .map((animation) => animation.finished.catch(() => undefined))
-    ).then(() => undefined)
-  )
+  await settleMotion(page, ":root")
 }
+
+/**
+ * Waits until the motion of the first match of `selector` and its subtree has
+ * ended. It waits two frames first, so a transition the last input started
+ * has begun, and looks again after each wait, because a spring retargeted
+ * mid-way cancels its animation and starts another: a cancelled animation
+ * counts as ended, never as a failure. Endless animations are not waited for,
+ * and a part that keeps starting new ones is given 5 seconds at most.
+ */
+export const settleMotion = (page: Page, selector: string): Promise<void> =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate(async (root) => {
+      const deadline = performance.now() + 5000
+      while (performance.now() < deadline) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        const running = root
+          .getAnimations({ subtree: true })
+          .filter(
+            (animation) =>
+              animation.playState === "running" && Number.isFinite(animation.effect?.getComputedTiming().endTime)
+          )
+        if (running.length === 0) return
+        await Promise.race([
+          Promise.all(running.map((animation) => animation.finished.catch(() => undefined))),
+          new Promise((resolve) => setTimeout(resolve, deadline - performance.now()))
+        ])
+      }
+    })
 
 /** Opens `url`, or reloads the page when there is none, and waits as `settle` does. */
 export const navigate = async (page: Page, url?: string): Promise<void> => {

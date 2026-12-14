@@ -2,7 +2,7 @@
 // pagination, and a table a query loads a page at a time. Behaviour from
 // spec/extended/data-tables/accessibility.md.
 import { layer } from "@effect/vitest"
-import { Effect, Schema } from "effect"
+import { Effect, Option, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -230,6 +230,57 @@ layer(TestHost.layer(), { buildPerTest: true })("DataTable loading", (it) => {
       yield* play
         .expect(HtmlLocator.role("table", { name: "Failed" }).pipe(Locator.and(Locator.attr("aria-busy"))))
         .toBeAbsent()
+    })
+  )
+})
+
+/** A page that fails after one loaded, and rows whose ids collide with the header's own keys. */
+const Edges = Html.component({ name: "Edges", model: Schema.Null, message: Message }).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    h.div(
+      DataTable(h, {
+        key: "refused",
+        label: "Refused",
+        columns,
+        result: AsyncResult.failWithPrevious("offline", {
+          previous: Option.some(AsyncResult.success(pageOf(desserts, columns, initialRequest({ pageSize: 2 }))))
+        }),
+        request: { sort: null, page: 1, pageSize: 2 },
+        onRequest: (request) => Message.RequestedRows({ request }),
+        rowId: (row) => row.name
+      }),
+      DataTable(h, {
+        key: "ids",
+        label: "Ids",
+        columns,
+        rows: desserts.slice(0, 2),
+        rowId: (row) => (row.name === "Frozen yogurt" ? "all" : "select"),
+        selected: [],
+        onSelect: (ids) => Message.SelectedRows({ ids })
+      })
+    )
+})
+
+layer(TestHost.layer(), { buildPerTest: true })("DataTable edges", (it) => {
+  it.effect("announces a page that fails after one loaded, in place of the stale rows", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Edges, {})
+      const refused = HtmlLocator.role("table", { name: "Refused" })
+      yield* play
+        .expect(HtmlLocator.role("alert").pipe(Locator.inside(refused)))
+        .toHaveText("The rows couldn't be loaded.")
+      yield* play.expect(rowHeader("Frozen yogurt", refused)).toBeAbsent()
+    })
+  )
+
+  it.effect("renders rows whatever their ids, even the header checkbox's", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Edges, {})
+      const ids = HtmlLocator.role("table", { name: "Ids" })
+      yield* play.expect(rowHeader("Frozen yogurt", ids)).toExist()
+      yield* play.expect(HtmlLocator.role("checkbox", { name: "Select Ice cream sandwich" })).toExist()
     })
   )
 })

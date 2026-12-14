@@ -245,9 +245,18 @@ const draw = <M>(h: Html.H<M>, chart: ChartParts, kind: Kind, options: PointChar
   })
 }
 
-/** A scatter or bubble chart under its `ChartState`. */
-export const PointChart = <M>(h: Html.H<M>, kind: Kind, options: PointChartOptions<M>) =>
-  ChartState(h, {
+/** A scatter or bubble chart under its `ChartState`; a point with a non-finite value is left out. */
+export const PointChart = <M>(h: Html.H<M>, kind: Kind, given: PointChartOptions<M>) => {
+  const options = {
+    ...given,
+    series: given.series.map((row) => ({
+      ...row,
+      data: row.data.filter(
+        (d) => Number.isFinite(d.x) && Number.isFinite(d.y) && (d.size === undefined || Number.isFinite(d.size))
+      )
+    }))
+  }
+  return ChartState(h, {
     key: options.key,
     props: {
       count: options.series.reduce((n, row) => n + row.data.length, 0),
@@ -259,3 +268,4 @@ export const PointChart = <M>(h: Html.H<M>, kind: Kind, options: PointChartOptio
     onEmit: { ToggledSeries: ({ hidden }) => options.onToggleSeries?.(hidden) },
     view: (chart) => draw(h, chart, kind, options)
   })
+}

@@ -75,7 +75,7 @@ import { AsyncResult } from "effect/reactivity"
 import { UiSchema, type View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Icon } from "../../../Icon.ts"
-import { Ripple } from "../../../Ripple.ts"
+import { Ripple, TouchTarget } from "../../../Ripple.ts"
 import { className } from "../../../Typography.ts"
 import { Checkbox } from "../../../components/Checkbox/Checkbox.ts"
 import { IconButton } from "../../../components/IconButton/IconButton.ts"
@@ -756,7 +756,8 @@ const draw = <Row, M, E>(
               : selectCell(
                   "select",
                   Checkbox(h, {
-                    key: id,
+                    // Apart from the header's "all", whatever the row ids are.
+                    key: `row:${id}`,
                     ariaLabel: strings.selectRow(name),
                     checked: isSelected,
                     onToggle: (checked) => onSelect(choose([id], checked))
@@ -819,6 +820,7 @@ const draw = <Row, M, E>(
                       })
                       .children(
                         Ripple(h),
+                        TouchTarget(h),
                         h.span.children(`${size}`),
                         Icon(h, "arrow_drop_down").class("md-data-table__page-size-icon")
                       ),
@@ -896,14 +898,16 @@ export const DataTable = <Row, M, E = unknown>(h: Html.H<M>, options: DataTableO
     const { onRequest, request, result } = options
     const page = AsyncResult.value(result)
     const strings = { ...englishStrings, ...options.strings }
-    // The last page loaded stays while the next one loads or fails.
-    const body: Body<Row> = Option.isSome(page)
-      ? page.value.rows.length === 0
-        ? { _tag: "Message", text: strings.empty, alert: false }
-        : { _tag: "Rows", rows: page.value.rows }
-      : AsyncResult.isFailure(result)
+    // The last page loaded stays while the next one loads; a page that
+    // fails is announced in its place (spec/extended/data-tables/accessibility.md).
+    const body: Body<Row> =
+      AsyncResult.isFailure(result) && !result.waiting
         ? { _tag: "Message", text: strings.failed, alert: true }
-        : { _tag: "Message", text: strings.loading, alert: false }
+        : Option.isSome(page)
+          ? page.value.rows.length === 0
+            ? { _tag: "Message", text: strings.empty, alert: false }
+            : { _tag: "Rows", rows: page.value.rows }
+          : { _tag: "Message", text: strings.loading, alert: false }
     return DataTableState(h, {
       key: options.key,
       props: {

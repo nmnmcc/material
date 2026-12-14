@@ -295,3 +295,15 @@ export const labelStep = (labels: ReadonlyArray<string>, length: number): number
 /** Joins a row of the tooltip into one sentence for the status region. */
 export const sentence = (subhead: string, rows: ReadonlyArray<TooltipRow>): string =>
   [subhead, ...rows.map((row) => (row.label === "" ? row.value : `${row.label}: ${row.value}`))].join(", ")
+
+/**
+ * A value a chart can place: a non-finite one (`NaN`, `Infinity`, as `0 / 0`
+ * makes) is a gap, as `null` is, instead of an unparsable path.
+ */
+export const finite = (value: number | null | undefined): number | null =>
+  value === null || value === undefined || !Number.isFinite(value) ? null : value
+
+/** `series` with every non-finite value a gap. */
+export const finiteSeries = <S extends { readonly data: ReadonlyArray<number | null> }>(
+  series: ReadonlyArray<S>
+): ReadonlyArray<S> => series.map((row) => ({ ...row, data: row.data.map(finite) }))
