@@ -221,6 +221,20 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
     })
   )
 
+  it.effect("a scroll the engine animates, as a wheel's with smooth scrolling, runs to its end", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      yield* settledOn(g, "finite", "07")
+      // Written to, the list would end the engine's animation where it is.
+      yield* Effect.promise(() =>
+        g.page.locator(list("finite")).evaluate((node) => node.scrollBy({ top: 2 * 52, behavior: "smooth" }))
+      )
+      yield* g.until(() => document.querySelector("[data-demo=log]")!.textContent === "Last picked: finite: 09")
+      yield* settledOn(g, "finite", "09")
+    })
+  )
+
   it.effect("a mouse drag scrolls and snaps, and picks on release", () =>
     Effect.gen(function* () {
       const g = yield* Gallery

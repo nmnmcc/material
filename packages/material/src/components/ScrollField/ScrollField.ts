@@ -475,15 +475,20 @@ export const TrackScrollField = Mount.makeStream(
           programmatic = false
         }
 
-        // Moves the list and reports the item now in the middle.
-        const setTop = (top: number) => {
-          node.scrollTop = top
+        // Reports the item now in the middle, the list where it is.
+        const follow = () => {
           own = node.scrollTop
           const at = index()
           if (at !== reported && node.clientHeight > 0) {
             reported = at
             report(false, at)
           }
+        }
+
+        // Moves the list and reports the item now in the middle.
+        const setTop = (top: number) => {
+          node.scrollTop = top
+          follow()
         }
 
         const stop = () => {
@@ -584,15 +589,21 @@ export const TrackScrollField = Mount.makeStream(
           view.clearTimeout(quiet)
           quiet = view.setTimeout(stopped, WHEEL_STOPPED_MS)
         }
+        // A wheel stops the list's own movement, which would overwrite the
+        // scroll it brings. A list at rest waits for that scroll instead: an
+        // engine that animates a wheel's scroll starts it a frame or more
+        // later, and settling first would cancel it.
         const onWheel = () => {
-          if (disabled()) return
+          if (disabled() || !moving()) return
           takeOver()
           wait()
         }
+        // Writing the position, even the same one, would end the engine's
+        // own animation of a wheel's or trackpad's scroll: only follow it.
         const onScroll = (event: Event) => {
           if (Math.abs(node.scrollTop - own) < 0.5 || drag?.active === true) return
           takeOver()
-          setTop(node.scrollTop)
+          follow()
           wheel.push({ time: event.timeStamp, position: node.scrollTop })
           wait()
         }
