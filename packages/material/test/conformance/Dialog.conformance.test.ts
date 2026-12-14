@@ -14,7 +14,7 @@ const openDialog = Effect.fnUntraced(function* (which: string, colorScheme: "lig
     await navigate(g.page)
     await g.page.locator(`[data-demo="open-${which}"]`).click()
     await g.page.locator(`${popup}:not([data-starting-style])`).first().waitFor()
-    await g.page.waitForTimeout(400)
+    await settleMotion(g.page)
   })
   return g
 })
@@ -130,7 +130,7 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       assert.strictEqual(px(more.height), 1)
       yield* Effect.promise(async () => {
         await g.page.locator(`${popup} .md-dialog__scroller`).evaluate((el) => el.scrollTo(0, el.scrollHeight))
-        await g.page.waitForTimeout(400)
+        await settleMotion(g.page)
       })
       const top = yield* g.style(body, ["opacity"], "::before")
       const end = yield* g.style(body, ["opacity"], "::after")
@@ -190,7 +190,7 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       const g = yield* openDialog("unsaved")
       yield* Effect.promise(async () => {
         await g.page.mouse.click(1420, 980)
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Refused a close request: outside-press")
       const box = yield* g.box(popup)
@@ -210,7 +210,7 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       assert.strictEqual(focused, "Cancel")
       yield* Effect.promise(async () => {
         await g.page.mouse.click(1420, 980)
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "", "no request at all")
     })
@@ -240,7 +240,6 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`${popup} .md-dialog__scroller`).evaluate((el) => el.scrollTo(0, 80))
         await g.page.locator(`${popup} > .md-dialog__body[data-overflow-top]`).waitFor()
-        // A slow engine is still mid-way through the colour change after a fixed wait.
         await settleMotion(g.page, `${popup} .md-dialog__top-bar`)
       })
       const scrolled = yield* g.style(`${popup} .md-dialog__top-bar`, ["background-color"])

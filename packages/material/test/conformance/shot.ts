@@ -4,6 +4,7 @@
 import { Schema } from "effect"
 import { chromium } from "playwright"
 import { createServer } from "vite"
+import { navigate } from "./Gallery.ts"
 
 const [route = "", out = "shot.png", scheme = "light", selector, width = "1440"] = process.argv.slice(2)
 const server = await createServer({
@@ -28,10 +29,7 @@ page.on("console", (m) => {
     errors.push(`${m.type()}: ${m.text()}`)
 })
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`))
-await page.goto(`http://127.0.0.1:${port}/${route.includes("/") ? route : `demos/${route}`}`)
-await page.waitForLoadState("networkidle")
-await page.evaluate(() => document.fonts.ready)
-await page.waitForTimeout(300)
+await navigate(page, `http://127.0.0.1:${port}/${route.includes("/") ? route : `demos/${route}`}`)
 if (selector) await page.locator(selector).first().screenshot({ path: out })
 else await page.screenshot({ path: out, fullPage: true })
 console.log(errors.length ? errors.join("\n") : "no console errors")

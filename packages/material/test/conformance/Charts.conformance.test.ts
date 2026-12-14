@@ -2,7 +2,7 @@
 // spec/extended/charts/specs.md (md.comp.chart, spec/extended/tokens).
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, navigate, px } from "./Gallery.ts"
+import { Gallery, hex, navigate, px, settleMotion } from "./Gallery.ts"
 
 const light = ["#1365cc", "#b26300", "#007665"]
 const dark = ["#74a5ff", "#d07400", "#00d3b5"]
@@ -29,7 +29,7 @@ const hover = (g: Gallery["Service"], selector: string) =>
     if (box === null) throw new Error(`${selector} has no box`)
     await g.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     // Past the fast spatial spring of the active point.
-    await g.page.waitForTimeout(600)
+    await settleMotion(g.page)
   })
 
 layer(Gallery.layer)("Chart conformance", (it) => {
@@ -136,35 +136,20 @@ layer(Gallery.layer)("Chart conformance", (it) => {
         // The gallery reduces motion, which settles marks at once.
         yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
         const beforePlot = yield* g.box(`[data-demo="bar-stacked"] .md-chart__plot`)
-        // The spring is paused 70ms in, well before it overshoots, so the
-        // sample does not depend on how long the click takes to land.
-        const heights = yield* Effect.promise(() =>
-          g.page.locator(`[data-demo="bar-stacked"]`).evaluate(async (demo) => {
-            const bars = demo.querySelectorAll(".md-chart__series:nth-of-type(2) .md-chart__bar")
-            const bar = bars[bars.length - 1]!
-            const height = () => bar.getBoundingClientRect().height
-            const before = height()
-            demo.querySelector<HTMLElement>(".md-chart__legend-item")!.click()
-            await new Promise((resolve) => requestAnimationFrame(resolve))
-            await new Promise((resolve) => requestAnimationFrame(resolve))
-            const animations = demo.getAnimations({ subtree: true })
-            for (const animation of animations) {
-              animation.pause()
-              animation.currentTime = 70
-            }
-            await new Promise((resolve) => requestAnimationFrame(resolve))
-            const mid = height()
-            for (const animation of animations) animation.finish()
-            await new Promise((resolve) => requestAnimationFrame(resolve))
-            await new Promise((resolve) => requestAnimationFrame(resolve))
-            return { before, mid, after: height() }
-          })
-        )
+        // The spring is held 70ms in, well before it overshoots.
+        const demo = `[data-demo="bar-stacked"]`
+        const bar = `${demo} .md-chart__series:nth-of-type(2) .md-chart__bar >> nth=-1`
+        const before = (yield* g.box(bar)).height
+        yield* Effect.promise(() => g.page.locator(`${demo} .md-chart__legend-item`).first().click())
+        yield* g.seek(demo, 70)
+        const mid = (yield* g.box(bar)).height
+        yield* g.finish(demo)
+        const after = (yield* g.box(bar)).height
         const afterPlot = yield* g.box(`[data-demo="bar-stacked"] .md-chart__plot`)
         assert.closeTo(afterPlot.width, beforePlot.width, 0.5)
         // Mid-flight height should be strictly between initial and final height.
-        assert.isAbove(heights.mid, heights.before)
-        assert.isBelow(heights.mid, heights.after)
+        assert.isAbove(mid, before)
+        assert.isBelow(mid, after)
       })
   )
 
@@ -230,7 +215,7 @@ layer(Gallery.layer)("Chart conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`[data-demo="bubble"] .md-chart__plot`).focus()
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForTimeout(450)
+        await settleMotion(g.page)
       })
       const activeBubble = yield* g.style(`[data-demo="bubble"] .md-chart__bubble[data-active]`, ["stroke-width"])
       assert.strictEqual(px(activeBubble["stroke-width"]), 3)
@@ -257,7 +242,7 @@ layer(Gallery.layer)("Chart conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`[data-demo="doughnut"] .md-chart__plot`).focus()
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       const centerBox = yield* g.box(`[data-demo="doughnut"] .md-chart__center`)
       const tooltipBox = yield* g.box(`[data-demo="doughnut"] .md-chart__tooltip`)
@@ -279,12 +264,12 @@ layer(Gallery.layer)("Chart conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("charts")
       yield* Effect.promise(() => g.page.setViewportSize({ width: 375, height: 1000 }))
-      yield* Effect.promise(() => g.page.waitForTimeout(150))
+      yield* g.settle()
       yield* Effect.promise(async () => {
         await g.page.locator(`[data-demo="radar"] .md-chart__plot`).focus()
         await g.page.keyboard.press("ArrowRight")
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       const spoke = yield* g.style(`[data-demo="radar"] .md-chart__spoke[data-active]`, ["stroke"])
       assert.strictEqual(hex(spoke.stroke), "#79747e")

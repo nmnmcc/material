@@ -81,7 +81,7 @@ layer(Gallery.layer)("NavigationDrawer conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("navigation-drawer")
       yield* Effect.promise(() => g.page.locator(other).first().hover())
-      yield* Effect.promise(() => g.page.waitForTimeout(600))
+      yield* g.settle(other)
       const s = yield* g.style(other, ["color", "outline-offset"])
       assert.strictEqual(hex(s.color), "#1d1b20")
       yield* Effect.promise(() => g.page.locator(current).focus())
@@ -110,7 +110,7 @@ layer(Gallery.layer)("NavigationDrawer conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("navigation-drawer")
       yield* Effect.promise(() => g.page.locator(`[data-demo="open-modal"]`).click())
-      yield* Effect.promise(() => g.page.waitForTimeout(300))
+      yield* g.settle()
       const popup = `.md-navigation-drawer__popup`
       const box = yield* g.box(popup)
       assert.deepStrictEqual([box.x, box.width], [0, 360])
@@ -130,7 +130,7 @@ layer(Gallery.layer)("NavigationDrawer conformance", (it) => {
       )
       assert.ok(focused, "focus moves into the drawer")
       yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-      yield* Effect.promise(() => g.page.waitForTimeout(600))
+      yield* g.settle()
       assert.strictEqual(yield* Effect.promise(() => g.page.locator(popup).count()), 0)
     })
   )

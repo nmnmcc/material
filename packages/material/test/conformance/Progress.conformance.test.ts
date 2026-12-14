@@ -188,16 +188,25 @@ layer(Gallery.layer)("Progress conformance", (it) => {
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
       const path = `[data-demo="live-linear-wavy-4"] path.md-progress__indicator`
       const click = (name: string) => Effect.promise(() => g.page.getByRole("button", { name, exact: true }).click())
+      // The amplitude is drawn on animation frames, not by an animation the
+      // page can hold, so the spec waits for each height it should pass.
+      const reaches = (from: number, to: number) =>
+        g.until(
+          ([selector, low, high]) => {
+            const shape = document.querySelector(selector)
+            const height = shape instanceof SVGGraphicsElement ? shape.getBBox().height : Number.NaN
+            return height >= low && height <= high
+          },
+          [path, from, to] as const
+        )
       yield* click("0%")
-      yield* Effect.promise(() => g.page.waitForTimeout(700))
+      yield* reaches(0, 0.1)
       near((yield* bbox(g, path)).height, 0, "flat at 0%", 0.1)
       yield* click("+10%")
       yield* click("+10%")
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
-      const rising = (yield* bbox(g, path)).height
-      assert.isAbove(rising, 0.2, "on its way")
-      assert.isBelow(rising, 5.8, "on its way")
-      yield* Effect.promise(() => g.page.waitForTimeout(700))
+      // On its way: some frame draws it part-way up.
+      yield* reaches(0.2, 5.8)
+      yield* reaches(5.9, 6.1)
       near((yield* bbox(g, path)).height, 6, "full", 0.1)
     })
   )

@@ -44,8 +44,8 @@ layer(Gallery.layer)("Shapes conformance", (it) => {
       const d = () => Effect.promise(() => g.page.locator(`[data-demo="morphing"] path`).getAttribute("d"))
       const circle = yield* d()
       yield* Effect.promise(() => g.page.getByRole("button", { name: "Next" }).click())
-      // Reduced motion: the shape changes at once.
-      yield* Effect.promise(() => g.page.waitForTimeout(50))
+      // Reduced motion: the shape changes on the next frame.
+      yield* g.frames()
       assert.notStrictEqual(yield* d(), circle)
       const label = yield* Effect.promise(() => g.page.locator(`[data-demo="morphing"]`).getAttribute("aria-label"))
       assert.strictEqual(label, "Square")

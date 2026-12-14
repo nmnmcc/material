@@ -2,7 +2,7 @@
 // https://m3.material.io/components/fab-menu/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px, type GalleryPage } from "./Gallery.ts"
+import { Gallery, hex, px } from "./Gallery.ts"
 
 // The closed FAB: side and corner radius.
 const fabSizes = {
@@ -18,15 +18,13 @@ const colors = {
   tertiary: { container: "#ffd8e4", onContainer: "#633b48", solid: "#7d5260", onSolid: "#ffffff" }
 } as const
 
-const settle = (g: GalleryPage) => Effect.promise(() => g.page.waitForTimeout(700))
-
 layer(Gallery.layer)("FabMenu conformance", (it) => {
   it.effect("the closed FAB comes in the three FAB sizes and the container colors", () =>
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("fab-menu")
       // The open demo opens on load and moves focus into its menu: let it.
-      yield* settle(g)
+      yield* g.settle()
       for (const [color, spec] of Object.entries(colors)) {
         for (const [size, dims] of Object.entries(fabSizes)) {
           const fab = `[data-demo="closed-${color}-${size}"] .md-fab-menu__fab`
@@ -47,7 +45,7 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("fab-menu")
       // The open demo opens on load and moves focus into its menu: let it.
-      yield* settle(g)
+      yield* g.settle()
       const close = `[data-demo="open-primary"] .md-fab-menu__fab`
       const button = yield* g.box(close)
       assert.strictEqual(button.width, 56)
@@ -109,11 +107,11 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("fab-menu")
       // The open demo opens on load and moves focus into its menu: let it.
-      yield* settle(g)
+      yield* g.settle()
       for (const [color, spec] of Object.entries(colors)) {
         const root = `[data-demo="closed-${color}-large"]`
         yield* Effect.promise(() => g.page.locator(`${root} .md-fab-menu__fab`).click())
-        yield* settle(g)
+        yield* g.settle()
         const close = yield* g.box(`${root} .md-fab-menu__fab`)
         assert.strictEqual(close.width, 56, `${color} close button`)
         const s = yield* g.style(`${root} .md-fab-menu__fab`, ["background-color"])
@@ -123,7 +121,7 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
         assert.strictEqual(hex(container["background-color"]), spec.container, `${color} item container`)
         assert.strictEqual(hex(i.color), spec.onContainer, `${color} item content`)
         yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-        yield* settle(g)
+        yield* g.settle()
       }
     })
   )
@@ -135,7 +133,7 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("fab-menu")
-      yield* settle(g)
+      yield* g.settle()
       const root = `[data-demo="many"]`
       yield* Effect.promise(() => g.page.locator(`${root} .md-fab-menu__fab`).scrollIntoViewIfNeeded())
       const sample = () =>
@@ -153,7 +151,8 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
         }, root)
       // The large FAB: a 36dp icon that becomes a 20dp close icon.
       yield* Effect.promise(() => g.page.locator(`${root} .md-fab-menu__fab`).click())
-      for (let frame = 0; frame < 12; frame++) {
+      for (let time = 0; time < 200; time += 16) {
+        yield* g.seek(root, time)
         const [fabIcon, closeIcon] = yield* Effect.promise(sample)
         assert.strictEqual(fabIcon!.layout, 36, "the FAB's icon keeps its layout size")
         assert.strictEqual(closeIcon!.layout, 20, "the close icon keeps its layout size")
@@ -161,8 +160,8 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
           assert.approximately(icon.dy, 0, 0.05, "centred vertically")
           assert.approximately(icon.dx, 0, 0.05, "centred horizontally")
         }
-        yield* Effect.promise(() => g.page.waitForTimeout(16))
       }
+      yield* g.finish(root)
     })
   )
 
@@ -170,7 +169,7 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("fab-menu")
-      yield* settle(g)
+      yield* g.settle()
       const fab = g.page.locator(`[data-demo="closed-secondary-default"] .md-fab-menu__fab`)
       const focused = () =>
         Effect.promise(() =>
@@ -178,7 +177,7 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
             () => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? ""
           )
         )
-      const press = (key: string) => Effect.promise(() => g.page.keyboard.press(key)).pipe(Effect.andThen(settle(g)))
+      const press = (key: string) => Effect.promise(() => g.page.keyboard.press(key)).pipe(Effect.andThen(g.settle()))
       yield* Effect.promise(() => fab.focus())
       yield* press("Enter")
       assert.strictEqual(yield* Effect.promise(() => fab.getAttribute("aria-expanded")), "true")
@@ -198,14 +197,14 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("fab-menu")
       // The open demo opens on load and moves focus into its menu: let it.
-      yield* settle(g)
+      yield* g.settle()
       const fab = g.page.locator(`[data-demo="closed-tertiary-medium"] .md-fab-menu__fab`)
       yield* Effect.promise(() => fab.click())
-      yield* settle(g)
+      yield* g.settle()
       yield* Effect.promise(() =>
         g.page.locator(`[data-demo="closed-tertiary-medium"] .md-fab-menu__item`, { hasText: "Second" }).click()
       )
-      yield* settle(g)
+      yield* g.settle()
       assert.strictEqual(yield* Effect.promise(() => fab.getAttribute("aria-expanded")), "false")
       const status = yield* Effect.promise(() => g.page.getByRole("status").last().textContent())
       assert.strictEqual(status, "Picked second")
@@ -216,10 +215,10 @@ layer(Gallery.layer)("FabMenu conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("fab-menu")
-      yield* settle(g)
+      yield* g.settle()
       const fab = `[data-demo="many"] .md-fab-menu__fab`
       yield* Effect.promise(() => g.page.locator(fab).click())
-      yield* settle(g)
+      yield* g.settle()
       // The wrapper stays the closed FAB's box.
       const closed = yield* g.box(`[data-demo="many"] .md-fab-menu`)
       const open = yield* g.box(fab)

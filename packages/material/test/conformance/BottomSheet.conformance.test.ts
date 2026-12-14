@@ -2,7 +2,7 @@
 // https://m3.material.io/components/bottom-sheets/specs and md.comp.sheet.bottom tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, navigate, type GalleryPage, hex, px } from "./Gallery.ts"
+import { Gallery, navigate, type GalleryPage, hex, px, settleMotion } from "./Gallery.ts"
 
 const sheet = ".md-bottom-sheet:not([data-ending-style])"
 
@@ -14,7 +14,7 @@ const openSheet = Effect.fnUntraced(function* (which: string, colorScheme: "ligh
     await navigate(g.page)
     await g.page.locator(`[data-demo="open-${which}"]`).click()
     await g.page.locator(`${sheet}:not([data-starting-style])`).first().waitFor()
-    await g.page.waitForTimeout(400)
+    await settleMotion(g.page)
   })
   return g
 })
@@ -91,7 +91,7 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
       assert.strictEqual(status, "Partially expanded")
       yield* Effect.promise(async () => {
         await g.page.keyboard.press("ArrowUp")
-        await g.page.waitForTimeout(500)
+        await settleMotion(g.page)
       })
       const full = yield* g.box(sheet)
       assert.strictEqual(full.y + full.height, 1000, "fully shown")
@@ -101,7 +101,7 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
       assert.strictEqual(expanded, "Expanded")
       yield* Effect.promise(async () => {
         await g.page.keyboard.press("Enter")
-        await g.page.waitForTimeout(500)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Snapped to 0.5", "Enter cycles to the next detent")
     })
@@ -131,7 +131,7 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
         await g.page.mouse.down()
         await g.page.mouse.move(box.x + 100, 998, { steps: 12 })
         await g.page.mouse.up()
-        await g.page.waitForTimeout(600)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Refused a close request: swipe")
       const after = yield* g.box(sheet)
@@ -172,12 +172,12 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
       const grip = g.page.locator(`${sheet} .md-bottom-sheet__grip`)
       yield* Effect.promise(async () => {
         await grip.click()
-        await g.page.waitForTimeout(500)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Snapped to 1")
       yield* Effect.promise(async () => {
         await grip.click()
-        await g.page.waitForTimeout(500)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Snapped to 0.5")
     })
@@ -192,7 +192,7 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
         await g.page.mouse.down()
         await g.page.mouse.move(bar.x + 16, bar.y + 22, { steps: 4 })
         await g.page.mouse.up()
-        await g.page.waitForTimeout(600)
+        await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "", "a short drag settles back and asks nothing")
       yield* Effect.promise(async () => {

@@ -6,15 +6,12 @@ import { Gallery, hex, navigate, px } from "./Gallery.ts"
 
 const at = (demo: string) => `[data-demo="${demo}"] .md-checkbox`
 
-// Waits for the attribute the next render writes.
-const waitAttr = (g: Gallery["Service"], selector: string, name: string, value: string) =>
-  Effect.promise(() =>
-    g.page.waitForFunction(
-      ([target, attribute, expected]) => document.querySelector(target)?.getAttribute(attribute) === expected,
-      [selector, name, value] as const,
-      { timeout: 2000 }
-    )
-  )
+// Waits for the `aria-checked` the next render writes.
+const waitChecked = (g: Gallery["Service"], selector: string, value: string) =>
+  g.until(([target, expected]) => document.querySelector(target)?.getAttribute("aria-checked") === expected, [
+    selector,
+    value
+  ] as const)
 
 layer(Gallery.layer)("Checkbox conformance", (it) => {
   it.effect("a 40dp state layer in a 48dp target around an 18dp container", () =>
@@ -166,17 +163,17 @@ layer(Gallery.layer)("Checkbox conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("checkbox")
       yield* Effect.promise(() => g.page.getByRole("checkbox", { name: "Normal unchecked" }).click())
-      yield* waitAttr(g, at("enabled-unchecked"), "aria-checked", "true")
+      yield* waitChecked(g, at("enabled-unchecked"), "true")
       const sms = g.page.getByRole("checkbox", { name: "Text me updates" })
       assert.strictEqual(yield* Effect.promise(() => sms.getAttribute("aria-checked")), "false")
       yield* Effect.promise(() => g.page.getByText("Text me updates").click())
-      yield* waitAttr(g, at("label-sms"), "aria-checked", "true")
+      yield* waitChecked(g, at("label-sms"), "true")
       yield* Effect.promise(() => sms.focus())
       yield* Effect.promise(() => g.page.keyboard.press("Enter"))
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.frames()
       assert.strictEqual(yield* Effect.promise(() => sms.getAttribute("aria-checked")), "true")
       yield* Effect.promise(() => g.page.keyboard.press("Space"))
-      yield* waitAttr(g, at("label-sms"), "aria-checked", "false")
+      yield* waitChecked(g, at("label-sms"), "false")
       const error = g.page.getByRole("checkbox", { name: "Error unchecked", exact: true })
       assert.strictEqual(yield* Effect.promise(() => error.getAttribute("aria-invalid")), "true")
     })
@@ -188,17 +185,17 @@ layer(Gallery.layer)("Checkbox conformance", (it) => {
       yield* g.open("checkbox")
       const parent = g.page.getByRole("checkbox", { name: "All toppings" })
       const sel = `[data-demo="group"] .md-checkbox[data-parent]`
-      yield* waitAttr(g, sel, "aria-checked", "mixed")
+      yield* waitChecked(g, sel, "mixed")
       yield* Effect.promise(() => parent.click())
-      yield* waitAttr(g, sel, "aria-checked", "true")
+      yield* waitChecked(g, sel, "true")
       assert.strictEqual(
         yield* Effect.promise(() => g.page.getByRole("checkbox", { name: "Olives" }).getAttribute("aria-checked")),
         "true"
       )
       yield* Effect.promise(() => parent.click())
-      yield* waitAttr(g, sel, "aria-checked", "false")
+      yield* waitChecked(g, sel, "false")
       yield* Effect.promise(() => parent.click())
-      yield* waitAttr(g, sel, "aria-checked", "mixed")
+      yield* waitChecked(g, sel, "mixed")
     })
   )
 })

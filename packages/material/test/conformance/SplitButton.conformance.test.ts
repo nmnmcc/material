@@ -211,20 +211,16 @@ layer(Gallery.layer)("SplitButton conformance", (it) => {
       const button = g.page.locator(trailing("tonal-small"))
       yield* Effect.promise(() => button.focus())
       yield* Effect.promise(() => g.page.keyboard.press("ArrowDown"))
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(
-          (selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "true",
-          trailing("tonal-small")
-        )
+      yield* g.until(
+        (selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "true",
+        trailing("tonal-small")
       )
       const focused = yield* Effect.promise(() => g.page.evaluate(() => document.activeElement?.textContent ?? ""))
       assert.include(focused, "Schedule send")
       yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(
-          (selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "false",
-          trailing("tonal-small")
-        )
+      yield* g.until(
+        (selector) => document.querySelector(selector)?.getAttribute("aria-expanded") === "false",
+        trailing("tonal-small")
       )
       const back = yield* Effect.promise(() =>
         g.page.evaluate(
@@ -241,7 +237,7 @@ layer(Gallery.layer)("SplitButton conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("split-buttons")
       yield* Effect.promise(() => g.page.locator(trailing("filled-medium")).click())
-      yield* Effect.promise(() => g.page.waitForTimeout(600))
+      yield* g.settle()
       const s = yield* g.style(trailing("filled-medium"), ["border-top-left-radius", "border-top-right-radius"])
       assert.strictEqual(px(s["border-top-left-radius"]), 28)
       assert.strictEqual(px(s["border-top-right-radius"]), 28)

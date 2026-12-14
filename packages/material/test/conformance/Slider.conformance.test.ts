@@ -161,7 +161,7 @@ layer(Gallery.layer)("Slider conformance", (it) => {
       const demo = `[data-demo="indicator-medium"]`
       yield* Effect.promise(() => g.page.locator(`${demo} input`).focus())
       yield* Effect.promise(() => g.page.keyboard.press("ArrowRight"))
-      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      yield* g.settle(demo)
       const handle = yield* g.box(`${demo} .md-slider__handle`)
       assert.strictEqual(handle.width, 2)
       const active = yield* g.box(`${demo} .md-slider__segment--active`)
@@ -205,7 +205,7 @@ layer(Gallery.layer)("Slider conformance", (it) => {
       near(active.y - (handle.y + handle.height), 6, "gap above the active track")
       yield* Effect.promise(() => g.page.locator(`${demo} input`).focus())
       yield* Effect.promise(() => g.page.keyboard.press("ArrowUp"))
-      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      yield* g.settle(demo)
       const narrow = yield* g.box(`${demo} .md-slider__handle`)
       assert.strictEqual(narrow.height, 2)
       const bubble = yield* g.box(`${demo} .md-slider__value-indicator`)
@@ -221,8 +221,8 @@ layer(Gallery.layer)("Slider conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`${demo} .md-slider__handle`).hover()
         await g.page.mouse.down()
-        await g.page.waitForTimeout(500)
       })
+      yield* g.settle(demo)
       const handle = yield* g.box(`${demo} .md-slider__handle`)
       const bubble = yield* g.box(`${demo} .md-slider__value-indicator`)
       near(handle.y - (bubble.y + bubble.height), 4, "4dp above the handle")
@@ -235,11 +235,13 @@ layer(Gallery.layer)("Slider conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("sliders")
       const press = (demo: string, ...keys: Array<string>) =>
-        Effect.promise(async () => {
-          await g.page.locator(`[data-demo="${demo}"] input`).focus()
-          for (const key of keys) await g.page.keyboard.press(key)
-          await g.page.waitForTimeout(500)
-        })
+        Effect.andThen(
+          Effect.promise(async () => {
+            await g.page.locator(`[data-demo="${demo}"] input`).focus()
+            for (const key of keys) await g.page.keyboard.press(key)
+          }),
+          g.settle(`[data-demo="${demo}"]`)
+        )
       yield* press("standard-min", "ArrowRight")
       const active = yield* g.box(`[data-demo="standard-min"] .md-slider__segment--active`)
       assert.strictEqual(active.width, 0, "a 1dp active track is left out")

@@ -196,7 +196,7 @@ layer(Gallery.layer)("TopAppBar conformance", (it) => {
       yield* Effect.promise(() =>
         g.page.locator('[data-demo="live-large"]').evaluate((el) => el.scrollTo({ top: 300, behavior: "instant" }))
       )
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle()
       const surface = yield* g.box(bar("live-large"))
       assert.strictEqual(surface.height, 64)
       const frame = yield* g.box('[data-demo="live-large"]')

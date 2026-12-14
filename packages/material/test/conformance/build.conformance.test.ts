@@ -3,7 +3,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { build, preview } from "vite"
-import { engine } from "./Gallery.ts"
+import { engine, settleMotion } from "./Gallery.ts"
 
 const root = new URL("../../docs/", import.meta.url).pathname
 
@@ -62,7 +62,7 @@ describe("production build", () => {
           await lightButton.click()
           const light = await surface()
           await page.getByRole("button", { name: "Dark", exact: true }).click()
-          await page.waitForTimeout(500)
+          await settleMotion(page)
           assert.notStrictEqual(await surface(), light, "dark mode changes the surface")
           assert.deepStrictEqual(errors, [])
         })

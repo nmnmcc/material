@@ -2,7 +2,7 @@
 // https://m3.material.io/components/switch/specs and the md.comp.switch tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 const at = (demo: string) => `[data-demo="${demo}"] .md-switch`
 
@@ -87,7 +87,7 @@ layer(Gallery.layer)("Switch conformance", (it) => {
       yield* g.open("switch")
       yield* Effect.promise(() => g.page.mouse.move(0, 0))
       // The pointer may have been resting on a handle: let its colour settle.
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle()
       const track = (demo: string) =>
         g
           .style(at(demo), ["background-color", "box-shadow"])
@@ -122,18 +122,14 @@ layer(Gallery.layer)("Switch conformance", (it) => {
       const bluetooth = g.page.getByRole("switch", { name: "Bluetooth" })
       assert.strictEqual(yield* Effect.promise(() => bluetooth.getAttribute("aria-checked")), "false")
       yield* Effect.promise(() => g.page.getByText("Bluetooth").click())
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(
-          () =>
-            document.querySelector('[data-demo="label-bluetooth"] .md-switch')?.getAttribute("aria-checked") === "true"
-        )
+      yield* g.until(
+        () =>
+          document.querySelector('[data-demo="label-bluetooth"] .md-switch')?.getAttribute("aria-checked") === "true"
       )
       yield* Effect.promise(() => bluetooth.press("Enter"))
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(
-          () =>
-            document.querySelector('[data-demo="label-bluetooth"] .md-switch')?.getAttribute("aria-checked") === "false"
-        )
+      yield* g.until(
+        () =>
+          document.querySelector('[data-demo="label-bluetooth"] .md-switch')?.getAttribute("aria-checked") === "false"
       )
     })
   )
@@ -152,7 +148,7 @@ layer(Gallery.layer)("Switch conformance", (it) => {
           await g.page.mouse.down()
           for (const x of xs.slice(1)) await g.page.mouse.move(box.x + x, box.y + 16, { steps: 4 })
           await g.page.mouse.up()
-          await g.page.waitForTimeout(100)
+          await settleMotion(g.page)
         })
       const checked = Effect.promise(() => control.getAttribute("aria-checked"))
       yield* drag(16, 40)
@@ -176,7 +172,7 @@ layer(Gallery.layer)("Switch conformance", (it) => {
       yield* Effect.promise(() => g.page.locator(control).click())
       const during = yield* g.style(`${control} .md-switch__handle`, ["animation-name"], "::before")
       assert.strictEqual(during["animation-name"], "md-switch-travel-on")
-      yield* Effect.promise(() => g.page.waitForTimeout(900))
+      yield* g.settle(control)
       assert.isNull(yield* travel, "cleared once there")
     })
   )

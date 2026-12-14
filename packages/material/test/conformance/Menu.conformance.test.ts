@@ -2,7 +2,7 @@
 // https://m3.material.io/components/menus/specs and md.comp.menus, md.comp.menu tokens.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 const item = (menu: string, n = 1) => `[data-demo="${menu}"] > .md-menu-item:nth-of-type(${n})`
 
@@ -201,7 +201,7 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* g.open("menus")
       yield* Effect.promise(() => g.page.locator(`[data-demo="edit-trigger"]`).scrollIntoViewIfNeeded())
       yield* Effect.promise(() => g.page.click(`[data-demo="edit-trigger"]`))
-      yield* Effect.promise(() => g.page.waitForSelector(`[data-demo="edit-menu"][data-open]`))
+      yield* Effect.promise(() => g.page.locator(`[data-demo="edit-menu"][data-open]`).first().waitFor())
       const trigger = yield* g.box(`[data-demo="edit-trigger"]`)
       const menu = yield* g.box(`[data-demo="edit-menu"]`)
       assert.strictEqual(Math.round(menu.y), Math.round(trigger.y + trigger.height), "below the trigger")
@@ -210,7 +210,7 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       const focused = yield* Effect.promise(() => g.page.evaluate(() => document.activeElement?.getAttribute("role")))
       assert.strictEqual(focused, "menuitem")
       yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-      yield* Effect.promise(() => g.page.waitForSelector(`[data-demo="edit-menu"]`, { state: "hidden" }))
+      yield* Effect.promise(() => g.page.locator(`[data-demo="edit-menu"]`).first().waitFor({ state: "hidden" }))
     })
   )
 
@@ -221,8 +221,8 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`[data-demo="edit-trigger"]`).focus()
         await g.page.keyboard.press("Enter")
-        await g.page.waitForSelector(`[data-demo="edit-menu"][data-open]`)
-        await g.page.waitForTimeout(400)
+        await g.page.locator(`[data-demo="edit-menu"][data-open]`).first().waitFor()
+        await settleMotion(g.page)
       })
       const stateLayer = yield* g.style(`[data-demo="edit-trigger"] > .md-ripple`, ["opacity"], "::before")
       assert.strictEqual(Number(stateLayer.opacity), 0.1)
@@ -235,8 +235,8 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.keyboard.press("End")
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForSelector(`[data-demo="share-menu"][data-open]`)
-        await g.page.waitForTimeout(400)
+        await g.page.locator(`[data-demo="share-menu"][data-open]`).first().waitFor()
+        await settleMotion(g.page)
       })
       const parent = yield* g.style(`[data-demo="edit-menu"]`, ["border-top-left-radius"])
       const child = yield* g.style(`[data-demo="share-menu"]`, ["border-top-left-radius"])
@@ -254,7 +254,7 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.mouse.click(box.x + 40, box.y + 20, { button: "right" })
         await g.page.getByRole("menu", { name: "File" }).waitFor()
-        await g.page.waitForTimeout(400)
+        await settleMotion(g.page)
       })
       const menu = yield* Effect.promise(async () => (await g.page.getByRole("menu", { name: "File" }).boundingBox())!)
       // The kit places it a few pixels over the pointer, as native menus do.
@@ -273,7 +273,7 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* g.open("menus")
       yield* Effect.promise(() => g.page.locator(`[data-demo="select-trigger"]`).scrollIntoViewIfNeeded())
       yield* Effect.promise(() => g.page.click(`[data-demo="select-trigger"]`))
-      yield* Effect.promise(() => g.page.waitForSelector(`[data-demo="select-menu"][data-open]`))
+      yield* Effect.promise(() => g.page.locator(`[data-demo="select-menu"][data-open]`).first().waitFor())
       const field = yield* g.box(`[data-demo="select-trigger"]`)
       const menu = yield* g.box(`[data-demo="select-menu"]`)
       assert.strictEqual(Math.round(menu.width), Math.round(field.width))

@@ -2,7 +2,7 @@
 // https://m3.material.io/components/time-pickers/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, until } from "./Gallery.ts"
 
 /** A box in whole pixels: Firefox lays out in fractions of one. */
 const box = (g: Gallery["Service"], selector: string) =>
@@ -191,7 +191,11 @@ layer(Gallery.layer)("TimePicker conformance", (it) => {
         await inputs.nth(0).click()
         await g.page.keyboard.type("1")
         await g.page.keyboard.type("1")
-        await g.page.waitForTimeout(100)
+        await until(
+          g.page,
+          () =>
+            document.activeElement === document.querySelectorAll(`[data-demo="input-12h"] .md-time-picker__input`)[1]
+        )
         await g.page.keyboard.type("45")
         await g.page.keyboard.press("Tab")
       })

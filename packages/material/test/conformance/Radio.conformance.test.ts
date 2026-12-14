@@ -6,24 +6,11 @@ import { Gallery, hex, px } from "./Gallery.ts"
 
 const radio = (demo: string, index: number) => `[data-demo="${demo}"] .md-radio >> nth=${index}`
 
-const waitAttr = (g: Gallery["Service"], selector: string, name: string, value: string) =>
-  Effect.promise(() =>
-    g.page
-      .locator(selector)
-      .first()
-      .evaluate(
-        (el, [attribute, expected]) =>
-          new Promise<void>((resolve, reject) => {
-            const start = performance.now()
-            const tick = () => {
-              if (el.getAttribute(attribute) === expected) resolve()
-              else if (performance.now() - start > 2000) reject(new Error(`${attribute} never became ${expected}`))
-              else requestAnimationFrame(tick)
-            }
-            tick()
-          }),
-        [name, value] as const
-      )
+/** Waits until the radio at `index` of the labels demo is the one checked. */
+const waitChecked = (g: Gallery["Service"], index: number) =>
+  g.until(
+    (i) => document.querySelectorAll(`[data-demo="labels"] .md-radio`)[i]?.getAttribute("aria-checked") === "true",
+    index
   )
 
 layer(Gallery.layer)("Radio conformance", (it) => {
@@ -80,17 +67,17 @@ layer(Gallery.layer)("Radio conformance", (it) => {
       assert.strictEqual(yield* Effect.promise(() => group.count()), 1)
       yield* Effect.promise(() => g.page.getByRole("radio", { name: "Medium" }).focus())
       yield* Effect.promise(() => g.page.keyboard.press("ArrowDown"))
-      yield* waitAttr(g, `[data-demo="labels"] .md-radio >> nth=2`, "aria-checked", "true")
+      yield* waitChecked(g, 2)
       // "Huge" is disabled: the next ArrowDown wraps to "Small".
       yield* Effect.promise(() => g.page.keyboard.press("ArrowDown"))
-      yield* waitAttr(g, `[data-demo="labels"] .md-radio >> nth=0`, "aria-checked", "true")
+      yield* waitChecked(g, 0)
       const focused = yield* Effect.promise(() =>
         g.page.evaluate(() => document.activeElement?.getAttribute("aria-checked"))
       )
       assert.strictEqual(focused, "true")
       // A click on the label picks its radio.
       yield* Effect.promise(() => g.page.getByText("Large").click())
-      yield* waitAttr(g, `[data-demo="labels"] .md-radio >> nth=2`, "aria-checked", "true")
+      yield* waitChecked(g, 2)
     })
   )
 
@@ -98,13 +85,9 @@ layer(Gallery.layer)("Radio conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("radio")
-      const focused = Effect.promise(() =>
-        g.page.evaluate(
-          () =>
-            new Promise<string>((r) =>
-              setTimeout(() => r(document.activeElement?.closest("label")?.textContent ?? ""), 50)
-            )
-        )
+      const focused = Effect.andThen(
+        g.frames(),
+        Effect.promise(() => g.page.evaluate(() => document.activeElement?.closest("label")?.textContent ?? ""))
       )
       yield* Effect.promise(() => g.page.locator(`[data-demo="before-none"]`).focus())
       yield* Effect.promise(() => g.page.keyboard.press("Tab"))

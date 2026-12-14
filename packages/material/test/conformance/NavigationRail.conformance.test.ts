@@ -2,7 +2,7 @@
 // https://m3.material.io/components/navigation-rail/specs (md.comp.nav-rail).
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
+import { Gallery, hex, px } from "./Gallery.ts"
 
 const rail = (demo: string) => `[data-demo="${demo}"] .md-navigation-rail`
 const current = (demo: string) => `${rail(demo)} [aria-current="page"]`
@@ -137,12 +137,12 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       yield* g.open("navigation-rail")
       const menu = g.page.locator(`${rail("morph")} .md-navigation-rail__menu`)
       yield* Effect.promise(() => menu.click())
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.settle(rail("morph"))
       const open = yield* g.box(rail("morph"))
       assert.ok(open.width >= 220)
       assert.strictEqual(yield* Effect.promise(() => menu.getAttribute("aria-expanded")), "true")
       yield* Effect.promise(() => menu.click())
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.settle(rail("morph"))
       const closed = yield* g.box(rail("morph"))
       assert.strictEqual(closed.width, 96)
     })
@@ -153,25 +153,17 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("navigation-rail")
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
-      const widths = yield* Effect.promise(() =>
-        g.page.locator(rail("morph")).evaluate(async (nav) => {
-          const item = nav.querySelector<HTMLElement>(".md-navigation-rail__item")!
-          const size = () => [nav.getBoundingClientRect().width, item.getBoundingClientRect().width]
-          nav.querySelector<HTMLElement>(".md-navigation-rail__menu")!.click()
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-          const animations = nav.getAnimations({ subtree: true })
-          for (const animation of animations) {
-            animation.pause()
-            animation.currentTime = 70
-          }
-          const mid = size()
-          for (const animation of animations) animation.finish()
-          return { mid, end: size(), keyword: getComputedStyle(nav).getPropertyValue("interpolate-size") }
-        })
-      )
-      assert.ok(widths.keyword !== "allow-keywords")
-      assert.ok(widths.mid[0]! > 96 && widths.mid[0]! < widths.end[0]!, `rail ${widths.mid[0]!} of ${widths.end[0]!}`)
-      assert.ok(widths.mid[1]! > 96 && widths.mid[1]! < widths.end[1]!, `item ${widths.mid[1]!} of ${widths.end[1]!}`)
+      const nav = rail("morph")
+      const item = `${nav} .md-navigation-rail__item`
+      yield* Effect.promise(() => g.page.locator(`${nav} .md-navigation-rail__menu`).click())
+      yield* g.seek(nav, 70)
+      const mid = [(yield* g.box(nav)).width, (yield* g.box(item)).width] as const
+      yield* g.finish(nav)
+      const end = [(yield* g.box(nav)).width, (yield* g.box(item)).width] as const
+      const keyword = (yield* g.style(nav, ["interpolate-size"]))["interpolate-size"]
+      assert.ok(keyword !== "allow-keywords")
+      assert.ok(mid[0] > 96 && mid[0] < end[0], `rail ${mid[0]} of ${end[0]}`)
+      assert.ok(mid[1] > 96 && mid[1] < end[1], `item ${mid[1]} of ${end[1]}`)
     })
   )
 
@@ -180,7 +172,7 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("navigation-rail")
       yield* Effect.promise(() => g.page.locator(`[data-demo="open-hidden"]`).click())
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.settle()
       const popup = `.md-navigation-rail__popup--slide`
       const box = yield* g.box(popup)
       assert.strictEqual(box.x, 0)
@@ -197,10 +189,8 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
       yield* Effect.promise(() => g.page.locator(`${rail("modal")} .md-navigation-rail__menu`).click())
       const popup = `.md-navigation-rail__popup`
-      yield* Effect.promise(async () => {
-        await g.page.locator(popup).waitFor()
-        await settleMotion(g.page, ":root")
-      })
+      yield* Effect.promise(() => g.page.locator(popup).waitFor())
+      yield* g.settle()
       const box = yield* g.box(popup)
       assert.strictEqual(box.x, 0)
       assert.ok(box.width >= 220)
@@ -213,10 +203,10 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       const role = yield* Effect.promise(() => g.page.locator(popup).getAttribute("role"))
       assert.strictEqual(role, "dialog")
       yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-      // It stays until the rail has shrunk (the spatial spring), then goes.
-      yield* Effect.promise(() => g.page.waitForTimeout(250))
+      // It stays while the rail shrinks (the spatial spring), then goes.
+      yield* g.seek(":root", 100)
       assert.strictEqual(yield* Effect.promise(() => g.page.locator(popup).count()), 1)
-      yield* Effect.promise(() => g.page.waitForTimeout(600))
+      yield* g.finish(":root")
       const count = yield* Effect.promise(() => g.page.locator(popup).count())
       assert.strictEqual(count, 0)
     })

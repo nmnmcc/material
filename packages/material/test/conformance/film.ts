@@ -14,6 +14,7 @@
 import { chromium, type Page } from "playwright"
 import { createServer } from "vite"
 import { parseArgs } from "node:util"
+import { navigate, settleMotion } from "./Gallery.ts"
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -92,12 +93,10 @@ page.on("console", (m) => {
   if (m.type() === "error" || /\bERROR\b/.test(m.text())) errors.push(`${m.type()}: ${m.text()}`)
 })
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`))
-await page.goto(`http://127.0.0.1:${port}/${route.includes("/") ? route : `demos/${route}`}`)
-await page.waitForLoadState("networkidle")
-await page.evaluate(() => document.fonts.ready)
+await navigate(page, `http://127.0.0.1:${port}/${route.includes("/") ? route : `demos/${route}`}`)
 for (const step of values.setup) {
   await run(page, step)
-  await page.waitForTimeout(700)
+  await settleMotion(page)
 }
 
 // The clip is fixed before filming so that every frame shows the same region.
@@ -113,14 +112,13 @@ if (numbers.length === 4 && numbers.every(Number.isFinite)) {
     // Not there yet (a popup about to open): run the act once to measure it,
     // then reload and set up again.
     await run(page, values.act)
-    await page.waitForTimeout(900)
+    await settleMotion(page)
     await target.scrollIntoViewIfNeeded()
     const measured = (await target.boundingBox())!
-    await page.reload()
-    await page.waitForLoadState("networkidle")
+    await navigate(page)
     for (const step of values.setup) {
       await run(page, step)
-      await page.waitForTimeout(700)
+      await settleMotion(page)
     }
     clip = measured
   } else {
@@ -151,7 +149,7 @@ for (const time of values.times.split(",").map(Number)) {
   await shoot(`${time}ms (at ${Math.round((Date.now() - started) * rate)})`)
 }
 await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 })
-await page.waitForTimeout(1500)
+await settleMotion(page)
 await shoot("settled")
 
 const columns = Math.min(Number(values.columns), frames.length)

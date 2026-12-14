@@ -71,7 +71,8 @@ layer(Gallery.layer)("LoadingIndicator conformance", (it) => {
       yield* g.open("loading-indicator")
       const d = () => Effect.promise(() => g.page.locator(`[data-demo="indeterminate"] path`).getAttribute("d"))
       const first = yield* d()
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      // It draws on animation frames: given two dozen, it would have moved.
+      yield* g.frames(24)
       assert.strictEqual(yield* d(), first)
       const role = yield* Effect.promise(() =>
         g.page.locator(`[data-demo="determinate-0.5"]`).getAttribute("aria-valuenow")
@@ -85,15 +86,17 @@ layer(Gallery.layer)("LoadingIndicator conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("loading-indicator")
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
-      const read = () =>
-        Effect.promise(() =>
-          g.page
-            .locator(`[data-demo="indeterminate"] path`)
-            .evaluate((p) => `${p.getAttribute("d")}|${p.getAttribute("transform")}`)
-        )
-      const a = yield* read()
-      yield* Effect.promise(() => g.page.waitForTimeout(200))
-      assert.notStrictEqual(yield* read(), a)
+      const path = `[data-demo="indeterminate"] path`
+      const shape = yield* Effect.promise(() =>
+        g.page.locator(path).evaluate((p) => `${p.getAttribute("d")}|${p.getAttribute("transform")}`)
+      )
+      yield* g.until(
+        ([selector, before]) => {
+          const p = document.querySelector(selector)
+          return `${p?.getAttribute("d")}|${p?.getAttribute("transform")}` !== before
+        },
+        [path, shape] as const
+      )
     })
   )
 })

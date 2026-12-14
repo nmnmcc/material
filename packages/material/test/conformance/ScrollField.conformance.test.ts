@@ -28,19 +28,17 @@ const centred = (g: Gallery["Service"], id: string) =>
   )
 
 const settledOn = (g: Gallery["Service"], id: string, text: string) =>
-  Effect.promise(async () => {
-    await g.page.waitForFunction(
-      ([selector, expected]) => {
-        const root = document.querySelector(selector)!
-        const item = root.querySelector("[data-selected]")
-        if (item === null || item.textContent !== expected) return false
-        const a = item.getBoundingClientRect()
-        const b = root.querySelector(".md-scroll-field__box")!.getBoundingClientRect()
-        return Math.abs(a.y + a.height / 2 - (b.y + b.height / 2)) < 1
-      },
-      [field(id), text] as const
-    )
-  })
+  g.until(
+    ([selector, expected]) => {
+      const root = document.querySelector(selector)!
+      const item = root.querySelector("[data-selected]")
+      if (item === null || item.textContent !== expected) return false
+      const a = item.getBoundingClientRect()
+      const b = root.querySelector(".md-scroll-field__box")!.getBoundingClientRect()
+      return Math.abs(a.y + a.height / 2 - (b.y + b.height / 2)) < 1
+    },
+    [field(id), text] as const
+  )
 
 /** Brings the field on screen and returns its container's centre. */
 const centreOf = (g: Gallery["Service"], id: string) =>
@@ -143,12 +141,8 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.mouse.move(p.x, p.y)
         await g.page.mouse.wheel(0, 52)
       })
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(() =>
-          document.querySelector("[data-demo=log]")!.textContent.startsWith("Last picked: finite")
-        )
-      )
-      yield* Effect.promise(() => g.page.waitForTimeout(600))
+      yield* g.until(() => document.querySelector("[data-demo=log]")!.textContent.startsWith("Last picked: finite"))
+      yield* g.settle()
       const at = yield* centred(g, "finite")
       near(at.offset, 0, "snapped after the wheel")
       assert.notStrictEqual(at.text, "07")
@@ -165,15 +159,13 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.mouse.down()
         await g.page.mouse.move(p.x, p.y + 50, { steps: 5 })
         await g.page.mouse.move(p.x, p.y + 104, { steps: 5 })
+        // Part of the gesture, not a wait for the page: held still past the
+        // 80ms in which a release still flings.
         await g.page.waitForTimeout(150)
         await g.page.mouse.up()
       })
       yield* settledOn(g, "finite", "05")
-      yield* Effect.promise(() =>
-        g.page.waitForFunction(
-          () => document.querySelector("[data-demo=log]")!.textContent === "Last picked: finite: 05"
-        )
-      )
+      yield* g.until(() => document.querySelector("[data-demo=log]")!.textContent === "Last picked: finite: 05")
     })
   )
 
@@ -189,7 +181,10 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       yield* settledOn(g, "loop", "00")
       // One step on from the last value of the middle copy is the next copy's
       // first, which is shown again as the middle copy's.
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.until(([selector, top]) => Math.abs(document.querySelector(selector)!.scrollTop - top) <= 0.6, [
+        list("loop"),
+        start - 59 * 52
+      ] as const)
       near((yield* centred(g, "loop")).scrollTop, start - 59 * 52, "recentred")
       for (let i = 0; i < 2; i++) yield* Effect.promise(() => g.page.keyboard.press("ArrowUp"))
       yield* settledOn(g, "loop", "58")
@@ -211,18 +206,16 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.locator(month).focus()
         await g.page.keyboard.type("Feb")
       })
-      yield* Effect.promise(() =>
-        g.page.waitForFunction((selector) => {
-          const listbox = document.querySelector(selector)!
-          const item = listbox.querySelector("[data-selected]")!.getBoundingClientRect()
-          const frame = listbox.getBoundingClientRect()
-          return (
-            listbox.querySelectorAll("[role=option]:not([aria-hidden])").length === 28 &&
-            listbox.querySelector("[data-selected]")!.textContent === "28" &&
-            Math.abs(item.y + item.height / 2 - (frame.y + frame.height / 2)) < 1
-          )
-        }, day)
-      )
+      yield* g.until((selector) => {
+        const listbox = document.querySelector(selector)!
+        const item = listbox.querySelector("[data-selected]")!.getBoundingClientRect()
+        const frame = listbox.getBoundingClientRect()
+        return (
+          listbox.querySelectorAll("[role=option]:not([aria-hidden])").length === 28 &&
+          listbox.querySelector("[data-selected]")!.textContent === "28" &&
+          Math.abs(item.y + item.height / 2 - (frame.y + frame.height / 2)) < 1
+        )
+      }, day)
     })
   )
 
@@ -231,7 +224,7 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("scroll-fields")
       yield* Effect.promise(() => g.page.locator(box("small")).hover())
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.settle(box("small"))
       const hover = yield* g.style(box("small"), ["opacity", "background-color"], "::before")
       near(Number(hover.opacity), 0.08, "hover", 0.001)
       assert.strictEqual(hex(hover["background-color"]), "#1d1b20")
@@ -243,8 +236,8 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.mouse.move(0, 0)
         await g.page.locator(list("finite")).focus()
         await g.page.keyboard.press("Shift")
-        await g.page.waitForTimeout(100)
       })
+      yield* g.settle(box("finite"))
       const focus = yield* g.style(box("finite"), ["opacity"], "::before")
       near(Number(focus.opacity), 0.1, "focus", 0.001)
       const ring = yield* g.style(box("finite"), ["outline-width", "outline-offset", "outline-color"])
@@ -267,7 +260,7 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       const input = `${field("finite")}__input`
       yield* Effect.promise(() => g.page.locator(input).waitFor())
       // The color and outline fade in on the fast effects spring.
-      yield* Effect.promise(() => g.page.waitForTimeout(300))
+      yield* g.settle(field("finite"))
       const s = yield* g.style(input, ["font-size", "font-weight", "color", "caret-color", "text-align"])
       assert.deepStrictEqual(
         [px(s["font-size"]), s["font-weight"], hex(s.color), hex(s["caret-color"]), s["text-align"]],
@@ -299,7 +292,7 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       })
       const focused = () =>
         g.page.evaluate(() => [document.activeElement?.tagName, document.activeElement?.getAttribute("aria-label")])
-      yield* Effect.promise(() => g.page.waitForFunction(() => document.activeElement?.tagName === "INPUT"))
+      yield* g.until(() => document.activeElement?.tagName === "INPUT")
       assert.deepStrictEqual(yield* Effect.promise(focused), ["INPUT", "Minute"])
       const ring = yield* g.style(`[data-demo="time"] .md-scroll-field__box:has(input:focus)`, ["outline-style"])
       assert.strictEqual(ring["outline-style"], "none")
@@ -353,10 +346,8 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       assert.strictEqual(hex(s["background-color"]), "#0f0d13")
       const i = yield* g.style(neighbor("finite"), ["color"])
       assert.strictEqual(hex(i.color), "#938f99")
-      yield* Effect.promise(async () => {
-        await g.page.emulateMedia({ forcedColors: "active" })
-        await g.page.waitForTimeout(300)
-      })
+      yield* Effect.promise(() => g.page.emulateMedia({ forcedColors: "active" }))
+      yield* g.settle()
       // Safari has no forced colors.
       if (yield* Effect.promise(() => g.page.evaluate(() => matchMedia("(forced-colors: active)").matches))) {
         const edge = yield* g.style(box("small"), ["border-top-width", "border-top-style"], "::after")

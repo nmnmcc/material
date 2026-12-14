@@ -2,7 +2,7 @@
 // https://m3.material.io/components/button-groups/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
+import { Gallery, hex, px } from "./Gallery.ts"
 
 // Standard gap, wide icon button width, height, connected inner, pressed inner
 // and square outer corner.
@@ -13,9 +13,6 @@ const sizes = {
   large: { gap: 8, wide: 128, height: 96, inner: 16, pressed: 12, square: 16 },
   extraLarge: { gap: 8, wide: 184, height: 136, inner: 20, pressed: 16, square: 20 }
 } as const
-
-// Waits for the springs under `selector` to settle.
-const settle = (page: import("playwright").Page, selector: string) => Effect.promise(() => settleMotion(page, selector))
 
 const radii = [
   "border-top-left-radius",
@@ -66,10 +63,10 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
       const icons = `[data-demo="actions-medium"]`
       const before = yield* widths(icons)
       yield* press(`${icons} > :nth-child(2)`)
-      yield* settle(g.page, icons)
+      yield* g.settle(icons)
       const pressed = yield* widths(icons)
       yield* release
-      yield* settle(g.page, icons)
+      yield* g.settle(icons)
       assert.deepStrictEqual(before, [56, 72, 56])
       assert.closeTo(pressed[1]!, 72 * 1.15, 0.05)
       assert.closeTo(pressed[0]!, 56 - 72 * 0.075, 0.05)
@@ -84,7 +81,7 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
       const labels = `[data-demo="label-actions-medium"]`
       const resting = yield* widths(labels)
       yield* press(`${labels} > :nth-child(1)`)
-      yield* settle(g.page, labels)
+      yield* g.settle(labels)
       const edge = yield* widths(labels)
       yield* release
       assert.closeTo(edge[0]!, resting[0]! * 1.15, 0.05)
@@ -133,12 +130,12 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
           await g.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
           await g.page.mouse.down()
         })
-        yield* settle(g.page, segment)
+        yield* g.settle(segment)
         const s = yield* g.style(segment, radii)
         // Released away from the segment, so the press selects nothing.
         yield* Effect.promise(() => g.page.mouse.move(0, 0))
         yield* Effect.promise(() => g.page.mouse.up())
-        yield* settle(g.page, segment)
+        yield* g.settle(segment)
         assert.strictEqual(px(s["border-top-left-radius"]), spec.pressed, `${size} pressed inner`)
         assert.strictEqual(px(s["border-top-right-radius"]), spec.height / 2, `${size} pressed outer`)
       }
@@ -149,7 +146,7 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("button-groups")
-      yield* settle(g.page, `[data-demo="connected-round-small"]`)
+      yield* g.settle(`[data-demo="connected-round-small"]`)
       const selected = yield* g.style(`[data-demo="connected-round-small"] > :nth-child(1)`, [
         "background-color",
         "color"
@@ -169,7 +166,8 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("button-groups")
-      const button = g.page.locator(`[data-demo="actions-medium"] > :nth-child(2)`)
+      const selector = `[data-demo="actions-medium"] > :nth-child(2)`
+      const button = g.page.locator(selector)
       for (const press of [() => button.click(), () => button.press("Enter")]) {
         yield* Effect.promise(() =>
           button.evaluate((element) => {
@@ -181,7 +179,11 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
           })
         )
         yield* Effect.promise(press)
-        yield* Effect.promise(() => g.page.waitForTimeout(400))
+        // Pressed, then let go.
+        yield* g.until((target) => {
+          const times: unknown = Reflect.get(document.querySelector(target) ?? {}, "times")
+          return Array.isArray(times) && times.length === 2
+        }, selector)
         const times: unknown = yield* Effect.promise(() => button.evaluate((e): unknown => Reflect.get(e, "times")))
         const [on, off] = yield* Schema.decodeUnknownEffect(Schema.Tuple([Schema.Finite, Schema.Finite]))(times)
         assert.isAtLeast(off - on, 80, "held")
@@ -201,7 +203,7 @@ layer(Gallery.layer)("ButtonGroup conformance", (it) => {
         assert.strictEqual(stops, 1, demo)
         yield* Effect.promise(() => buttons.first().focus())
         yield* Effect.promise(() => g.page.keyboard.press("ArrowRight"))
-        yield* Effect.promise(() => g.page.waitForTimeout(100))
+        yield* g.frames()
         assert.isTrue(yield* Effect.promise(() => buttons.nth(1).evaluate((b) => b === document.activeElement)), demo)
       }
     })

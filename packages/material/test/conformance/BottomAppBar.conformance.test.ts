@@ -56,7 +56,7 @@ layer(Gallery.layer)("BottomAppBar conformance", (it) => {
       const scroll = (top: number) =>
         Effect.promise(async () => {
           await g.page.locator(frame).evaluate((el, t) => el.scrollTo({ top: t, behavior: "instant" }), top)
-          await g.page.waitForTimeout(300)
+          await settleMotion(g.page, frame)
         })
       yield* scroll(300)
       const hidden = yield* Effect.promise(() =>
@@ -77,7 +77,7 @@ layer(Gallery.layer)("BottomAppBar conformance", (it) => {
       // bottom edge to show the content under it.
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
       yield* scroll(300)
-      yield* Effect.promise(() => settleMotion(g.page, frame))
+      yield* g.settle(frame)
       const travel = yield* Effect.promise(() =>
         g.page.locator(frame).evaluate(async (el) => {
           const surface = el.querySelector(".md-bottom-app-bar")!

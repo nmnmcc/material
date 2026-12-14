@@ -21,12 +21,13 @@ const specWidth = (g: Gallery["Service"], demo: string) =>
     return { width: Math.round(box.width - label.width + 35), height: box.height }
   })
 
-const waitFor = (g: Gallery["Service"], predicate: string) =>
-  Effect.promise(() =>
-    g.page.waitForFunction(predicate, undefined, { timeout: 2000 }).catch((e) => {
-      throw new Error(`never true: ${predicate}`, { cause: e })
-    })
-  )
+/** Waits until nothing matches `selector`. */
+const waitGone = (g: Gallery["Service"], selector: string) =>
+  g.until((target) => document.querySelector(target) === null, selector)
+
+/** Waits until the focused element is labelled `label`. */
+const waitFocused = (g: Gallery["Service"], label: string) =>
+  g.until((expected) => document.activeElement?.getAttribute("aria-label") === expected, label)
 
 layer(Gallery.layer)("Chip conformance", (it) => {
   it.effect("widths and heights of every configuration", () =>
@@ -168,7 +169,7 @@ layer(Gallery.layer)("Chip conformance", (it) => {
       ] as const) {
         yield* Effect.promise(() => g.page.locator(chip(demo)).hover())
         yield* Effect.promise(() => g.page.mouse.down())
-        yield* Effect.promise(() => g.page.waitForTimeout(100))
+        yield* g.settle(chip(demo))
         assert.strictEqual(yield* radius(demo), pressed, demo)
         yield* Effect.promise(() => g.page.mouse.move(0, 0))
         yield* Effect.promise(() => g.page.mouse.up())
@@ -251,9 +252,9 @@ layer(Gallery.layer)("Chip conformance", (it) => {
       const sel = chip("filter-outlined-label-off")
       assert.strictEqual(yield* Effect.promise(() => g.page.locator(sel).getAttribute("aria-pressed")), "false")
       yield* Effect.promise(() => g.page.locator(sel).click())
-      yield* waitFor(g, `document.querySelector('${sel}').getAttribute("aria-pressed") === "true"`)
+      yield* g.until((target) => document.querySelector(target)?.getAttribute("aria-pressed") === "true", sel)
       // The checkmark grows the leading slot to 18dp.
-      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      yield* g.settle(sel)
       const leading = yield* g.box(`${sel} .md-chip__leading`)
       const state = yield* Effect.promise(() =>
         g.page
@@ -284,27 +285,28 @@ layer(Gallery.layer)("Chip conformance", (it) => {
       yield* Effect.promise(() => g.page.getByRole("button", { name: "Italian" }).focus())
       // The toolbar moves focus with a command, a frame later: wait for it.
       const focusOn = (text: string) =>
-        waitFor(g, `document.activeElement?.textContent.includes(${JSON.stringify(text)})`)
+        g.until((expected) => document.activeElement?.textContent.includes(expected) === true, text)
       yield* Effect.promise(() => g.page.keyboard.press("ArrowRight"))
       yield* focusOn("Japanese")
       yield* Effect.promise(() => g.page.keyboard.press("End"))
       yield* focusOn("French")
       yield* Effect.promise(() => g.page.keyboard.press("Space"))
-      yield* waitFor(
-        g,
-        `[...document.querySelectorAll('[data-demo="set-filter"] .md-chip')].at(-1).getAttribute("aria-pressed") === "true"`
+      yield* g.until(
+        () =>
+          [...document.querySelectorAll(`[data-demo="set-filter"] .md-chip`)].at(-1)?.getAttribute("aria-pressed") ===
+          "true"
       )
 
       yield* Effect.promise(() => g.page.getByRole("button", { name: "Remove Ada" }).focus())
       yield* Effect.promise(() => g.page.keyboard.press("Delete"))
-      yield* waitFor(g, `!document.querySelector('[aria-label="Remove Ada"]')`)
-      yield* waitFor(g, `document.activeElement?.getAttribute("aria-label") === "Remove Grace"`)
+      yield* waitGone(g, `[aria-label="Remove Ada"]`)
+      yield* waitFocused(g, "Remove Grace")
       yield* Effect.promise(() => g.page.keyboard.press("End"))
-      yield* waitFor(g, `document.activeElement?.getAttribute("aria-label") === "Remove Edsger"`)
+      yield* waitFocused(g, "Remove Edsger")
       yield* Effect.promise(() => g.page.keyboard.press("Enter"))
-      yield* waitFor(g, `!document.querySelector('[aria-label="Remove Edsger"]')`)
+      yield* waitGone(g, `[aria-label="Remove Edsger"]`)
       // The last one removed: focus goes back.
-      yield* waitFor(g, `document.activeElement?.getAttribute("aria-label") === "Remove Alan"`)
+      yield* waitFocused(g, "Remove Alan")
     })
   )
 
@@ -316,7 +318,7 @@ layer(Gallery.layer)("Chip conformance", (it) => {
       assert.strictEqual(yield* Effect.promise(() => remove.getAttribute("aria-label")), "Remove Label")
       yield* Effect.promise(() => g.page.locator(`${chip("input-icon-remove")} .md-chip__primary`).focus())
       yield* Effect.promise(() => g.page.keyboard.press("Backspace"))
-      yield* waitFor(g, `!document.querySelector('[data-demo="input-icon-remove"]')`)
+      yield* waitGone(g, `[data-demo="input-icon-remove"]`)
     })
   )
 })

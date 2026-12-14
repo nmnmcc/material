@@ -88,10 +88,10 @@ layer(Gallery.layer)("Button conformance", (it) => {
       const filled = g.page.locator(`[data-demo="filled-small-round"]`)
       const shadow = () => g.style(`[data-demo="filled-small-round"]`, ["box-shadow"])
       yield* Effect.promise(() => filled.hover())
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle(`[data-demo="filled-small-round"]`)
       assert.notStrictEqual((yield* shadow())["box-shadow"].includes("3px"), false, "hovered: level 1")
       yield* Effect.promise(() => g.page.mouse.down())
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle(`[data-demo="filled-small-round"]`)
       const pressed = (yield* shadow())["box-shadow"]
       assert.notInclude(pressed, "0.3)", "pressed: level 0")
       yield* Effect.promise(() => g.page.mouse.up())

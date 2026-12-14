@@ -2,7 +2,7 @@
 // https://m3.material.io/components/date-pickers/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 /** A box in whole pixels: Firefox lays out in fractions of one. */
 const box = (g: Gallery["Service"], selector: string) =>
@@ -400,9 +400,9 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
         )
         await input.fill(order.map((type) => (type === "year" ? "2025" : type === "month" ? "9" : "3")).join(" "))
         await input.press("Enter")
-        await g.page.waitForTimeout(200)
+        await settleMotion(g.page)
         await input.blur()
-        await g.page.waitForTimeout(200)
+        await settleMotion(g.page)
       })
       // Read in the locale's order, then written in its pattern.
       assert.match(yield* Effect.promise(() => input.inputValue()), /(09\D+03\D+2025|2025\D+09\D+03|03\D+09\D+2025)/)
@@ -422,7 +422,7 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       yield* Effect.promise(async () => {
         await g.page.locator(`[data-demo="open-date-dialog"]`).click()
         await g.page.locator(`.md-date-picker-dialog__popup`).waitFor()
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       // A day of the dialog's grid, not the toggle in its header.
       assert.isNotNull(yield* focused())
@@ -435,7 +435,7 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
         await g.page.keyboard.press("Escape")
         await g.page.locator(`.md-date-picker-dialog__popup`).waitFor({ state: "detached" })
         await g.page.locator(`[data-demo="docked-selected"] .md-date-picker__field-trailing`).click()
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
       })
       assert.isNotNull(yield* focused())
     })

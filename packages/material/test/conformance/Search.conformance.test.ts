@@ -21,7 +21,7 @@ const openView = Effect.fnUntraced(function* (id: string, colorScheme: "light" |
   yield* g.open("search", { colorScheme })
   yield* Effect.promise(() => navigate(g.page))
   yield* Effect.promise(() => g.page.locator(`${demo(id)} .md-search__trigger`).click())
-  yield* Effect.promise(() => g.page.waitForTimeout(500))
+  yield* g.settle()
   return g
 })
 
@@ -177,7 +177,7 @@ layer(Gallery.layer)("Search conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* openView("docked-divided")
       yield* Effect.promise(() => g.page.keyboard.press("Escape"))
-      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      yield* g.settle()
       const focused = yield* Effect.promise(() =>
         g.page.evaluate(() => document.activeElement?.classList.contains("md-search__trigger") ?? false)
       )
@@ -205,11 +205,10 @@ layer(Gallery.layer)("Search conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("search")
-      const settle = Effect.promise(() => g.page.waitForTimeout(700))
       const press = (key: string) =>
         Effect.andThen(
           Effect.promise(() => g.page.keyboard.press(key)),
-          settle
+          g.settle()
         )
       const active = Effect.promise(() =>
         g.page.evaluate(
@@ -233,7 +232,7 @@ layer(Gallery.layer)("Search conformance", (it) => {
       yield* Effect.promise(() => g.page.locator(demo("open-docked")).focus())
       yield* press("Space")
       yield* Effect.promise(() => g.page.mouse.click(1300, 500))
-      yield* settle
+      yield* g.settle()
       assert.strictEqual(
         yield* Effect.promise(() => g.page.locator(demo("external-docked")).count()),
         0,

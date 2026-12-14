@@ -5,9 +5,8 @@ import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
 import { Gallery, hex, navigate, px } from "./Gallery.ts"
 
-// Colors change with the effects springs, which reduced motion keeps: let
-// them settle before reading a color that just changed.
-const settle = Effect.flatMap(Gallery, (g) => Effect.promise(() => g.page.waitForTimeout(400)))
+// Colors change with the effects springs, which reduced motion keeps: the
+// specs let them settle before reading a color that just changed.
 
 const field = (id: string) => `[data-demo="${id}"] .md-text-field`
 const container = (id: string) => `${field(id)} .md-text-field__container`
@@ -289,7 +288,7 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("text-fields")
       yield* Effect.promise(() => g.page.locator(`${field("filled-populated")} input`).focus())
-      yield* settle
+      yield* g.settle()
       const indicator = yield* g.style(`${field("filled-populated")} .md-text-field__active-indicator`, [
         "border-bottom-width",
         "border-bottom-color"
@@ -302,7 +301,7 @@ layer(Gallery.layer)("TextField conformance", (it) => {
       assert.strictEqual(hex(caret["caret-color"]), light.primary)
 
       yield* Effect.promise(() => g.page.locator(`${field("outlined-enabled")} input`).focus())
-      yield* settle
+      yield* g.settle()
       const outline = yield* g.style(`${field("outlined-enabled")} .md-text-field__outline`, [
         "border-top-width",
         "border-top-color"
@@ -346,7 +345,7 @@ layer(Gallery.layer)("TextField conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("text-fields", { colorScheme: "dark" })
-      yield* settle
+      yield* g.settle()
       const s = yield* g.style(container("filled-enabled"), ["background-color"])
       assert.strictEqual(hex(s["background-color"]), "#36343b")
       const indicator = yield* g.style(`${field("filled-error")} .md-text-field__active-indicator`, [

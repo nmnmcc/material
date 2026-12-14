@@ -2,12 +2,9 @@
 // https://m3.material.io/components/segmented-buttons/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
+import { Gallery, hex, px } from "./Gallery.ts"
 
 const segment = (demo: string, n: number) => `[data-demo="${demo}"] .md-segmented-button__segment:nth-child(${n})`
-
-// Waits for the springs under `selector` to settle.
-const settle = (page: import("playwright").Page, selector: string) => Effect.promise(() => settleMotion(page, selector))
 
 layer(Gallery.layer)("SegmentedButton conformance", (it) => {
   it.effect("segments: 40dp, equal widths, overlapping 1dp outlines, pill ends", () =>
@@ -85,7 +82,7 @@ layer(Gallery.layer)("SegmentedButton conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("segmented-buttons")
-      yield* settle(g.page, "article")
+      yield* g.settle("article")
       const selected = yield* g.style(segment("segments-3", 1), ["background-color", "color"])
       assert.strictEqual(hex(selected["background-color"]), "#e8def8")
       assert.strictEqual(hex(selected.color), "#4a4458")
@@ -128,10 +125,11 @@ layer(Gallery.layer)("SegmentedButton conformance", (it) => {
         const group = `[data-demo="${id}"] .md-segmented-button`
         const before = (yield* g.box(group)).width
         yield* Effect.promise(() => g.page.locator(segment(id, 2)).click())
-        for (const wait of [0, 40, 60, 100, 400]) {
-          yield* Effect.promise(() => g.page.waitForTimeout(wait))
-          assert.approximately((yield* g.box(group)).width, before, 0.5, `${id} after ${wait}ms`)
+        for (const time of [0, 40, 60, 100, 200, 400]) {
+          yield* g.seek(group, time)
+          assert.approximately((yield* g.box(group)).width, before, 0.5, `${id} at ${time}ms`)
         }
+        yield* g.finish(group)
       }
     })
   )
@@ -150,7 +148,7 @@ layer(Gallery.layer)("SegmentedButton conformance", (it) => {
     Effect.gen(function* () {
       const g = yield* Gallery
       yield* g.open("segmented-buttons", { colorScheme: "dark" })
-      yield* settle(g.page, "article")
+      yield* g.settle("article")
       const selected = yield* g.style(segment("segments-3", 1), ["background-color", "color", "border-top-color"])
       assert.strictEqual(hex(selected["background-color"]), "#4a4458")
       assert.strictEqual(hex(selected.color), "#e8def8")

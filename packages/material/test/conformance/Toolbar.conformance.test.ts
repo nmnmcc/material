@@ -232,7 +232,7 @@ layer(Gallery.layer)("Toolbar conformance", (it) => {
       const g = yield* Gallery
       yield* g.open("toolbars")
       yield* Effect.promise(() => g.page.locator('[data-demo="hidden-toggle"] .md-checkbox').click())
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle()
       for (const demo of ["docked", "floating"]) {
         const stage = yield* g.box(`[data-demo="${demo}-hidden-stage"]`)
         const toolbar = yield* g.box(`[data-demo="${demo}-hidden"] .md-toolbar`)

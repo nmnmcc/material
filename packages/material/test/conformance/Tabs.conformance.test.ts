@@ -169,7 +169,7 @@ layer(Gallery.layer)("Tabs conformance", (it) => {
       yield* g.open("tabs")
       const set = `[data-demo="primary-scrollable"]`
       yield* Effect.promise(() => g.page.locator(`${set} [role="tab"]`, { hasText: "Reviews" }).click())
-      yield* Effect.promise(() => g.page.waitForTimeout(800))
+      yield* g.settle(set)
       const list = yield* g.box(`${set} [role="tablist"]`)
       const tab = yield* g.box(selected("primary-scrollable"))
       assert.ok(Math.abs(tab.x + tab.width / 2 - (list.x + list.width / 2)) < 1.5)
@@ -183,7 +183,7 @@ layer(Gallery.layer)("Tabs conformance", (it) => {
       yield* Effect.promise(() =>
         g.page.locator(`[data-demo="secondary-label"] [role="tab"]`, { hasText: "Explore" }).click()
       )
-      yield* Effect.promise(() => g.page.waitForTimeout(100))
+      yield* g.settle(`[data-demo="secondary-label"]`)
       const tab = yield* g.box(selected("secondary-label"))
       const bar = yield* g.box(indicator("secondary-label"))
       assert.ok(Math.abs(bar.x - tab.x) < 0.5)

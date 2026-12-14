@@ -2,7 +2,7 @@
 // specs and md.comp.carousel-item. https://m3.material.io/components/carousel/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion, until } from "./Gallery.ts"
 
 interface Item {
   readonly x: number
@@ -36,7 +36,7 @@ const scrollTo = (page: Gallery["Service"]["page"], demo: string, left: number) 
     await page
       .locator(`[data-demo="${demo}"] .md-carousel__viewport`)
       .evaluate((el, l) => el.scrollTo({ left: l, behavior: "instant" }), left)
-    await page.waitForTimeout(500)
+    await settleMotion(page)
   })
 
 const widths = (list: ReadonlyArray<Item>) => list.map((item) => item.width)
@@ -49,12 +49,12 @@ const open = (g: Gallery["Service"]) =>
     yield* g.open("carousel")
     yield* Effect.promise(async () => {
       await g.page.emulateMedia({ reducedMotion: "no-preference" })
-      await g.page.waitForFunction(() =>
+      await until(g.page, () =>
         [...document.querySelectorAll('[aria-roledescription="carousel"]')].every(
           (carousel) => carousel.hasAttribute("data-measured") && !carousel.hasAttribute("data-reduced-motion")
         )
       )
-      await settleMotion(g.page, ":root")
+      await settleMotion(g.page)
     })
   })
 
@@ -141,7 +141,7 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
         Effect.promise(async () => {
           const viewport = g.page.locator('[data-demo="full-screen"] .md-carousel__viewport')
           await viewport.evaluate((el, t) => el.scrollTo({ top: t, behavior: "instant" }), top)
-          await g.page.waitForTimeout(500)
+          await settleMotion(g.page)
           return viewport.evaluate((el) => {
             const base = el.getBoundingClientRect()
             return {
@@ -207,16 +207,16 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
       const state = yield* Effect.promise(async () => {
         await g.page.locator('[data-demo="full-screen"] [aria-roledescription="slide"]').first().focus()
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForTimeout(300)
+        await settleMotion(g.page)
         const afterRight = await g.page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
         await g.page.keyboard.press("ArrowDown")
-        await g.page.waitForTimeout(1200)
+        await settleMotion(g.page)
         const afterDown = await g.page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
         const top = await g.page
           .locator('[data-demo="full-screen"] .md-carousel__viewport')
           .evaluate((el) => Math.round(el.scrollTop))
         await g.page.keyboard.press("End")
-        await g.page.waitForTimeout(1200)
+        await settleMotion(g.page)
         const afterEnd = await g.page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
         return { afterRight, afterDown, top, afterEnd }
       })
@@ -237,7 +237,7 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
         await g.page.locator('[data-demo="multi-browse"] [aria-roledescription="slide"]').first().focus()
         await g.page.keyboard.press("ArrowRight")
         await g.page.keyboard.press("ArrowRight")
-        await g.page.waitForTimeout(600)
+        await settleMotion(g.page)
       })
       const focused = yield* Effect.promise(() =>
         g.page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? null)
@@ -263,7 +263,7 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
       assert.strictEqual(hex(s["background-color"]), "#fef7ff")
       assert.strictEqual(s["box-shadow"], "none")
       yield* Effect.promise(() => g.page.locator(item).first().hover())
-      yield* Effect.promise(() => g.page.waitForTimeout(400))
+      yield* g.settle(item)
       const hovered = yield* g.style(item, ["box-shadow"])
       assert.notStrictEqual(hovered["box-shadow"], "none")
       const ripples = yield* Effect.promise(() => g.page.locator(`${item} > .md-ripple`).count())
@@ -324,7 +324,12 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
       const g = yield* Gallery
       yield* open(g)
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "reduce" }))
-      yield* Effect.promise(() => g.page.waitForTimeout(300))
+      yield* g.until(() =>
+        [...document.querySelectorAll('[aria-roledescription="carousel"]')].every((carousel) =>
+          carousel.hasAttribute("data-reduced-motion")
+        )
+      )
+      yield* g.settle()
       const list = yield* items(g.page, "multi-browse")
       // Items run on past the trailing edge, where the next one shows.
       assert.deepStrictEqual(widths(list), [188, 188, 4])

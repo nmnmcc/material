@@ -9,9 +9,6 @@ const tabKey = process.env["GALLERY_BROWSER"] === "webkit" ? "Alt+Tab" : "Tab"
 
 const containers = { elevated: "#f7f2fa", filled: "#e6e0e9", outlined: "#fef7ff" } as const
 
-/** Waits out an elevation change: a fade on the default effects spring (232ms), which reduced motion keeps. */
-const settleElevation = (g: Gallery["Service"]) => Effect.promise(() => g.page.waitForTimeout(400))
-
 /** The shadow a page resolves for an elevation token. */
 const shadowOf = (g: Gallery["Service"], level: number) =>
   Effect.promise(() =>
@@ -129,7 +126,8 @@ layer(Gallery.layer)("Card conformance", (it) => {
       yield* Effect.promise(() =>
         g.page.locator(`[data-demo="interactive-elevated"]`).hover({ position: { x: 200, y: 40 } })
       )
-      yield* settleElevation(g)
+      // Elevation fades on the default effects spring, which reduced motion keeps.
+      yield* g.settle(`[data-demo="interactive-elevated"]`)
       const hovered = yield* g.style(`[data-demo="interactive-elevated"]`, ["box-shadow"])
       assert.strictEqual(hovered["box-shadow"], yield* shadowOf(g, 2), "elevated hover → level 2")
       const stateLayer = yield* g.style(
@@ -157,14 +155,14 @@ layer(Gallery.layer)("Card conformance", (it) => {
       ] as const) {
         const card = `[data-demo="interactive-${variant}"]`
         yield* Effect.promise(() => g.page.locator(card).hover({ position: { x: 200, y: 40 } }))
-        yield* settleElevation(g)
+        yield* g.settle(card)
         const raised = yield* g.style(card, ["box-shadow"])
         assert.strictEqual(raised["box-shadow"], yield* shadowOf(g, hover), `${variant} hover`)
         yield* Effect.promise(() => g.page.mouse.move(0, 0))
         yield* Effect.promise(() => g.page.locator(`${card} .md-card__action`).focus())
         yield* Effect.promise(() => g.page.keyboard.press(tabKey.replace("Tab", "Shift+Tab")))
         yield* Effect.promise(() => g.page.keyboard.press(tabKey))
-        yield* settleElevation(g)
+        yield* g.settle(card)
         const focused = yield* g.style(card, ["box-shadow"])
         assert.strictEqual(focused["box-shadow"], yield* shadowOf(g, focus), `${variant} focus`)
       }
