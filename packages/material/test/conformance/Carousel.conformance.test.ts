@@ -2,7 +2,7 @@
 // specs and md.comp.carousel-item. https://m3.material.io/components/carousel/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 interface Item {
   readonly x: number
@@ -41,12 +41,21 @@ const scrollTo = (page: Gallery["Service"]["page"], demo: string, left: number) 
 
 const widths = (list: ReadonlyArray<Item>) => list.map((item) => item.width)
 
-// The keylines animate only without a reduced-motion preference.
+// The keylines animate only without a reduced-motion preference. Every
+// carousel hears of the change, measures and arranges its items before a
+// spec reads them: a slow engine is not done after any fixed wait.
 const open = (g: Gallery["Service"]) =>
   Effect.gen(function* () {
     yield* g.open("carousel")
-    yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
-    yield* Effect.promise(() => g.page.waitForTimeout(200))
+    yield* Effect.promise(async () => {
+      await g.page.emulateMedia({ reducedMotion: "no-preference" })
+      await g.page.waitForFunction(() =>
+        [...document.querySelectorAll('[aria-roledescription="carousel"]')].every(
+          (carousel) => carousel.hasAttribute("data-measured") && !carousel.hasAttribute("data-reduced-motion")
+        )
+      )
+      await settleMotion(g.page, ":root")
+    })
   })
 
 layer(Gallery.layer)("Carousel conformance", (it) => {

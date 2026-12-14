@@ -2,7 +2,7 @@
 // https://m3.material.io/components/navigation-rail/specs (md.comp.nav-rail).
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 const rail = (demo: string) => `[data-demo="${demo}"] .md-navigation-rail`
 const current = (demo: string) => `${rail(demo)} [aria-current="page"]`
@@ -196,8 +196,11 @@ layer(Gallery.layer)("NavigationRail conformance", (it) => {
       yield* g.open("navigation-rail")
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
       yield* Effect.promise(() => g.page.locator(`${rail("modal")} .md-navigation-rail__menu`).click())
-      yield* Effect.promise(() => g.page.waitForTimeout(800))
       const popup = `.md-navigation-rail__popup`
+      yield* Effect.promise(async () => {
+        await g.page.locator(popup).waitFor()
+        await settleMotion(g.page, ":root")
+      })
       const box = yield* g.box(popup)
       assert.strictEqual(box.x, 0)
       assert.ok(box.width >= 220)

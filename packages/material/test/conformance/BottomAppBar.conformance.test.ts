@@ -2,7 +2,7 @@
 // baseline diagram. https://m3.material.io/components/toolbars/specs#bottom-app-bar
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion } from "./Gallery.ts"
 
 layer(Gallery.layer)("BottomAppBar conformance", (it) => {
   it.effect("an 80dp surface container bar of adjacent 48dp actions and a 56dp FAB", () =>
@@ -77,7 +77,7 @@ layer(Gallery.layer)("BottomAppBar conformance", (it) => {
       // bottom edge to show the content under it.
       yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
       yield* scroll(300)
-      yield* Effect.promise(() => g.page.waitForTimeout(500))
+      yield* Effect.promise(() => settleMotion(g.page, frame))
       const travel = yield* Effect.promise(() =>
         g.page.locator(frame).evaluate(async (el) => {
           const surface = el.querySelector(".md-bottom-app-bar")!
