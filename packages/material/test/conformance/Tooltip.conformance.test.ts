@@ -65,8 +65,9 @@ layer(Gallery.layer)("Tooltip conformance", (it) => {
       assert.strictEqual(short.width, 40)
       assert.strictEqual(short.height, 24)
       const long = yield* g.box(`[data-demo="plain-long"]`)
-      assert.strictEqual(long.width, 320)
-      assert.strictEqual(long.height, 56, "three 16dp lines and 4dp padding")
+      // To 1/100dp: Firefox reports page coordinates in single precision.
+      assert.strictEqual(Math.round(long.width * 100) / 100, 320)
+      assert.strictEqual(Math.round(long.height * 100) / 100, 56, "three 16dp lines and 4dp padding")
       const s = yield* g.style(`[data-demo="plain-long"]`, ["max-height", "-webkit-line-clamp"])
       assert.strictEqual(px(s["max-height"]), 56)
       assert.strictEqual(s["-webkit-line-clamp"], "3")

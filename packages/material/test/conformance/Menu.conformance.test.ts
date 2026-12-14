@@ -330,7 +330,8 @@ layer(Gallery.layer)("Menu conformance", (it) => {
         assert.strictEqual(menu["box-shadow"], "none")
         const a = yield* g.box(`${groups}:nth-child(1)`)
         const b = yield* g.box(`${groups}:nth-child(2)`)
-        assert.strictEqual(b.x - (a.x + a.width), gap, `${demo} gap`)
+        // To 1/100dp: Firefox reports page coordinates in single precision.
+        assert.strictEqual(Math.round((b.x - (a.x + a.width)) * 100) / 100, gap, `${demo} gap`)
         assert.strictEqual(a.y, b.y, "side by side")
         const radii = ["border-top-left-radius", "border-bottom-left-radius", "border-top-right-radius"] as const
         const first = yield* g.style(`${groups}:nth-child(1)`, [...radii, "padding-top", "background-color"])
@@ -544,9 +545,37 @@ layer(Gallery.layer)("Menu conformance", (it) => {
       yield* g.open("menus")
       yield* Effect.promise(() => g.page.emulateMedia({ forcedColors: "active" }))
       yield* g.frames(2)
-      const menu = yield* g.style(`[data-demo="menu-scrolling-standard"]`, ["scrollbar-width"])
-      assert.strictEqual(menu["scrollbar-width"], "auto")
-      yield* Effect.promise(() => g.page.emulateMedia({ forcedColors: "none" }))
+      const width = yield* Effect.promise(() =>
+        g.page
+          .locator(`[data-demo="menu-scrolling-standard"]`)
+          .first()
+          .evaluate((el) => {
+            const probe = document.createElement("div")
+            probe.style.scrollbarWidth = "thin"
+            document.body.append(probe)
+            const observable = getComputedStyle(probe).scrollbarWidth === "thin"
+            probe.remove()
+            if (observable) return getComputedStyle(el).scrollbarWidth
+            // Playwright's Firefox computes scrollbar-width: none for every
+            // element, whatever the page says; read the cascade instead: the
+            // last rule in effect that matches and sets it (the menu's rules
+            // that do are of equal specificity).
+            let value = ""
+            const walk = (rules: CSSRuleList) => {
+              for (const rule of rules) {
+                if (rule instanceof CSSMediaRule) {
+                  if (matchMedia(rule.conditionText).matches) walk(rule.cssRules)
+                } else if (rule instanceof CSSStyleRule) {
+                  const set = rule.style.getPropertyValue("scrollbar-width")
+                  if (set !== "" && el.matches(rule.selectorText)) value = set
+                }
+              }
+            }
+            for (const sheet of document.styleSheets) walk(sheet.cssRules)
+            return value
+          })
+      ).pipe(Effect.ensuring(Effect.promise(() => g.page.emulateMedia({ forcedColors: "none" }))))
+      assert.strictEqual(width, "auto")
     })
   )
 

@@ -209,7 +209,11 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.mouse.move(p.x, p.y)
         await g.page.mouse.wheel(0, 52)
       })
-      yield* g.until(() => document.querySelector("[data-demo=log]")!.textContent.startsWith("Last picked: finite"))
+      // The tap above already logged 07: wait for the wheel's own pick.
+      yield* g.until(() => {
+        const log = document.querySelector("[data-demo=log]")!.textContent
+        return log.startsWith("Last picked: finite") && log !== "Last picked: finite: 07"
+      })
       yield* g.settle()
       const at = yield* centred(g, "finite")
       near(at.offset, 0, "snapped after the wheel")
