@@ -6,7 +6,14 @@
 import { Schema } from "effect"
 import { Markdown } from "effect/ui/html"
 import type { ThemeDemo } from "../../demos/Theme.ts"
-import { type Category, ComponentFrontmatter, GuideFrontmatter, HomeFrontmatter } from "../vocabulary.ts"
+import {
+  type Category,
+  ComponentFrontmatter,
+  type ExtendedCategory,
+  ExtendedFrontmatter,
+  GuideFrontmatter,
+  HomeFrontmatter
+} from "../vocabulary.ts"
 
 interface Module {
   readonly default: unknown
@@ -49,6 +56,12 @@ export const components = pages(
   import.meta.glob<Module>("../../components/*.md", { eager: true })
 )
 
+/** Components Material 3 has no page for, to specs of this library's own (`spec/extended/`). */
+export const extended = pages(ExtendedFrontmatter, import.meta.glob<Module>("../../extended/*.md", { eager: true }))
+
+/** The groups of the Extended index, in order. */
+export const extendedCategories: ReadonlyArray<ExtendedCategory> = ["Charts", "Tables"]
+
 /** The groups of the components index, in order. */
 export const categories: ReadonlyArray<Category> = [
   "Actions",
@@ -61,10 +74,9 @@ export const categories: ReadonlyArray<Category> = [
 
 /** The generated API reference of each module, by module name. */
 export const api = new Map(
-  Object.entries(import.meta.glob<Module>("../../api/modules/**/*.md", { eager: true })).map(([path, module]) => [
-    nameOf(path),
-    Markdown.decodeDocument(module.default)
-  ])
+  Object.entries(import.meta.glob<Module>("../../api/modules/**/*.md", { eager: true }))
+    .filter(([path]) => !path.endsWith("/index.ts.md"))
+    .map(([path, module]) => [nameOf(path), Markdown.decodeDocument(module.default)])
 )
 
 const exampleId = (path: string) => path.replace(/^.*\/examples\//, "").replace(/\.ts$/, "")

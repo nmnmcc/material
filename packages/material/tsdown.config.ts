@@ -4,7 +4,7 @@ import { defineConfig } from "tsdown"
 // the components it imports. Stylesheets are copied as written: applications
 // process them for their own targets.
 export default defineConfig({
-  entry: ["src/*.ts", "src/components/*/*.ts"],
+  entry: ["src/*.ts", "src/components/*/*.ts", "src/extended/*.ts", "src/extended/components/*/*.ts"],
   root: "src",
   unbundle: true,
   platform: "browser",

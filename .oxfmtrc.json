@@ -8,7 +8,7 @@
     "**/dist/**",
     "**/docs/api/**",
     "**/internal/baseline.ts",
-    "**/internal/datePickerStrings.ts",
+    "**/DatePicker/internal/strings.ts",
     "**/spec/**",
     "**/styles/tokens.css",
     "devenv.lock",

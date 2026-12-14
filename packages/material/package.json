@@ -29,6 +29,7 @@
     "docs/index.md",
     "docs/guides",
     "docs/components",
+    "docs/extended",
     "docs/examples",
     "docs/demos",
     "docs/api/modules",
@@ -52,6 +53,10 @@
     "./Testing": "./src/Testing.ts",
     "./Theme": "./src/Theme.ts",
     "./Typography": "./src/Typography.ts",
+    "./extended": "./src/extended/index.ts",
+    "./extended/styles.css": "./src/extended/styles/index.css",
+    "./extended/Chart": "./src/extended/Chart.ts",
+    "./extended/*": "./src/extended/components/*/*.ts",
     "./spec/*": "./spec/*",
     "./package.json": "./package.json",
     "./*": "./src/components/*/*.ts"
@@ -99,6 +104,19 @@
       "./Typography": {
         "types": "./dist/Typography.d.ts",
         "default": "./dist/Typography.js"
+      },
+      "./extended": {
+        "types": "./dist/extended/index.d.ts",
+        "default": "./dist/extended/index.js"
+      },
+      "./extended/styles.css": "./dist/extended/styles/index.css",
+      "./extended/Chart": {
+        "types": "./dist/extended/Chart.d.ts",
+        "default": "./dist/extended/Chart.js"
+      },
+      "./extended/*": {
+        "types": "./dist/extended/components/*/*.d.ts",
+        "default": "./dist/extended/components/*/*.js"
       },
       "./spec/*": "./spec/*",
       "./package.json": "./package.json",

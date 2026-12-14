@@ -53,24 +53,26 @@ Some components expose custom properties for adjustments the spec allows.
 Their defaults are the spec's values, so leave them unset unless you need
 the change.
 
-| Property                                                                                            | Component        | Effect                                                                |
-| --------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
-| `--md-button-padding-delta`                                                                         | Button           | Adds to the side padding, widening or narrowing the button            |
-| `--md-icon-button-width-delta`                                                                      | IconButton       | Adds to the width                                                     |
-| `--md-tabs-container-color`, `--md-tabs-container-shape`                                            | Tabs             | The bar's background and corners                                      |
-| `--md-tabs-height`, `--md-tabs-divider-color`                                                       | Tabs             | The tab height and the line under the bar                             |
-| `--md-tabs-active-color`                                                                            | Tabs             | The selected tab's content color                                      |
-| `--md-tabs-indicator-color`, `-height`, `-shape`                                                    | Tabs             | The indicator; its shape also clips the state layers and focus ring   |
-| `--md-divider-inset`                                                                                | Divider          | The inset of an inset or middle-inset divider (16px)                  |
-| `--md-progress-size`, `--md-progress-color`                                                         | Progress         | A circular indicator's size (24 to 240px); the active indicator color |
-| `--md-loading-indicator-size`                                                                       | LoadingIndicator | The size (48px; 24 to 240px)                                          |
-| `--md-snackbar-bottom`                                                                              | Snackbar         | The distance from the bottom, to clear a FAB or a bottom bar          |
-| `--md-scroll-field-width`, `--md-scroll-field-height`                                               | ScrollField      | A custom field size                                                   |
-| `--md-carousel-caption-color`                                                                       | Carousel         | The caption color over the image                                      |
-| `--md-icon-size`, `--md-icon-fill`, `--md-icon-weight`, `--md-icon-grade`, `--md-icon-optical-size` | Icon             | The size and the Material Symbols axes                                |
-| `--md-icon-font`                                                                                    | Icon             | The symbol font, such as `"Material Symbols Rounded"`                 |
-| `--md-ripple-color`, `--md-ripple-pressed-color`                                                    | Your controls    | The state layer tint, and the pressed ripple's alone                  |
-| `--md-focus-ring-color`, `--md-focus-ring-offset`                                                   | Focus indicator  | The outline color (`secondary`) and its distance from the shape (2px) |
+| Property                                                                                            | Component         | Effect                                                                                             |
+| --------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `--md-button-padding-delta`                                                                         | Button            | Adds to the side padding, widening or narrowing the button                                         |
+| `--md-icon-button-width-delta`                                                                      | IconButton        | Adds to the width                                                                                  |
+| `--md-tabs-container-color`, `--md-tabs-container-shape`                                            | Tabs              | The bar's background and corners                                                                   |
+| `--md-tabs-height`, `--md-tabs-divider-color`                                                       | Tabs              | The tab height and the line under the bar                                                          |
+| `--md-tabs-active-color`                                                                            | Tabs              | The selected tab's content color                                                                   |
+| `--md-tabs-indicator-color`, `-height`, `-shape`                                                    | Tabs              | The indicator; its shape also clips the state layers and focus ring                                |
+| `--md-divider-inset`                                                                                | Divider           | The inset of an inset or middle-inset divider (16px)                                               |
+| `--md-progress-size`, `--md-progress-color`                                                         | Progress          | A circular indicator's size (24 to 240px); the active indicator color                              |
+| `--md-loading-indicator-size`                                                                       | LoadingIndicator  | The size (48px; 24 to 240px)                                                                       |
+| `--md-snackbar-bottom`                                                                              | Snackbar          | The distance from the bottom, to clear a FAB or a bottom bar                                       |
+| `--md-scroll-field-width`, `--md-scroll-field-height`                                               | ScrollField       | A custom field size                                                                                |
+| `--md-carousel-caption-color`                                                                       | Carousel          | The caption color over the image                                                                   |
+| `--md-chart-surface`                                                                                | Charts (Extended) | The surface color cut into point rings, slice gaps and radial ticks (`Card` sets it automatically) |
+| `--md-chart-color-1` … `--md-chart-color-8`                                                         | Charts (Extended) | Repaint any slot of the eight-role chart palette                                                   |
+| `--md-icon-size`, `--md-icon-fill`, `--md-icon-weight`, `--md-icon-grade`, `--md-icon-optical-size` | Icon              | The size and the Material Symbols axes                                                             |
+| `--md-icon-font`                                                                                    | Icon              | The symbol font, such as `"Material Symbols Rounded"`                                              |
+| `--md-ripple-color`, `--md-ripple-pressed-color`                                                    | Your controls     | The state layer tint, and the pressed ripple's alone                                               |
+| `--md-focus-ring-color`, `--md-focus-ring-offset`                                                   | Focus indicator   | The outline color (`secondary`) and its distance from the shape (2px)                              |
 
 Set a hook on the component or on an element around it: custom properties
 inherit, so a wrapper reaches every instance inside. The ripple colors are the

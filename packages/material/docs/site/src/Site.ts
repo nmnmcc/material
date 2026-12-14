@@ -11,7 +11,17 @@ import { ColorSource, Mode, Theme, ThemeConfig, Typeface, defaultConfig } from "
 import { className } from "@nmnmcc/material/Typography"
 import { catalog, type DemoId } from "../../demos/catalog.ts"
 import { renderDemo } from "../../demos/registry.ts"
-import { ApiModulePage, ApiPage, ComponentPage, ComponentsPage, GuidePage, HomePage, NotFoundPage } from "./Pages.ts"
+import {
+  ApiModulePage,
+  ApiPage,
+  ComponentPage,
+  ComponentsPage,
+  ExtendedComponentPage,
+  ExtendedPage,
+  GuidePage,
+  HomePage,
+  NotFoundPage
+} from "./Pages.ts"
 import { ComponentTab, SiteRoute } from "./routes.ts"
 import { guides } from "./content.ts"
 import { BottomBar, Overlays, type Section, type ShellOptions, SideNavigation, TopBar } from "./Shell.ts"
@@ -23,6 +33,7 @@ export const SiteMessage = UiSchema.TaggedEnum({
   PickedMode: { mode: Mode },
   PickedTypeface: { typeface: Typeface },
   SelectedTab: { slug: Schema.String, tab: ComponentTab },
+  SelectedExtendedTab: { slug: Schema.String, tab: ComponentTab },
   SelectedSection: { section: Schema.String },
   ClickedSearch: {},
   ClickedMenu: {},
@@ -44,6 +55,9 @@ const sectionOf = (route: SiteRoute): Section => {
     case "Components":
     case "Component":
       return "components"
+    case "Extended":
+    case "ExtendedComponent":
+      return "extended"
     case "Api":
     case "ApiModule":
       return "api"
@@ -55,7 +69,7 @@ const sectionOf = (route: SiteRoute): Section => {
 const currentOf = (route: SiteRoute) =>
   route._tag === "Guide"
     ? route.params.slug
-    : route._tag === "Component"
+    : route._tag === "Component" || route._tag === "ExtendedComponent"
       ? route.params.slug
       : route._tag === "ApiModule"
         ? route.params.module
@@ -85,6 +99,8 @@ export const Site = Html.component({
     PickedMode: ($, { mode }) => $.evolve({ theme: { ...$.model.theme, mode } }),
     PickedTypeface: ($, { typeface }) => $.evolve({ theme: { ...$.model.theme, typeface } }),
     SelectedTab: ($, { slug, tab }) => $.run(Navigation.Component.push({ params: { slug, tab } }).pipe(Command.asNoop)),
+    SelectedExtendedTab: ($, { slug, tab }) =>
+      $.run(Navigation.ExtendedComponent.push({ params: { slug, tab } }).pipe(Command.asNoop)),
     SelectedSection: ($, { section }) => {
       const first = guides[0]
       switch (section) {
@@ -94,6 +110,8 @@ export const Site = Html.component({
             : $.run(Navigation.Guide.push({ params: { slug: first.slug } }).pipe(Command.asNoop))
         case "components":
           return $.run(Navigation.Components.push().pipe(Command.asNoop))
+        case "extended":
+          return $.run(Navigation.Extended.push().pipe(Command.asNoop))
         case "api":
           return $.run(Navigation.Api.push().pipe(Command.asNoop))
         default:
@@ -145,6 +163,12 @@ export const Site = Html.component({
               Components: () => ComponentsPage(h),
               Component: ({ params }) =>
                 ComponentPage(h, { ...params, onTab: (tab) => SiteMessage.SelectedTab({ slug: params.slug, tab }) }),
+              Extended: () => ExtendedPage(h),
+              ExtendedComponent: ({ params }) =>
+                ExtendedComponentPage(h, {
+                  ...params,
+                  onTab: (tab) => SiteMessage.SelectedExtendedTab({ slug: params.slug, tab })
+                }),
               Api: () => ApiPage(h),
               ApiModule: ({ params }) => ApiModulePage(h, params.module),
               Demo: () => null,

@@ -12,19 +12,24 @@ import { NavigationRail } from "@nmnmcc/material/NavigationRail"
 import { NavigationBar } from "@nmnmcc/material/NavigationBar"
 import { TopAppBar } from "@nmnmcc/material/TopAppBar"
 import { Search } from "@nmnmcc/material/Search"
-import { api, categories, components, guides } from "./content.ts"
+import { api, categories, components, extended, extendedCategories, guides } from "./content.ts"
 import { SiteRoute } from "./routes.ts"
 
 /** The parts of the site the rail leads to. */
-export type Section = "home" | "guides" | "components" | "api"
+export type Section = "home" | "guides" | "components" | "extended" | "api"
 
 export const guideHref = (slug: string) => SiteRoute.Guide.href({ params: { slug } })
 export const componentHref = (slug: string) => SiteRoute.Component.href({ params: { slug, tab: "overview" } })
+export const extendedHref = (slug: string) => SiteRoute.ExtendedComponent.href({ params: { slug, tab: "overview" } })
 export const apiHref = (module: string) => SiteRoute.ApiModule.href({ params: { module } })
+
+/** The modules of `@nmnmcc/material/extended`: its components and `Chart`, what they share. */
+export const extendedModules = () =>
+  ["Chart", ...extended.map((page) => page.meta.module)].filter((name) => api.has(name))
 
 /** Modules that are not components: the foundations of the library. */
 export const foundations = () => {
-  const componentModules = new Set(components.map((page) => page.meta.module))
+  const componentModules = new Set([...components.map((page) => page.meta.module), ...extendedModules()])
   return [...api.keys()].filter((name) => name !== "index" && !componentModules.has(name)).toSorted()
 }
 
@@ -57,6 +62,20 @@ const sectionList = (section: Section): ReadonlyArray<NavigationSection> => {
             }))
         }))
         .filter((group) => group.destinations.length > 0)
+    case "extended":
+      return extendedCategories
+        .map((category) => ({
+          header: category,
+          destinations: extended
+            .filter((page) => page.meta.category === category)
+            .map((page) => ({
+              value: page.slug,
+              label: page.meta.title,
+              icon: "extension",
+              href: extendedHref(page.slug)
+            }))
+        }))
+        .filter((group) => group.destinations.length > 0)
     case "api":
       return [
         {
@@ -71,6 +90,15 @@ const sectionList = (section: Section): ReadonlyArray<NavigationSection> => {
               ? []
               : [{ value: module, label: module, icon: "code", href: apiHref(module) }]
           })
+        },
+        {
+          header: "Extended",
+          destinations: extendedModules().map((name) => ({
+            value: name,
+            label: name,
+            icon: "code",
+            href: apiHref(name)
+          }))
         }
       ]
   }
@@ -83,6 +111,11 @@ export const searchIndex = () => [
     value: componentHref(page.slug),
     label: page.meta.title,
     supportingText: "Component"
+  })),
+  ...extended.map((page) => ({
+    value: extendedHref(page.slug),
+    label: page.meta.title,
+    supportingText: "Extended"
   })),
   ...[...api.keys()]
     .filter((name) => name !== "index")
@@ -106,12 +139,19 @@ export interface ShellOptions<M> {
   readonly onDark: (dark: boolean) => M
 }
 
-const labels: Record<Section, string> = { home: "Home", guides: "Guides", components: "Components", api: "API" }
+const labels: Record<Section, string> = {
+  home: "Home",
+  guides: "Guides",
+  components: "Components",
+  extended: "Extended",
+  api: "API"
+}
 
 const sections = [
   { value: "home", label: "Home", icon: "home" },
   { value: "guides", label: "Guides", icon: "menu_book" },
   { value: "components", label: "Components", icon: "widgets" },
+  { value: "extended", label: "Extended", icon: "extension" },
   { value: "api", label: "API", icon: "code" }
 ] as const
 
@@ -224,7 +264,7 @@ export const Overlays = <M>(h: Html.H<M>, options: ShellOptions<M>) => {
             Search(h, {
               key: "site",
               label: "Search the documentation",
-              placeholder: "Search guides, components and API",
+              placeholder: "Search guides, components, extended and API",
               query: options.query,
               open: true,
               layout: "docked",

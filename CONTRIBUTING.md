@@ -50,6 +50,7 @@ Inside the shell:
 ## Layout
 
 - `packages/material/src/components/<Component>/` — `<Component>.ts` + `<component>.css` (also wired in `src/index.ts` and `src/styles/index.css`).
+  Modules only that component uses go in its own `internal/`; `src/internal/` holds those two or more share (e.g. `textFieldFrame.ts`), and `src/extended/` follows the same rule.
 - `packages/material/src/*.ts` — foundations (need entries in `packages/material/package.json` `exports`).
 - `packages/material/spec/` — pinned spec pages, diagrams (`img/`), and official tokens (`tokens/*.json`).
 - `packages/material/docs/` — Markdown docs, live `examples/`, measured `demos/`, generated `api/`, and `site/`.

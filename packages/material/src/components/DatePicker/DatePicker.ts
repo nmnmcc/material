@@ -77,8 +77,8 @@ import {
   Field,
   RangeCalendar
 } from "effect/ui/kit"
-import { keys as officialKeys, locales as officialWords } from "../../internal/datePickerStrings.ts"
-import { words as libraryWords } from "../../internal/datePickerWords.ts"
+import { keys as officialKeys, locales as officialWords } from "./internal/strings.ts"
+import { words as libraryWords } from "./internal/words.ts"
 import { textFieldFrame, textFieldSupporting } from "../../internal/textFieldFrame.ts"
 import { IconButton as FieldIconButton } from "../IconButton/IconButton.ts"
 import { Button } from "../Button/Button.ts"
@@ -315,7 +315,7 @@ const builtIn = new Map<string, Labels>()
  * The words built in for a locale, the runtime's when unset: Compose Material
  * 3's and MDC's translations (`spec/strings/date-pickers.json`), the year and
  * month field names of CLDR, and the library's own for the words neither has
- * (`datePickerWords.ts`). English, and any word missing, is the default.
+ * (`internal/words.ts`). English, and any word missing, is the default.
  */
 const builtInLabels = (locale: string | undefined): Labels => {
   const key = locale ?? ""

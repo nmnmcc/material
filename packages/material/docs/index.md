@@ -40,3 +40,5 @@ pnpm add @nmnmcc/material effect
 - [Effect UI patterns](guides/effect-ui-patterns.md): who owns which state, and
   how events come back.
 - [Components](components): every component, with live examples.
+- [Extended](extended): components beyond m3.material.io, built on its
+  foundations (charts).

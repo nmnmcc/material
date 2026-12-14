@@ -38,6 +38,8 @@ import { CarouselDemo } from "./Carousel.ts"
 import { DatePickersDemo } from "./DatePickers.ts"
 import { TimePickersDemo } from "./TimePickers.ts"
 import { ThemeDemo } from "./Theme.ts"
+import { ChartsDemo } from "./Charts.ts"
+import { DataTablesDemo } from "./DataTables.ts"
 
 export const renderDemo = <M>(h: Html.H<M>, id: DemoId) => {
   switch (id) {
@@ -115,5 +117,9 @@ export const renderDemo = <M>(h: Html.H<M>, id: DemoId) => {
       return TimePickersDemo(h, { key: id })
     case "theme":
       return ThemeDemo(h, { key: id })
+    case "charts":
+      return ChartsDemo(h, { key: id })
+    case "data-tables":
+      return DataTablesDemo(h, { key: id })
   }
 }

@@ -79,6 +79,19 @@ Foundation modules are exported alongside components: `Color`, `Elevation`, `Ico
 | Selection     | `Checkbox`, `Chip`, `DatePicker`, `Menu`, `Radio`, `ScrollField`, `Slider`, `Switch`, `TimePicker`              |
 | Text inputs   | `TextField`                                                                                                     |
 
+### Extended (`@nmnmcc/material/extended`)
+
+Components Material 3 has no page for, built on its foundations to specs in `spec/extended/`. Import their stylesheet after `styles.css`:
+
+```ts
+import "@nmnmcc/material/styles.css"
+import "@nmnmcc/material/extended/styles.css"
+```
+
+| Category | Modules                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Charts   | `Chart`, `LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, `BubbleChart`, `PieChart`, `PolarAreaChart`, `RadarChart` |
+
 ## Browser support
 
 Browser support is organized into three tiers (defined in `.browserslistrc`):

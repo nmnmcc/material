@@ -1,0 +1,294 @@
+{
+ "name": "Chart",
+ "tokens": {
+  "md.comp.chart.color.1": {
+   "reference": "hct(265, 60, 44 / 68; hc 32 / 82)",
+   "value": "#1365cc",
+   "highContrast": "#00499a",
+   "dark": "#74a5ff",
+   "darkHighContrast": "#b5ccff"
+  },
+  "md.comp.chart.color.2": {
+   "reference": "hct(60, 60, 50 / 58; hc 36 / 74)",
+   "value": "#b26300",
+   "highContrast": "#814600",
+   "dark": "#d07400",
+   "darkHighContrast": "#ffa043"
+  },
+  "md.comp.chart.color.3": {
+   "reference": "hct(180, 60, 44 / 76; hc 36 / 88)",
+   "value": "#007665",
+   "highContrast": "#006052",
+   "dark": "#00d3b5",
+   "darkHighContrast": "#19f8d6"
+  },
+  "md.comp.chart.color.4": {
+   "reference": "hct(25, 60, 42 / 62; hc 22 / 72)",
+   "value": "#ae3c34",
+   "highContrast": "#6d0b0b",
+   "dark": "#f06d61",
+   "darkHighContrast": "#ff9286"
+  },
+  "md.comp.chart.color.5": {
+   "reference": "hct(295, 60, 50 / 76; hc 36 / 72)",
+   "value": "#7b64da",
+   "highContrast": "#5840b4",
+   "dark": "#c0b1ff",
+   "darkHighContrast": "#b5a4ff"
+  },
+  "md.comp.chart.color.6": {
+   "reference": "hct(95, 60, 40 / 76; hc 28 / 86)",
+   "value": "#715c00",
+   "highContrast": "#504100",
+   "dark": "#dfb800",
+   "darkHighContrast": "#fdd427"
+  },
+  "md.comp.chart.color.7": {
+   "reference": "hct(330, 60, 46 / 62; hc 32 / 72)",
+   "value": "#a249a8",
+   "highContrast": "#7b2483",
+   "dark": "#d073d4",
+   "darkHighContrast": "#ee8df1"
+  },
+  "md.comp.chart.color.8": {
+   "reference": "hct(145, 60, 40 / 58; hc 22 / 72)",
+   "value": "#006e17",
+   "highContrast": "#003e09",
+   "dark": "#419e42",
+   "darkHighContrast": "#67c563"
+  },
+  "md.comp.chart.title.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.chart.title.type": {
+   "reference": "md.sys.typescale.title-medium"
+  },
+  "md.comp.chart.label.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "mediumContrast": "#322f37",
+   "highContrast": "#000000",
+   "dark": "#cac4d0",
+   "darkMediumContrast": "#e7e0ec",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.chart.axis-label.type": {
+   "reference": "md.sys.typescale.body-small"
+  },
+  "md.comp.chart.gridline.color": {
+   "reference": "md.sys.color.outline-variant",
+   "value": "#cac4d0",
+   "mediumContrast": "#79747e",
+   "highContrast": "#49454f",
+   "dark": "#49454f",
+   "darkMediumContrast": "#938f99"
+  },
+  "md.comp.chart.zero-line.color": {
+   "reference": "md.sys.color.outline",
+   "value": "#79747e",
+   "mediumContrast": "#49454f",
+   "highContrast": "#322f37",
+   "dark": "#938f99",
+   "darkMediumContrast": "#aea9b4",
+   "darkHighContrast": "#f5eefa"
+  },
+  "md.comp.chart.crosshair.color": {
+   "reference": "md.sys.color.outline",
+   "value": "#79747e",
+   "mediumContrast": "#49454f",
+   "highContrast": "#322f37",
+   "dark": "#938f99",
+   "darkMediumContrast": "#aea9b4",
+   "darkHighContrast": "#f5eefa"
+  },
+  "md.comp.chart.gap.color": {
+   "reference": "md.sys.color.surface",
+   "value": "#fef7ff",
+   "dark": "#141218"
+  },
+  "md.comp.chart.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.chart.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": 0.08
+  },
+  "md.comp.chart.gridline.width": {
+   "value": 1
+  },
+  "md.comp.chart.plot.height": {
+   "value": 240
+  },
+  "md.comp.chart.radial.size": {
+   "value": 240
+  },
+  "md.comp.chart.spacing": {
+   "value": 8
+  },
+  "md.comp.chart.legend.item.height": {
+   "value": 32
+  },
+  "md.comp.chart.legend.item.padding": {
+   "value": 12
+  },
+  "md.comp.chart.legend.item.shape": {
+   "reference": "md.sys.shape.corner.full"
+  },
+  "md.comp.chart.legend.label.type": {
+   "reference": "md.sys.typescale.label-large"
+  },
+  "md.comp.chart.legend.key.size": {
+   "value": 12
+  },
+  "md.comp.chart.legend.key.filled.shape": {
+   "reference": "md.sys.shape.corner.extra-small"
+  },
+  "md.comp.chart.legend.key.line.shape": {
+   "reference": "md.sys.shape.corner.full"
+  },
+  "md.comp.chart.legend.key.hidden.width": {
+   "value": 2
+  },
+  "md.comp.chart.line.width": {
+   "value": 2
+  },
+  "md.comp.chart.point.size": {
+   "value": 8
+  },
+  "md.comp.chart.point.active.size": {
+   "value": 12
+  },
+  "md.comp.chart.point.ring.width": {
+   "value": 2
+  },
+  "md.comp.chart.point.active.ring.width": {
+   "value": 3
+  },
+  "md.comp.chart.point.target.size": {
+   "value": 24
+  },
+  "md.comp.chart.area.opacity": {
+   "value": 0.12
+  },
+  "md.comp.chart.area.stacked.opacity": {
+   "value": 0.38
+  },
+  "md.comp.chart.bar.category.fraction": {
+   "value": 0.64
+  },
+  "md.comp.chart.bar.max-thickness": {
+   "value": 24
+  },
+  "md.comp.chart.bar.shape": {
+   "reference": "md.sys.shape.corner.extra-small",
+   "value": 4
+  },
+  "md.comp.chart.gap": {
+   "value": 2
+  },
+  "md.comp.chart.bubble.min-radius": {
+   "value": 4
+  },
+  "md.comp.chart.bubble.max-radius": {
+   "value": 24
+  },
+  "md.comp.chart.doughnut.hole": {
+   "value": 0.5
+  },
+  "md.comp.chart.slice.active.offset": {
+   "value": 8
+  },
+  "md.comp.chart.center.value.type": {
+   "reference": "md.sys.typescale.headline-small"
+  },
+  "md.comp.chart.center.label.type": {
+   "reference": "md.sys.typescale.body-small"
+  },
+  "md.comp.chart.tooltip.container.color": {
+   "reference": "md.sys.color.surface-container",
+   "value": "#f3edf7",
+   "dark": "#211f26"
+  },
+  "md.comp.chart.tooltip.container.elevation": {
+   "reference": "md.sys.elevation.level2"
+  },
+  "md.comp.chart.tooltip.container.shape": {
+   "reference": "md.sys.shape.corner.medium"
+  },
+  "md.comp.chart.tooltip.offset": {
+   "value": 8
+  },
+  "md.comp.chart.tooltip.padding.vertical": {
+   "value": 12
+  },
+  "md.comp.chart.tooltip.padding.horizontal": {
+   "value": 16
+  },
+  "md.comp.chart.tooltip.max-width": {
+   "value": 312
+  },
+  "md.comp.chart.tooltip.subhead.type": {
+   "reference": "md.sys.typescale.title-small"
+  },
+  "md.comp.chart.tooltip.subhead.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.chart.tooltip.label.type": {
+   "reference": "md.sys.typescale.body-medium"
+  },
+  "md.comp.chart.tooltip.value.type": {
+   "reference": "md.sys.typescale.label-large"
+  },
+  "md.comp.chart.tooltip.value.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "mediumContrast": "#000000",
+   "highContrast": "#000000",
+   "dark": "#e6e0e9",
+   "darkMediumContrast": "#ffffff",
+   "darkHighContrast": "#ffffff"
+  },
+  "md.comp.chart.tooltip.row.height": {
+   "value": 20
+  },
+  "md.comp.chart.tooltip.key.width": {
+   "value": 12
+  },
+  "md.comp.chart.tooltip.key.height": {
+   "value": 3
+  },
+  "md.comp.chart.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "mediumContrast": "#4a4458",
+   "highContrast": "#332d41",
+   "dark": "#ccc2dc",
+   "darkMediumContrast": "#e8def8",
+   "darkHighContrast": "#f6edff"
+  },
+  "md.comp.chart.focus.indicator.thickness": {
+   "value": 3
+  },
+  "md.comp.chart.focus.indicator.outline.offset": {
+   "value": 2
+  }
+ }
+}

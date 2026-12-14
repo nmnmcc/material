@@ -1,0 +1,450 @@
+/*
+ * Charts — spec/extended/charts/specs.md
+ * Parts: .md-chart, md-chart__{title,legend,legend-item,legend-key,legend-label,frame,axis,tick,plot,svg,
+ *   grid,spoke,crosshair,state-layer,series,line,area,point,bar,bubble,slice,target,radial-tick,point-label,
+ *   center,center-value,center-label,tooltip-region,tooltip-row,spacer,tooltip,tooltip-subhead,
+ *   tooltip-item,tooltip-key,tooltip-label,tooltip-value}
+ * State: data-hidden (series, slice), data-active (point, bubble, slice, spoke), data-single (slice),
+ *   aria-pressed / aria-disabled (legend item), md-chart--{stacked,horizontal,polar-area}
+ *
+ * --md-chart-surface names the surface the chart sits on, which gaps and
+ * point rings are cut in (set automatically by Card); --md-chart-color-1..8
+ * define and allow repainting the eight-role palette.
+ */
+
+/* ---------- Palette tokens (md.comp.chart.color.1..8) ---------- */
+:root {
+  --md-chart-color-1: light-dark(#1365cc, #74a5ff);
+  --md-chart-color-2: light-dark(#b26300, #d07400);
+  --md-chart-color-3: light-dark(#007665, #00d3b5);
+  --md-chart-color-4: light-dark(#ae3c34, #f06d61);
+  --md-chart-color-5: light-dark(#7b64da, #c0b1ff);
+  --md-chart-color-6: light-dark(#715c00, #dfb800);
+  --md-chart-color-7: light-dark(#a249a8, #d073d4);
+  --md-chart-color-8: light-dark(#006e17, #419e42);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --md-chart-color-1: light-dark(#00499a, #b5ccff);
+    --md-chart-color-2: light-dark(#814600, #ffa043);
+    --md-chart-color-3: light-dark(#006052, #19f8d6);
+    --md-chart-color-4: light-dark(#6d0b0b, #ff9286);
+    --md-chart-color-5: light-dark(#5840b4, #b5a4ff);
+    --md-chart-color-6: light-dark(#504100, #fdd427);
+    --md-chart-color-7: light-dark(#7b2483, #ee8df1);
+    --md-chart-color-8: light-dark(#003e09, #67c563);
+  }
+}
+
+/* ---------- Figure ---------- */
+/* A chart takes the width it is given, in a flex row as in a block. */
+.md-chart {
+  --_surface: var(--md-chart-surface, var(--md-sys-color-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  inline-size: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-chart__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- Legend ---------- */
+.md-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  margin-inline-start: -12px;
+}
+
+.md-chart__legend-item {
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-chart__legend-key {
+  box-sizing: border-box;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--_color);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--_color);
+  transition: background-color var(--md-motion-fast-effects);
+}
+
+.md-chart__legend-item[data-mark="line"] .md-chart__legend-key {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.md-chart__legend-item[aria-pressed="false"] .md-chart__legend-key {
+  background-color: transparent;
+}
+
+.md-chart__legend-item[aria-pressed="false"] .md-chart__legend-label {
+  text-decoration: line-through;
+}
+
+/* ---------- Frame: value labels | plot, then category labels ----------
+ * Charts keep LTR coordinates (M3 bidirectionality), while text layers
+ * preserve document direction and bidirectional word order. */
+.md-chart__frame {
+  display: grid;
+  direction: ltr;
+}
+
+.md-chart__frame--axes {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--_plot-height) auto;
+  padding-block-start: calc(var(--md-sys-typescale-body-small-line-height) / 2);
+}
+
+.md-chart__frame--radial {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--_plot-height);
+}
+
+.md-chart__axis {
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-chart__tick {
+  unicode-bidi: plaintext;
+}
+
+/* Every value label shares one cell, so the column is as wide as the widest. */
+.md-chart__axis--y {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  padding-inline-end: 8px;
+  text-align: end;
+}
+
+.md-chart__axis--y .md-chart__tick {
+  grid-area: 1 / 1;
+  align-self: start;
+  translate: 0 calc(var(--_at) - 50%);
+  white-space: nowrap;
+}
+
+.md-chart__axis--y .md-chart__tick--sizer {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  translate: none;
+  pointer-events: none;
+}
+
+.md-chart__axis--x {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  height: calc(8px + var(--md-sys-typescale-body-small-line-height));
+}
+
+.md-chart__axis--x .md-chart__tick {
+  position: absolute;
+  top: 8px;
+  left: var(--_at);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* ---------- Plot ---------- */
+.md-chart__plot {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-width: 0;
+  height: var(--_plot-height);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-chart__frame--radial .md-chart__plot {
+  grid-column: 1;
+}
+
+.md-chart__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.md-chart__grid {
+  fill: none;
+  stroke: var(--md-sys-color-outline-variant);
+  stroke-width: 1px;
+  transition: stroke var(--md-motion-fast-effects);
+}
+
+.md-chart__grid--zero,
+.md-chart__crosshair,
+.md-chart__spoke[data-active] {
+  stroke: var(--md-sys-color-outline);
+}
+
+.md-chart__crosshair {
+  stroke-width: 1px;
+  transition: opacity var(--md-motion-fast-effects);
+}
+
+.md-chart__state-layer {
+  fill: var(--md-sys-color-on-surface);
+  opacity: var(--md-sys-state-hover-state-layer-opacity);
+  transition: opacity var(--md-motion-fast-effects);
+}
+
+@starting-style {
+  .md-chart__crosshair,
+  .md-chart__state-layer {
+    opacity: 0;
+  }
+}
+
+.md-chart__target {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* ---------- Marks ---------- */
+.md-chart__series {
+  transition: opacity var(--md-motion-default-effects);
+}
+
+.md-chart__series[data-hidden],
+.md-chart__slice[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.md-chart__line {
+  fill: none;
+  stroke: var(--_color);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.md-chart__area {
+  fill: var(--_color);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.md-chart--stacked .md-chart__area {
+  fill-opacity: 0.38;
+}
+
+/* An 8dp dot in a 2dp ring of the surface. */
+.md-chart__point {
+  fill: var(--_color);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--md-motion-fast-spatial);
+}
+
+.md-chart__point[data-active] {
+  scale: 1.5;
+}
+
+.md-chart__bar {
+  fill: var(--_color);
+}
+
+.md-chart__bubble {
+  fill: var(--_color);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+  transition: stroke-width var(--md-motion-fast-spatial);
+}
+
+.md-chart__bubble[data-active] {
+  stroke-width: 3px;
+}
+
+.md-chart__slice {
+  fill: var(--_color);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  transition:
+    translate var(--md-motion-fast-spatial),
+    opacity var(--md-motion-default-effects);
+}
+
+.md-chart__slice[data-single] {
+  stroke: none;
+}
+
+/* ---------- Radial labels ---------- */
+.md-chart__radial-tick,
+.md-chart__point-label {
+  position: absolute;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  pointer-events: none;
+}
+
+/* Radial values centered on the grid seam or sector bisector, softly backed by the surface. */
+.md-chart__radial-tick {
+  translate: -50% -50%;
+  padding: 0 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--_surface) 88%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-chart__center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -50%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.md-chart__center-value {
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-chart__center-label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- Tooltip ----------
+ * The region is the room on one side of the datum; spacers share what the
+ * tooltip leaves of it in proportion to where the datum is. */
+.md-chart__tooltip-region {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.md-chart__tooltip-row {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.md-chart__spacer {
+  flex: 0 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.md-chart__tooltip {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  width: max-content;
+  min-width: 0;
+  max-width: min(312px, var(--_plot-width, 312px));
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level2);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: opacity var(--md-motion-fast-effects);
+}
+
+[dir="rtl"] .md-chart__tooltip,
+[dir="rtl"] .md-chart__center {
+  direction: rtl;
+}
+
+@starting-style {
+  .md-chart__tooltip {
+    opacity: 0;
+  }
+}
+
+.md-chart__tooltip-subhead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-chart__tooltip-item {
+  display: contents;
+}
+
+.md-chart__tooltip-key {
+  grid-column: 1;
+  flex: none;
+  width: 12px;
+  height: 3px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_color);
+}
+
+.md-chart__tooltip-label {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-chart__tooltip-value {
+  grid-column: 3;
+  color: var(--md-sys-color-on-surface);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* ---------- Accessibility ---------- */
+@media (forced-colors: active) {
+  .md-chart__grid {
+    stroke: GrayText;
+  }
+  .md-chart__grid--zero,
+  .md-chart__crosshair,
+  .md-chart__spoke[data-active] {
+    stroke: CanvasText;
+  }
+  /* The palette carries identity, so marks and keys keep it. */
+  .md-chart__marks,
+  .md-chart__legend-key,
+  .md-chart__tooltip-key {
+    forced-color-adjust: none;
+  }
+  .md-chart__tooltip {
+    border: 1px solid CanvasText;
+  }
+}

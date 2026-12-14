@@ -31,6 +31,10 @@ export const Category = Schema.Literals([
 ])
 export type Category = typeof Category.Type
 
+/** The groups of the Extended index: components Material 3 has no page for. */
+export const ExtendedCategory = Schema.Literals(["Charts", "Tables"])
+export type ExtendedCategory = typeof ExtendedCategory.Type
+
 const Order = Schema.optionalKey(Schema.FiniteFromString)
 
 export const HomeFrontmatter = Schema.Struct({ title: Schema.String, description: Schema.String })
@@ -42,6 +46,17 @@ export const ComponentFrontmatter = Schema.Struct({
   description: Schema.String,
   category: Category,
   /** The module: `@nmnmcc/material/<module>`. */
+  module: Schema.String,
+  /** The page of every variant, `docs/demos`. */
+  demo: Schema.optionalKey(Schema.String),
+  order: Order
+})
+
+export const ExtendedFrontmatter = Schema.Struct({
+  title: Schema.String,
+  description: Schema.String,
+  category: ExtendedCategory,
+  /** The module: `@nmnmcc/material/extended/<module>`. */
   module: Schema.String,
   /** The page of every variant, `docs/demos`. */
   demo: Schema.optionalKey(Schema.String),
@@ -61,5 +76,6 @@ export const frontmatter = [
   { files: "index.md", schema: HomeFrontmatter },
   { files: "guides/**", schema: GuideFrontmatter },
   { files: "components/**", schema: ComponentFrontmatter },
+  { files: "extended/**", schema: ExtendedFrontmatter },
   { files: "api/**", schema: ApiFrontmatter }
 ]

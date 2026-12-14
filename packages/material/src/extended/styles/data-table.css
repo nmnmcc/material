@@ -1,0 +1,272 @@
+/*
+ * Data tables — spec/extended/data-tables/specs.md
+ * Parts: .md-data-table, md-data-table__{scroll,table,head,header-row,header-cell,sort,sort-label,sort-icon,
+ *   select,body,row,cell,message,footer-row,progress,pagination,page-size-field,rows-per-page,page-size,
+ *   page-size-icon,range,page-buttons,page-button}
+ * State: aria-sort (header cell), data-sort (sort button), data-selectable and data-selected (row),
+ *   data-loading (root), md-data-table__cell--numeric, md-data-table--density-{1,2,3}
+ *
+ * --md-data-table-surface names the surface the table sits on, which the
+ * header keeps while the body scrolls under it.
+ */
+
+/* ---------- Container ---------- */
+/* A table takes the width it is given, in a flex row as in a block. */
+.md-data-table {
+  --_surface: var(--md-data-table-surface, var(--md-sys-color-surface));
+  --_header-height: 56px;
+  --_row-height: 52px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  inline-size: 100%;
+  min-width: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Each step of density takes 4dp from every row; text keeps its size. */
+.md-data-table--density-1 {
+  --_header-height: 52px;
+  --_row-height: 48px;
+}
+
+.md-data-table--density-2 {
+  --_header-height: 48px;
+  --_row-height: 44px;
+}
+
+.md-data-table--density-3 {
+  --_header-height: 44px;
+  --_row-height: 40px;
+}
+
+/* Wide tables scroll sideways; with a max height, the body scrolls under the header. */
+.md-data-table__scroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+
+.md-data-table__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* ---------- Cells ---------- */
+.md-data-table__header-cell,
+.md-data-table__cell,
+.md-data-table__select,
+.md-data-table__message {
+  --_state: 0%;
+  --_container: transparent;
+  box-sizing: border-box;
+  height: var(--_row-height);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  /* The state layer over the container, as one color. */
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_state), var(--_container));
+  font: inherit;
+  text-align: start;
+  vertical-align: middle;
+  transition: background-color var(--md-motion-fast-effects);
+}
+
+.md-data-table__cell--numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.md-data-table__message {
+  color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
+}
+
+/* ---------- Header ---------- */
+.md-data-table__header-row > * {
+  --_container: var(--_surface);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--_header-height);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* The sort button fills its cell, so the state layer does too. */
+.md-data-table__header-cell:has(> .md-data-table__sort) {
+  padding: 0;
+}
+
+.md-data-table__sort {
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  --md-focus-ring-offset: -3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  /* The cell's divider is inside its height. */
+  height: calc(var(--_header-height) - 1px);
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+}
+
+.md-data-table__cell--numeric > .md-data-table__sort {
+  flex-direction: row-reverse;
+}
+
+.md-data-table__sort-icon {
+  --md-icon-size: 18px;
+  --md-icon-optical-size: 20;
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 0;
+  transition:
+    opacity var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects),
+    rotate var(--md-motion-fast-spatial);
+}
+
+@media (hover: hover) {
+  .md-data-table__sort:hover > .md-data-table__sort-icon {
+    opacity: 1;
+  }
+}
+
+.md-data-table__sort:focus-visible > .md-data-table__sort-icon {
+  opacity: 1;
+}
+
+.md-data-table__sort[data-sort] > .md-data-table__sort-icon {
+  color: var(--md-sys-color-on-surface);
+  opacity: 1;
+}
+
+.md-data-table__sort[data-sort="descending"] > .md-data-table__sort-icon {
+  rotate: 180deg;
+}
+
+/* ---------- Selection ---------- */
+/* The checkbox takes the room of its 18dp box; its state layer and target reach beyond it. */
+.md-data-table__select {
+  width: 50px;
+  padding-inline-end: 0;
+  line-height: 0;
+}
+
+.md-data-table__select > .md-checkbox {
+  margin: -11px;
+}
+
+/* ---------- Rows ---------- */
+.md-data-table__row {
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-data-table__row[data-selectable] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .md-data-table__row[data-selectable]:hover > * {
+    --_state: calc(var(--md-sys-state-hover-state-layer-opacity) * 100%);
+  }
+}
+
+.md-data-table__row[data-selectable]:active > * {
+  --_state: calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%);
+}
+
+.md-data-table__row[data-selected] {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-data-table__row[data-selected] > * {
+  --_container: var(--md-sys-color-secondary-container);
+}
+
+.md-data-table__footer-row > * {
+  height: var(--_row-height);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* While a page loads, the indicator runs along the header's divider. */
+.md-data-table__progress {
+  position: absolute;
+  top: calc(var(--_header-height) - 4px);
+  inset-inline: 0;
+  z-index: 2;
+}
+
+/* ---------- Pagination ---------- */
+.md-data-table__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 8px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-data-table__page-size-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.md-data-table__page-size {
+  --md-ripple-color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-data-table__page-size-icon {
+  --md-icon-size: 18px;
+  --md-icon-optical-size: 20;
+}
+
+.md-data-table__range {
+  margin-inline: 24px 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md-data-table__page-buttons {
+  display: flex;
+  align-items: center;
+}
+
+/* Pagination arrows point the way pages run. */
+.md-data-table__page-buttons:dir(rtl) .md-icon {
+  scale: -1 1;
+}
+
+/* ---------- Accessibility ---------- */
+@media (forced-colors: active) {
+  .md-data-table__header-cell,
+  .md-data-table__cell,
+  .md-data-table__select,
+  .md-data-table__message {
+    border-bottom-color: GrayText;
+  }
+  .md-data-table__row[data-selected] > * {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

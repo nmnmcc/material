@@ -31,6 +31,13 @@ import "@nmnmcc/material/styles.css"
 import "@nmnmcc/material/fonts.css"
 ```
 
+If you use components from `@nmnmcc/material/extended/*` (such as charts),
+import their stylesheet after `styles.css`:
+
+```ts
+import "@nmnmcc/material/extended/styles.css"
+```
+
 `fonts.css` bundles the faces the library uses: Roboto, Google Sans Flex,
 Google Sans, and Material Symbols (outlined and rounded), from Fontsource
 and the `material-symbols` package. Leave it out if you serve those fonts

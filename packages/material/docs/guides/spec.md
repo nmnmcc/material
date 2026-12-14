@@ -30,13 +30,14 @@ The `spec/` folder of the package holds the pinned copy, readable at
 `node_modules/@nmnmcc/material/spec/` or through the `@nmnmcc/material/spec/*`
 export:
 
-| Path                                                                            | Content                                                                              |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `spec/version.json`                                                             | The site and the content version                                                     |
-| `spec/<component>/overview.md`, `specs.md`, `guidelines.md`, `accessibility.md` | Each tab of a component page, as Markdown                                            |
-| `spec/<component>/img/`                                                         | The diagrams of the specs tab, which carry the measurements                          |
-| `spec/styles/`, `spec/foundations/`                                             | The pages on color, type, shape, motion, elevation, layout, interaction and the rest |
-| `spec/tokens/<set>.json`                                                        | The official token sets, such as `md.comp.button.filled` and `md.sys.color`          |
+| Path                                                                            | Content                                                                                       |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `spec/version.json`                                                             | The site and the content version                                                              |
+| `spec/<component>/overview.md`, `specs.md`, `guidelines.md`, `accessibility.md` | Each tab of a component page, as Markdown                                                     |
+| `spec/<component>/img/`                                                         | The diagrams of the specs tab, which carry the measurements                                   |
+| `spec/styles/`, `spec/foundations/`                                             | The pages on color, type, shape, motion, elevation, layout, interaction and the rest          |
+| `spec/tokens/<set>.json`                                                        | The official token sets, such as `md.comp.button.filled` and `md.sys.color`                   |
+| `spec/extended/`                                                                | Specs and tokens authored for `@nmnmcc/material/extended/*` (never overwritten by `m3 fetch`) |
 
 Component folders are named after the site's routes: `buttons`,
 `icon-buttons`, `navigation-rail`. Each module's documentation links to its

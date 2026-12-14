@@ -11,7 +11,7 @@ export default defineConfig({
     "**/dist/**",
     "**/spec/**",
     "**/internal/baseline.ts",
-    "**/internal/datePickerStrings.ts",
+    "**/DatePicker/internal/strings.ts",
     "**/docs/api/**"
   ],
   rules: {

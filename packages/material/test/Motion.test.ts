@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from "node:fs"
 type Role = "spatial" | "effects"
 
 const SPATIAL =
-  /^(width|height|(min|max)-(width|height|inline-size|block-size)|inline-size|block-size|top|right|bottom|left|inset(-.+)?|margin(-.+)?|padding(-.+)?|gap|row-gap|column-gap|transform|translate|scale|rotate|border(-.+)?-radius|clip-path|grid-template-(columns|rows)|font-size|font-weight|line-height|letter-spacing|border(-.+)?-width|outline-width|outline-offset)$/
+  /^(width|height|(min|max)-(width|height|inline-size|block-size)|inline-size|block-size|top|right|bottom|left|inset(-.+)?|margin(-.+)?|padding(-.+)?|gap|row-gap|column-gap|transform|translate|scale|rotate|border(-.+)?-radius|clip-path|grid-template-(columns|rows)|font-size|font-weight|line-height|letter-spacing|border(-.+)?-width|outline-width|outline-offset|stroke-width)$/
 const EFFECTS =
   /^(color|background-color|border(-.+)?-color|outline-color|opacity|box-shadow|font-variation-settings|fill|stroke|filter)$/
 // A display or overlay change only keeps an element shown for as long as a spring runs.

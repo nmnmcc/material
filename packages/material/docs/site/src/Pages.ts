@@ -9,12 +9,12 @@ import { Tabs } from "@nmnmcc/material/Tabs"
 import { className } from "@nmnmcc/material/Typography"
 import { catalog, type DemoId } from "../../demos/catalog.ts"
 import { renderDemo } from "../../demos/registry.ts"
-import { api, categories, components, guides, home } from "./content.ts"
+import { api, categories, components, extended, extendedCategories, guides, home, type Page } from "./content.ts"
 import { highlight } from "./Highlight.ts"
 import { Code } from "./Code.ts"
 import { anchor, Doc, outline, plainText } from "./Markdown.ts"
 import { ComponentTab } from "./routes.ts"
-import { apiHref, componentHref, foundations, guideHref } from "./Shell.ts"
+import { apiHref, componentHref, extendedHref, extendedModules, foundations, guideHref } from "./Shell.ts"
 
 const isDemo = (id: string): id is DemoId => catalog.some((demo) => demo.id === id)
 
@@ -161,15 +161,30 @@ const tabs = [
   { value: "demo", label: "Variants", icon: "widgets" }
 ] as const
 
-export const ComponentPage = <M>(
+interface ComponentMeta {
+  readonly title: string
+  readonly description: string
+  readonly module: string
+  readonly demo?: string | undefined
+}
+
+/** A component's page: overview, API and variants, under the line that imports it. */
+const ModulePage = <M>(
   h: Html.H<M>,
-  options: { readonly slug: string; readonly tab: ComponentTab; readonly onTab: (tab: ComponentTab) => M }
+  page: Page<ComponentMeta> | undefined,
+  options: {
+    readonly from: string
+    readonly styles?: string | undefined
+    readonly tab: ComponentTab
+    readonly onTab: (tab: ComponentTab) => M
+  }
 ) => {
-  const page = components.find((candidate) => candidate.slug === options.slug)
   if (page === undefined) return NotFoundPage(h)
   const reference = api.get(page.meta.module)
   const demo = page.meta.demo
-  const line = `import * as ${page.meta.module} from "@nmnmcc/material/${page.meta.module}"`
+  const line =
+    `import * as ${page.meta.module} from "${options.from}${page.meta.module}"` +
+    (options.styles === undefined ? "" : `\nimport "${options.styles}"`)
   return h.article
     .key(page.slug)
     .class("page")
@@ -196,6 +211,54 @@ export const ComponentPage = <M>(
           : Article(h, body(page.document))
     )
 }
+
+export const ComponentPage = <M>(
+  h: Html.H<M>,
+  options: { readonly slug: string; readonly tab: ComponentTab; readonly onTab: (tab: ComponentTab) => M }
+) =>
+  ModulePage(
+    h,
+    components.find((candidate) => candidate.slug === options.slug),
+    { from: "@nmnmcc/material/", tab: options.tab, onTab: options.onTab }
+  )
+
+export const ExtendedPage = <M>(h: Html.H<M>) =>
+  h.article.class("page").children(
+    Header(h, {
+      title: "Extended",
+      description:
+        "Components Material 3 has no page for, built on its color, type, shape and motion to specs of their own."
+    }),
+    ...extendedCategories.map((category) =>
+      Section(
+        h,
+        category,
+        extended
+          .filter((page) => page.meta.category === category)
+          .map((page) => ({
+            key: page.slug,
+            title: page.meta.title,
+            description: page.meta.description,
+            href: extendedHref(page.slug)
+          }))
+      )
+    )
+  )
+
+export const ExtendedComponentPage = <M>(
+  h: Html.H<M>,
+  options: { readonly slug: string; readonly tab: ComponentTab; readonly onTab: (tab: ComponentTab) => M }
+) =>
+  ModulePage(
+    h,
+    extended.find((candidate) => candidate.slug === options.slug),
+    {
+      from: "@nmnmcc/material/extended/",
+      styles: "@nmnmcc/material/extended/styles.css",
+      tab: options.tab,
+      onTab: options.onTab
+    }
+  )
 
 export const ApiPage = <M>(h: Html.H<M>) =>
   h.article.class("page").children(
@@ -228,6 +291,16 @@ export const ApiPage = <M>(h: Html.H<M>) =>
             ]
           : []
       )
+    ),
+    Section(
+      h,
+      "Extended",
+      extendedModules().map((name) => ({
+        key: name,
+        title: name,
+        description: summary(api.get(name)),
+        href: apiHref(name)
+      }))
     )
   )
 

@@ -32,6 +32,7 @@
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--_shadow);
   --md-ripple-color: var(--md-sys-color-on-surface);
+  --md-chart-surface: var(--_container-color);
   transition:
     box-shadow var(--md-motion-default-effects),
     background-color var(--md-motion-default-effects);

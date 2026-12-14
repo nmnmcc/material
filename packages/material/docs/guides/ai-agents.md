@@ -19,12 +19,15 @@ All paths are under `node_modules/@nmnmcc/material/`.
 | `docs/index.md`                                   | The home page                                                                           |
 | `docs/guides/*.md`                                | These guides: setup, theming, tokens, motion, shapes, accessibility, patterns, testing  |
 | `docs/components/<slug>.md`                       | One page per component: usage, variants, behaviour, keys, best practices                |
+| `docs/extended/<slug>.md`                         | Extended components (`@nmnmcc/material/extended/*`, with `extended/styles.css`)         |
 | `docs/examples/<slug>/<name>.ts`                  | The live examples the pages embed, each a complete component                            |
 | `docs/api/modules/<Module>.ts.md`                 | The API reference of the foundation modules (`Theme`, `Color`, `Motion`, ...)           |
 | `docs/api/modules/components/<Name>/<Name>.ts.md` | The API reference of each component module                                              |
+| `docs/api/modules/extended/**`                    | The API reference of `@nmnmcc/material/extended` (`Chart` and chart components)         |
 | `src/components/<Name>/<Name>.ts`                 | The source, whose header comment gives anatomy, behaviour, accessibility and deviations |
+| `src/extended/`                                   | Extended component sources and styles (`src/extended/styles/chart.css`)                 |
 | `dist/**/*.d.ts`                                  | The types, with the same documentation                                                  |
-| `spec/`                                           | The pinned pages and tokens of m3.material.io (see [The pinned spec](./spec.md))        |
+| `spec/`                                           | The pinned pages and tokens of m3.material.io, plus `spec/extended/`                    |
 | `dist/docs/`                                      | This site, built                                                                        |
 
 In the Markdown, `::Example{id="<slug>/<name>"}` stands for the example at

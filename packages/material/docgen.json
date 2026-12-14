@@ -2,7 +2,12 @@
   "$schema": "node_modules/@effect/docgen/schema.json",
   "srcDir": "src",
   "outDir": "docs/api",
-  "exclude": ["src/internal/**/*.ts"],
+  "exclude": [
+    "src/internal/**/*.ts",
+    "src/components/*/internal/**/*.ts",
+    "src/extended/internal/**/*.ts",
+    "src/extended/components/*/internal/**/*.ts"
+  ],
   "enforceVersion": true,
   "enforceDescriptions": true,
   "runExamples": true,

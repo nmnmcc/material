@@ -2,7 +2,7 @@
  * The date pickers' words that no official source translates, in this
  * library's own translations: Clear, Previous year, Next year and Open
  * calendar (Compose and MDC have no such buttons), and the actions MDC leaves
- * in English in Assamese and Odia. Every locale of `datePickerStrings.ts` has
+ * in English in Assamese and Odia. Every locale of `strings.ts` has
  * a row; `labels` overrides any word.
  */
 
@@ -24,7 +24,7 @@ const row = (clear: string, previousYear: string, nextYear: string, openCalendar
   openCalendar
 })
 
-/** By BCP 47 tag, as in `datePickerStrings.ts`. */
+/** By BCP 47 tag, as in `strings.ts`. */
 export const words: { readonly [tag: string]: Words } = {
   af: row("Vee uit", "Vorige jaar", "Volgende jaar", "Maak kalender oop"),
   am: row("አጽዳ", "ቀዳሚ ዓመት", "ቀጣይ ዓመት", "የቀን መቁጠሪያን ክፈት"),

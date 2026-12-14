@@ -18,15 +18,25 @@ export const engine = Config.schema(Schema.Literals(["chromium", "firefox", "web
 )
 
 /**
- * Waits until the page has loaded, its network is quiet and its fonts are
- * ready. Firefox now and then never reports the load or network-idle event of
- * a page that has finished loading, so that wait is bounded and the page
- * itself confirms it has loaded.
+ * Waits until the page has loaded, its fonts are ready and the motion it
+ * started on load has ended (the dev server applies styles after the first
+ * render, so some parts transition into place). The page itself confirms it
+ * has loaded, because Firefox now and then never reports the load event of a
+ * page that has finished loading. It does not wait for the network to go
+ * quiet: that alone holds every open for 500ms after the last request.
+ * Endless animations, such as a loading indicator's, are not waited for.
  */
 export const settle = async (page: Page): Promise<void> => {
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined)
   await page.waitForFunction(() => document.readyState === "complete")
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+        .map((animation) => animation.finished.catch(() => undefined))
+    ).then(() => undefined)
+  )
 }
 
 /** Opens `url`, or reloads the page when there is none, and waits as `settle` does. */

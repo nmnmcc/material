@@ -1,7 +1,7 @@
 /**
  * The official translations of the date pickers' words: where they come
  * from, how Android resources are read, `spec/strings/date-pickers.json`,
- * which pins them, and `src/internal/datePickerStrings.ts`, which holds them.
+ * which pins them, and `src/components/DatePicker/internal/strings.ts`, which holds them.
  *
  * The site has no translations. Compose Material 3 and Material Components
  * for Android (MDC) ship Google's own in their Android resources: each word
@@ -250,7 +250,7 @@ export const localesOf = (
   return locales
 }
 
-/** `src/internal/datePickerStrings.ts`. */
+/** `src/components/DatePicker/internal/strings.ts`. */
 export const source = (strings: Strings): string => {
   const keys = Struct.keys(words)
   const rows = Object.entries(strings.locales).map(

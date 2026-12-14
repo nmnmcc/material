@@ -23,8 +23,8 @@ import {
   yearRange
 } from "../src/components/DatePicker/DatePicker.ts"
 import { NotchWidth } from "../src/internal/textFieldFrame.ts"
-import { keys as officialKeys, locales as officialWords } from "../src/internal/datePickerStrings.ts"
-import { words as libraryWords } from "../src/internal/datePickerWords.ts"
+import { keys as officialKeys, locales as officialWords } from "../src/components/DatePicker/internal/strings.ts"
+import { words as libraryWords } from "../src/components/DatePicker/internal/words.ts"
 import { acknowledgeRipples } from "../src/Testing.ts"
 
 const isNotch = (node: Locator.Node) => node.attrs?.["class"]?.split(" ").includes("md-text-field__notch") === true
