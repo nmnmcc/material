@@ -1,0 +1,14 @@
+/*
+ * Adaptive menu — https://m3.material.io/foundations/layout/breakpoints
+ * Parts: .md-adaptive-menu
+ * State: none; the sheet and the menu carry their own.
+ *
+ * The wrapper groups the trigger with its sheet or menu and reads the
+ * breakpoint before the first paint: it adds no box, so the trigger sits in
+ * the caller's layout as if placed alone.
+ */
+
+/* ---------- Wrapper ---------- */
+.md-adaptive-menu {
+  display: contents;
+}

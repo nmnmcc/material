@@ -8,7 +8,16 @@ import { List, ListItemLabel, ListMonogram } from "@nmnmcc/material/List"
 import { className } from "@nmnmcc/material/Typography"
 import { DemoPage, DemoSection } from "./DemoPage.ts"
 
-const Which = Schema.Literals(["basic", "hero", "alert", "list", "scrollable", "fullScreen", "unsaved"])
+const Which = Schema.Literals([
+  "basic",
+  "hero",
+  "alert",
+  "list",
+  "scrollable",
+  "fullScreen",
+  "fullScreenActionBar",
+  "unsaved"
+])
 type Which = typeof Which.Type
 
 const DialogsDemoMessage = UiSchema.TaggedEnum({
@@ -101,7 +110,10 @@ export const DialogsDemo = H.component({
         title: "List dialogs",
         children: [open("list", "List"), open("scrollable", "Scrollable list")]
       }),
-      DemoSection(h, { title: "Full-screen dialog", children: [open("fullScreen", "Full screen")] }),
+      DemoSection(h, {
+        title: "Full-screen dialog",
+        children: [open("fullScreen", "Full screen"), open("fullScreenActionBar", "With bottom action bar")]
+      }),
       h.p.attr("role", "status").attr("data-demo", "log").children(model.log),
       Dialog(h, {
         key: "basic",
@@ -178,6 +190,16 @@ export const DialogsDemo = H.component({
             ...Array.from({ length: 30 }, (_, i) => h.p.key(`p${i}`).children(`Event detail line ${i + 1}`))
           ],
           actions: [cancel("Save")]
+        },
+        onEmit
+      }),
+      Dialog(h, {
+        key: "fullScreenActionBar",
+        props: { open: model.open === "fullScreenActionBar", variant: "fullScreen", headline: "New event" },
+        slots: {
+          content: Array.from({ length: 30 }, (_, i) => h.p.key(`p${i}`).children(`Event detail line ${i + 1}`)),
+          actions: [cancel("Save")],
+          actionBar: [cancel("Discard"), cancel("Save as draft")]
         },
         onEmit
       })

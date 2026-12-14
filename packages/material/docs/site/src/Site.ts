@@ -4,8 +4,8 @@
  * measure.
  */
 import { Option, Schema } from "effect"
-import { Command, Router, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Command, Component, Router, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { ToggleButton } from "@nmnmcc/material/Button"
 import { ColorSource, Mode, Theme, ThemeConfig, Typeface, defaultConfig } from "@nmnmcc/material/Theme"
 import { className } from "@nmnmcc/material/Typography"
@@ -24,7 +24,17 @@ import {
 } from "./Pages.ts"
 import { ComponentTab, SiteRoute } from "./routes.ts"
 import { guides } from "./content.ts"
-import { BottomBar, Overlays, type Section, type ShellOptions, SideNavigation, TopBar } from "./Shell.ts"
+import { HeadingRef } from "./Markdown.ts"
+import {
+  anchorOf,
+  groupOfPage,
+  groupsOf,
+  Overlays,
+  type Section,
+  type ShellOptions,
+  SiteFrame,
+  treeTarget
+} from "./Shell.ts"
 
 const Navigation = Router.navigable(SiteRoute)
 
@@ -40,7 +50,10 @@ export const SiteMessage = UiSchema.TaggedEnum({
   ClosedDrawer: {},
   ClosedSearch: {},
   TypedQuery: { query: Schema.String },
-  PickedResult: { href: Schema.String }
+  PickedResult: { href: Schema.String },
+  SelectedTreeItem: { id: Schema.String },
+  ExpandedTree: { section: Schema.String, expanded: Schema.Array(Schema.String) },
+  PickedHeading: { id: Schema.String }
 })
 
 const isDemo = (id: string): id is DemoId => catalog.some((demo) => demo.id === id)
@@ -66,6 +79,32 @@ const sectionOf = (route: SiteRoute): Section => {
   }
 }
 
+type Expanded = Readonly<Record<string, ReadonlyArray<string>>>
+
+/** The page a route shows, by the id of its section's tree. */
+const pageOf = (route: SiteRoute): string | null =>
+  route._tag === "Component" || route._tag === "ExtendedComponent"
+    ? route.params.slug
+    : route._tag === "ApiModule"
+      ? route.params.module
+      : null
+
+/** The open items of each section's tree, with the page a route shows in view. */
+const openFor = (route: SiteRoute, expanded: Expanded): Expanded => {
+  const page = pageOf(route)
+  if (page === null) return expanded
+  const section = sectionOf(route)
+  const group = groupOfPage(section, page)
+  // A module opens to its categories; a component's page has no items.
+  const wanted = [...(group === undefined ? [] : [group]), ...(section === "api" ? [page] : [])]
+  const open = expanded[section] ?? []
+  const missing = wanted.filter((id) => !open.includes(id))
+  return missing.length === 0 ? expanded : { ...expanded, [section]: [...open, ...missing] }
+}
+
+const scrollTo = (heading: string) =>
+  HtmlCommand.scrollIntoView(HeadingRef.at(anchorOf(heading)), () => Component.noop, { block: "start" })
+
 const currentOf = (route: SiteRoute) =>
   route._tag === "Guide"
     ? route.params.slug
@@ -83,7 +122,12 @@ export const Site = Html.component({
     theme: ThemeConfig,
     searchOpen: Schema.Boolean,
     drawerOpen: Schema.Boolean,
-    query: Schema.String
+    query: Schema.String,
+    // The open items of each section's tree; the heading picked on the page
+    // shown, and whether to scroll to it once a new page draws.
+    expanded: Schema.Record(Schema.String, Schema.Array(Schema.String)),
+    heading: Schema.NullOr(Schema.String),
+    scrollPending: Schema.Boolean
   }),
   message: SiteMessage
 }).make({
@@ -92,10 +136,55 @@ export const Site = Html.component({
     theme: { ...defaultConfig, typeface: "googleSansFlex" },
     searchOpen: false,
     drawerOpen: false,
-    query: ""
+    query: "",
+    // Categories of components start open, as a drawer showed them; the API
+    // reference opens where it is read.
+    expanded: openFor($.props.route, { components: groupsOf("components"), extended: groupsOf("extended") }),
+    heading: null,
+    scrollPending: false
   }),
   update: {
-    ChangedRoute: ($, { route }) => $.evolve({ route, searchOpen: false, drawerOpen: false, query: "" }),
+    ChangedRoute: ($, { route }) => {
+      const heading = $.model.scrollPending ? $.model.heading : null
+      const next = $.evolve({
+        route,
+        searchOpen: false,
+        drawerOpen: false,
+        query: "",
+        expanded: openFor(route, $.model.expanded),
+        heading,
+        scrollPending: false
+      })
+      return heading === null ? next : next.run(scrollTo(heading))
+    },
+    SelectedTreeItem: ($, { id }) => {
+      const route = $.model.route
+      const section = sectionOf(route)
+      const target = treeTarget(id)
+      // A group leads nowhere: a press opens or closes it.
+      if (target === null) {
+        const open = $.model.expanded[section] ?? []
+        return $.evolve({
+          expanded: {
+            ...$.model.expanded,
+            [section]: open.includes(id) ? open.filter((item) => item !== id) : [...open, id]
+          }
+        })
+      }
+      if (target.page === pageOf(route))
+        return target.anchor === null
+          ? $.evolve({ heading: null, drawerOpen: false })
+          : $.evolve({ heading: target.anchor, drawerOpen: false }).run(scrollTo(target.anchor))
+      const push =
+        section === "components"
+          ? Navigation.Component.push({ params: { slug: target.page, tab: "overview" } })
+          : section === "extended"
+            ? Navigation.ExtendedComponent.push({ params: { slug: target.page, tab: "overview" } })
+            : Navigation.ApiModule.push({ params: { module: target.page } })
+      return $.evolve({ heading: target.anchor, scrollPending: target.anchor !== null }).run(push.pipe(Command.asNoop))
+    },
+    ExpandedTree: ($, { section, expanded }) => $.evolve({ expanded: { ...$.model.expanded, [section]: expanded } }),
+    PickedHeading: ($, { id }) => $.evolve({ heading: id }).run(scrollTo(id)),
     PickedMode: ($, { mode }) => $.evolve({ theme: { ...$.model.theme, mode } }),
     PickedTypeface: ($, { typeface }) => $.evolve({ theme: { ...$.model.theme, typeface } }),
     SelectedTab: ($, { slug, tab }) => $.run(Navigation.Component.push({ params: { slug, tab } }).pipe(Command.asNoop)),
@@ -148,35 +237,43 @@ export const Site = Html.component({
       onCloseDrawer: SiteMessage.ClosedDrawer(),
       onQuery: (query) => SiteMessage.TypedQuery({ query }),
       onPick: (href) => SiteMessage.PickedResult({ href }),
-      onDark: (dark) => SiteMessage.PickedMode({ mode: dark ? "dark" : "light" })
+      onDark: (dark) => SiteMessage.PickedMode({ mode: dark ? "dark" : "light" }),
+      expanded: model.expanded[sectionOf(route)] ?? [],
+      selected:
+        route._tag === "ApiModule" && model.heading !== null
+          ? `${route.params.module}#${model.heading}`
+          : pageOf(route),
+      onTreeSelect: (id) => SiteMessage.SelectedTreeItem({ id }),
+      onTreeExpand: (expanded) => SiteMessage.ExpandedTree({ section: sectionOf(route), expanded })
     }
+    const contents = { heading: model.heading, onHeading: (id: string) => SiteMessage.PickedHeading({ id }) }
     return Theme(h, { ...model.theme, color: siteColor })
       .class("site")
       .children(
-        SideNavigation(h, frame),
-        h.div.class("site-column").children(
-          TopBar(h, frame),
-          h.main.class("site-main").children(
-            SiteRoute.match(route, {
-              Home: () => HomePage(h),
-              Guide: ({ params }) => GuidePage(h, params.slug),
-              Components: () => ComponentsPage(h),
-              Component: ({ params }) =>
-                ComponentPage(h, { ...params, onTab: (tab) => SiteMessage.SelectedTab({ slug: params.slug, tab }) }),
-              Extended: () => ExtendedPage(h),
-              ExtendedComponent: ({ params }) =>
-                ExtendedComponentPage(h, {
-                  ...params,
-                  onTab: (tab) => SiteMessage.SelectedExtendedTab({ slug: params.slug, tab })
-                }),
-              Api: () => ApiPage(h),
-              ApiModule: ({ params }) => ApiModulePage(h, params.module),
-              Demo: () => null,
-              NotFound: () => NotFoundPage(h)
-            })
-          )
-        ),
-        BottomBar(h, frame),
+        SiteFrame(h, frame, [
+          SiteRoute.match(route, {
+            Home: () => HomePage(h, contents),
+            Guide: ({ params }) => GuidePage(h, params.slug, contents),
+            Components: () => ComponentsPage(h),
+            Component: ({ params }) =>
+              ComponentPage(h, {
+                ...params,
+                onTab: (tab) => SiteMessage.SelectedTab({ slug: params.slug, tab }),
+                contents
+              }),
+            Extended: () => ExtendedPage(h),
+            ExtendedComponent: ({ params }) =>
+              ExtendedComponentPage(h, {
+                ...params,
+                onTab: (tab) => SiteMessage.SelectedExtendedTab({ slug: params.slug, tab }),
+                contents
+              }),
+            Api: () => ApiPage(h),
+            ApiModule: ({ params }) => ApiModulePage(h, params.module, contents),
+            Demo: () => null,
+            NotFound: () => NotFoundPage(h)
+          })
+        ]),
         Overlays(h, frame)
       )
   }

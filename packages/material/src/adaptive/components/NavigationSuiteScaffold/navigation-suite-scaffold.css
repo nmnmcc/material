@@ -1,0 +1,148 @@
+/*
+ * Navigation suite scaffold — https://m3.material.io/foundations/layout/breakpoints
+ * Parts: .md-navigation-suite-scaffold, __rail, __content, __fab, __bar
+ * State: data-medium ("single" | "split"), data-scroll ("content" | "page"),
+ *   data-navigation ("hidden"), data-posture ("tabletop")
+ *
+ * Which region shows is decided here, by the ranges of `Breakpoint.mediaQuery`
+ * and `heightMediaQuery`, as `navigationSuiteType` decides it, so the first
+ * paint is right before the component has read the window; the tabletop
+ * posture comes from the component. The hidden navigation is `display: none`:
+ * out of the tab order and the accessibility tree.
+ */
+
+/* ---------- Grid ----------
+ * The rail region spans the height at the leading edge; the bar region spans
+ * the width at the bottom. The scaffold fills its container and the content
+ * scrolls between them, unless the page scrolls (below). */
+.md-navigation-suite-scaffold {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas:
+    "rail content"
+    "rail bar";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 0;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* The rail clears a leading safe area, such as a notch in landscape. */
+.md-navigation-suite-scaffold__rail {
+  grid-area: rail;
+  display: flex;
+  min-block-size: 0;
+  padding-inline-start: env(safe-area-inset-left, 0px);
+}
+
+.md-navigation-suite-scaffold__rail:dir(rtl) {
+  padding-inline-start: env(safe-area-inset-right, 0px);
+}
+
+.md-navigation-suite-scaffold__content {
+  grid-area: content;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+/* The bar's container reaches under the bottom safe area (the gesture
+ * area), as Compose's NavigationBar does with its window insets. */
+.md-navigation-suite-scaffold__bar {
+  grid-area: bar;
+  position: relative;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* The floating FAB shows only with the bar, so it rides on it: 16dp above
+ * the bar and from the end edge (Compose's Scaffold), over the content. */
+.md-navigation-suite-scaffold__fab {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: calc(100% + 16px);
+  z-index: 1;
+}
+
+/* ---------- Page scroll ----------
+ * The document scrolls the content. The rail stays in view at the window's
+ * height, and the bar and the FAB at its bottom; at the end of the content
+ * they rest in their own places, so nothing is left under them. */
+.md-navigation-suite-scaffold[data-scroll="page"] {
+  block-size: auto;
+  min-block-size: 100dvh;
+}
+
+.md-navigation-suite-scaffold[data-scroll="page"] > .md-navigation-suite-scaffold__rail {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: start;
+  block-size: 100dvh;
+}
+
+.md-navigation-suite-scaffold[data-scroll="page"] > .md-navigation-suite-scaffold__content {
+  overflow: visible;
+}
+
+.md-navigation-suite-scaffold[data-scroll="page"] > .md-navigation-suite-scaffold__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+/* ---------- Compact: navigation bar ---------- */
+@media (width < 600px) {
+  .md-navigation-suite-scaffold__rail {
+    display: none;
+  }
+}
+
+/* ---------- Medium: collapsed rail, or a bar ---------- */
+@media (600px <= width < 840px) {
+  .md-navigation-suite-scaffold:where([data-medium="single"]) > .md-navigation-suite-scaffold__bar {
+    display: none;
+  }
+
+  .md-navigation-suite-scaffold:where([data-medium="split"]) > .md-navigation-suite-scaffold__rail {
+    display: none;
+  }
+}
+
+/* ---------- Expanded, large and extra-large: rail ---------- */
+@media (width >= 840px) {
+  .md-navigation-suite-scaffold__bar {
+    display: none;
+  }
+}
+
+/* ---------- Compact height and tabletop: a bar ----------
+ * As Compose's `navigationSuiteType`: a window too short for a rail, or a
+ * foldable half open with its hinge across, takes a bar of horizontal items
+ * at every width. */
+@media (height < 480px) {
+  .md-navigation-suite-scaffold > .md-navigation-suite-scaffold__rail {
+    display: none;
+  }
+
+  .md-navigation-suite-scaffold > .md-navigation-suite-scaffold__bar {
+    display: block;
+  }
+}
+
+.md-navigation-suite-scaffold[data-posture="tabletop"] > .md-navigation-suite-scaffold__rail {
+  display: none;
+}
+
+.md-navigation-suite-scaffold[data-posture="tabletop"] > .md-navigation-suite-scaffold__bar {
+  display: block;
+}
+
+/* ---------- Hidden navigation ---------- */
+.md-navigation-suite-scaffold[data-navigation="hidden"]
+  > :is(.md-navigation-suite-scaffold__rail, .md-navigation-suite-scaffold__bar) {
+  display: none;
+}

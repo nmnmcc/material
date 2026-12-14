@@ -1,0 +1,269 @@
+/*
+ * Tree views — spec/extended/tree-view/specs.md
+ * Parts: .md-tree-view, md-tree-view__{item,row,expand-space,expand,expand-icon,checkbox,icon,label,
+ *   trailing-text,group,loading,loading-indicator}
+ * State: aria-expanded, aria-selected, aria-checked, aria-disabled (item), data-disabled (row, expand),
+ *   aria-busy (group), md-tree-view--density-{1,2,3}; the kit Collapsible's data-starting-style and
+ *   data-ending-style on a group
+ *
+ * Items are expressive list items: the same colors, state layers and shape
+ * morphing, 48dp tall, indented 24dp per level inside the row, so a selected
+ * item's container spans the tree.
+ */
+
+/* ---------- Tree ---------- */
+.md-tree-view {
+  --_item-height: 48px;
+  --_padding: 16px;
+  --_indent: 24px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Each step of density takes 4dp from every item; text and icons keep their size. */
+.md-tree-view--density-1 {
+  --_item-height: 44px;
+}
+
+.md-tree-view--density-2 {
+  --_item-height: 40px;
+}
+
+.md-tree-view--density-3 {
+  --_item-height: 36px;
+}
+
+.md-tree-view__item {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  list-style: none;
+}
+
+/* ---------- Item ---------- */
+.md-tree-view__row {
+  --_shape: var(--md-sys-shape-corner-extra-small);
+  --_container-color: transparent;
+  --_content-color: var(--md-sys-color-on-surface);
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--md-sys-color-on-surface);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--_item-height);
+  padding-inline: calc(var(--_padding) + var(--_level, 0) * var(--_indent)) var(--_padding);
+  border-radius: var(--_shape);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  transition:
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects),
+    color var(--md-motion-fast-effects);
+}
+
+@media (hover: hover) {
+  .md-tree-view__item:not([aria-disabled="true"]) > .md-tree-view__row:hover,
+  .md-tree-view__item:not([aria-disabled="true"]):has(> .md-tree-view__expand:hover) > .md-tree-view__row {
+    --_shape: var(--md-sys-shape-corner-medium);
+  }
+
+  /* The expand icon sits over the row: hovering it hovers the item. */
+  .md-tree-view__item:not([aria-disabled="true"]):has(> .md-tree-view__expand:hover)
+    > .md-tree-view__row
+    > .md-ripple::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+/* The item takes focus; its row shows it, the ring 3dp inside. */
+.md-tree-view__item:focus-visible > .md-tree-view__row {
+  --_shape: var(--md-sys-shape-corner-large);
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+  animation: var(--md-focus-ring-animation);
+}
+
+.md-tree-view__item:focus-visible > .md-tree-view__row > .md-ripple::before {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+.md-tree-view__row:active,
+.md-tree-view__item[aria-selected="true"] > .md-tree-view__row {
+  --_shape: var(--md-sys-shape-corner-large);
+}
+
+.md-tree-view__item[aria-selected="true"] > .md-tree-view__row {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Disabled: content on surface at 38%, no state layer, presses do nothing. */
+.md-tree-view__row[data-disabled] {
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_icon-color: var(--_content-color);
+  cursor: default;
+  pointer-events: none;
+}
+
+.md-tree-view__row[data-disabled] > .md-tree-view__checkbox {
+  opacity: 0.38;
+}
+
+/* ---------- Expand icon ----------
+ * Drawn over the row, a sibling of it, so a press on it opens the parent and
+ * nothing else; it takes everything from the row's start to 4dp past the icon.
+ */
+.md-tree-view__expand-space {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: 4px;
+}
+
+.md-tree-view__expand {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--_padding) + var(--_level, 0) * var(--_indent) + 24px);
+  height: var(--_item-height);
+  padding-inline-end: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-motion-fast-effects);
+}
+
+.md-tree-view__item[aria-selected="true"] > .md-tree-view__expand {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-tree-view__expand[data-disabled] {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+  pointer-events: none;
+}
+
+.md-tree-view__expand-icon {
+  --md-icon-size: 20px;
+  --md-icon-optical-size: 20;
+  transition: rotate var(--md-motion-fast-spatial);
+}
+
+.md-tree-view__item[aria-expanded="true"] > .md-tree-view__expand > .md-tree-view__expand-icon {
+  rotate: 90deg;
+}
+
+/* In right-to-left text the icon points left, and turns the other way to point down. */
+.md-tree-view__expand-icon:dir(rtl) {
+  scale: -1 1;
+}
+
+.md-tree-view__item[aria-expanded="true"] > .md-tree-view__expand > .md-tree-view__expand-icon:dir(rtl) {
+  rotate: -90deg;
+}
+
+/* ---------- Content ---------- */
+/* A drawn checkbox: its box takes a 20dp space, its state layer reaches past it. */
+.md-tree-view__checkbox {
+  margin: -10px;
+  margin-inline-end: calc(12px - 10px);
+  pointer-events: none;
+}
+
+/* The checkbox's own button gives its box this place; a drawn one needs it set. */
+.md-tree-view__checkbox > .md-checkbox__container {
+  position: relative;
+  display: block;
+}
+
+.md-tree-view__icon {
+  --md-icon-size: 20px;
+  --md-icon-optical-size: 20;
+  flex: none;
+  margin-inline-end: 12px;
+  color: var(--_icon-color);
+  transition: color var(--md-motion-fast-effects);
+}
+
+.md-tree-view__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-tree-view__trailing-text {
+  flex: none;
+  margin-inline-start: 12px;
+  color: var(--_icon-color);
+  /* "1.2 MB" and "100+" keep their order in right-to-left text. */
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+  transition: color var(--md-motion-fast-effects);
+}
+
+/* ---------- Group ---------- */
+/* The group grows open from under its parent, as the list's expand interaction. */
+.md-tree-view__group {
+  box-sizing: border-box;
+  height: var(--collapsible-panel-height, auto);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  transition: height var(--md-motion-default-spatial);
+}
+
+.md-tree-view__group[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+
+.md-tree-view__group:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+/* ---------- Loading item ---------- */
+.md-tree-view__loading {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--_item-height);
+  padding-inline: calc(var(--_padding) + var(--_level, 0) * var(--_indent)) var(--_padding);
+  color: var(--md-sys-color-on-surface-variant);
+  list-style: none;
+}
+
+.md-tree-view__loading-indicator {
+  --md-loading-indicator-size: 20px;
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: 12px;
+}
+
+/* ---------- Forced colors ---------- */
+@media (forced-colors: active) {
+  .md-tree-view__item[aria-selected="true"] > .md-tree-view__row {
+    background-color: Highlight;
+    color: HighlightText;
+    --_icon-color: HighlightText;
+  }
+
+  .md-tree-view__item:focus-visible > .md-tree-view__row {
+    outline-color: CanvasText;
+  }
+}

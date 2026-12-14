@@ -115,40 +115,6 @@ The package ships TypeScript sources and compiled modules built for the same
 floor, and its CSS unprocessed, so your bundler applies your own targets.
 [Browser support](./browser-support.md) lists the tiers.
 
-## The upgrade notice
-
-Below the floor the app may not work at all. `@nmnmcc/material/upgrade-notice.js`
-shows a banner in those browsers, and nothing elsewhere. It tests for the
-features the floor depends on, never the user agent, and is written so that
-old browsers can run it: load it as a classic script, not a module.
-
-```html
-<script src="/upgrade-notice.js"></script>
-```
-
-With Vite, copy the file to `public/`, or inline it in `index.html` with a
-small plugin, as this site does:
-
-```ts
-import { readFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import type { Plugin } from "vite"
-
-const upgradeNotice = (): Plugin => ({
-  name: "upgrade-notice",
-  transformIndexHtml: () => [
-    {
-      tag: "script",
-      injectTo: "body",
-      children: readFileSync(createRequire(import.meta.url).resolve("@nmnmcc/material/upgrade-notice.js"), "utf8")
-    }
-  ]
-})
-```
-
-The banner is an `alert` in English, or in Chinese when the browser's
-language is Chinese.
-
 ## Documentation offline
 
 This documentation ships in the package. The Markdown is in

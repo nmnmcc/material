@@ -34,6 +34,14 @@ export * as BubbleChart from "./components/BubbleChart/BubbleChart.ts"
  */
 export * as Chart from "./Chart.ts"
 /**
+ * A conversation as it happens: messages in bubbles, newest at the bottom,
+ * and a composer for the next one.
+ *
+ * @category components
+ * @since 0.4.0
+ */
+export * as Chat from "./components/Chat/Chat.ts"
+/**
  * A table of data across rows and columns: sortable, selectable and paged,
  * from rows in hand or a query.
  *
@@ -76,3 +84,10 @@ export * as RadarChart from "./components/RadarChart/RadarChart.ts"
  * @since 0.3.0
  */
 export * as ScatterChart from "./components/ScatterChart/ScatterChart.ts"
+/**
+ * A hierarchy of items that hold other items, opened and closed in place.
+ *
+ * @category components
+ * @since 0.4.0
+ */
+export * as TreeView from "./components/TreeView/TreeView.ts"

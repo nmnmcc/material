@@ -57,6 +57,11 @@
     "./extended/styles.css": "./src/extended/styles/index.css",
     "./extended/Chart": "./src/extended/Chart.ts",
     "./extended/*": "./src/extended/components/*/*.ts",
+    "./adaptive": "./src/adaptive/index.ts",
+    "./adaptive/styles.css": "./src/adaptive/styles/index.css",
+    "./adaptive/Breakpoint": "./src/adaptive/Breakpoint.ts",
+    "./adaptive/PaneExpansion": "./src/adaptive/PaneExpansion.ts",
+    "./adaptive/*": "./src/adaptive/components/*/*.ts",
     "./spec/*": "./spec/*",
     "./package.json": "./package.json",
     "./*": "./src/components/*/*.ts"
@@ -117,6 +122,23 @@
       "./extended/*": {
         "types": "./dist/extended/components/*/*.d.ts",
         "default": "./dist/extended/components/*/*.js"
+      },
+      "./adaptive": {
+        "types": "./dist/adaptive/index.d.ts",
+        "default": "./dist/adaptive/index.js"
+      },
+      "./adaptive/styles.css": "./dist/adaptive/styles/index.css",
+      "./adaptive/Breakpoint": {
+        "types": "./dist/adaptive/Breakpoint.d.ts",
+        "default": "./dist/adaptive/Breakpoint.js"
+      },
+      "./adaptive/PaneExpansion": {
+        "types": "./dist/adaptive/PaneExpansion.d.ts",
+        "default": "./dist/adaptive/PaneExpansion.js"
+      },
+      "./adaptive/*": {
+        "types": "./dist/adaptive/components/*/*.d.ts",
+        "default": "./dist/adaptive/components/*/*.js"
       },
       "./spec/*": "./spec/*",
       "./package.json": "./package.json",

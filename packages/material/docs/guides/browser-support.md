@@ -7,8 +7,7 @@ order: 9
 # Browser support
 
 Support is organized in three tiers. The repository's `.browserslistrc`
-defines them, and the build, the stylesheet lint and the upgrade notice all
-follow it.
+defines them, and the build and the stylesheet lint both follow it.
 
 | Tier       | Browsers                                                                                          | Guarantee                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -59,14 +58,6 @@ export default defineConfig({
 A lower CSS target lets the minifier rewrite `light-dark()` as media queries,
 after which a `Theme` can no longer switch modes. The library's compiled
 modules target the same floor.
-
-## The upgrade notice
-
-For Tier C, include `@nmnmcc/material/upgrade-notice.js` as a classic
-`<script>`. It tests for the three features above and, where one is missing,
-shows a banner asking the person to update their browser; elsewhere it does
-nothing. See [Getting started](./getting-started#the-upgrade-notice) for how
-to serve it.
 
 ## Testing other engines
 

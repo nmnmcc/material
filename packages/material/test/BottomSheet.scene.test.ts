@@ -1,12 +1,20 @@
-// Bottom sheet: roles, names, handle keys and requests.
+// Bottom sheet: roles, names, handle keys, requests, and the cap at half the
+// window of a modal sheet without detents
+// (https://m3.material.io/components/bottom-sheets/guidelines, Visibility).
 import { describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { Drawer, DrawerEvents } from "effect/ui/kit"
 import { Locator } from "effect/ui/testing"
-import { BottomSheet, BottomSheetEvents } from "../src/components/BottomSheet/BottomSheet.ts"
+import {
+  BottomSheet,
+  BottomSheetEvents,
+  BottomSheetMessage,
+  MeasureBottomSheet
+} from "../src/components/BottomSheet/BottomSheet.ts"
 
 const handle = HtmlLocator.role("button", { name: "Drag handle" })
+const content = Locator.className("md-bottom-sheet__content")
 const detents = { open: true, label: "Share", snapPoints: [0.5, 1], snapPoint: 0.5 } as const
 
 describe("BottomSheet", () => {
@@ -19,7 +27,8 @@ describe("BottomSheet", () => {
           slots: (h) => ({ content: h.el("p", "Pick a target") })
         }
       )
-      s.expect(HtmlLocator.role("dialog", { name: "Share" }))
+      s.expectMount(content, MeasureBottomSheet())
+        .expect(HtmlLocator.role("dialog", { name: "Share" }))
         .toHaveAttribute("aria-modal", "true")
         .expect(Locator.text("Pick a target"))
         .toExist()
@@ -30,6 +39,44 @@ describe("BottomSheet", () => {
         .toHaveAttribute("type", "button")
         .expect(HtmlLocator.role("status"))
         .toBeAbsent()
+    })
+  )
+
+  it.effect("a modal sheet no taller than half the window opens at its height; the handle closes it", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(BottomSheet, { open: true, label: "Share" })
+      s.mounted(content, MeasureBottomSheet, BottomSheetMessage.MeasuredSheet({ tall: false }))
+        .expect(HtmlLocator.role("status"))
+        .toBeAbsent()
+        // A click on the grip, where the release lands on the sheet, asks to close.
+        .fire(Locator.className("md-bottom-sheet__grip"), "pointerdown", { button: 0, x: 10, y: 10 })
+        .fire(HtmlLocator.role("dialog"), "pointerup", { x: 11, y: 10 })
+        .emitted(BottomSheetEvents.RequestedClose({ reason: "close-press" }))
+    })
+  )
+
+  it.effect("a taller modal sheet opens at half the window and keeps its own two detents", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(BottomSheet, { open: true, label: "Share" })
+      s.mounted(content, MeasureBottomSheet, BottomSheetMessage.MeasuredSheet({ tall: true }))
+        .expect(HtmlLocator.role("status"))
+        .toHaveText("Partially expanded")
+        .keydown(handle, "ArrowUp")
+        .emitted(BottomSheetEvents.Snapped({ snapPoint: 1 }))
+        .expect(HtmlLocator.role("status"))
+        .toHaveText("Expanded")
+        // A swipe the drawer reports moves it too.
+        .childEmit(Drawer, DrawerEvents.Snapped({ snapPoint: 0.5 }))
+        .emitted(BottomSheetEvents.Snapped({ snapPoint: 0.5 }))
+        .expect(HtmlLocator.role("status"))
+        .toHaveText("Partially expanded")
+        .keydown(handle, "End")
+        .emitted(BottomSheetEvents.Snapped({ snapPoint: 1 }))
+        // Once closed, it opens at half the window again.
+        .childEmit(Drawer, DrawerEvents.Settled({ open: false }))
+        .emitted(BottomSheetEvents.Settled({ open: false }))
+        .expect(HtmlLocator.role("status"))
+        .toHaveText("Partially expanded")
     })
   )
 

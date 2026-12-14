@@ -22,6 +22,8 @@ tooltip shows at a time.
 A plain tooltip is a short label above its trigger, for an icon button or
 another control whose purpose an icon alone does not say. Wrap the trigger
 and the positioner in `anchor`, an inline wrapper that draws no box.
+Keep it to one line: it wraps at 320dp and shows three lines at most, the
+third ending in an ellipsis. Longer text belongs in a rich tooltip.
 
 ## Rich tooltip
 

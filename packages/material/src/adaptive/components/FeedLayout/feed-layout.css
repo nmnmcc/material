@@ -1,0 +1,32 @@
+/*
+ * Feed layout — https://m3.material.io/foundations/layout/canonical-examples/feed
+ * Parts: .md-feed-layout
+ * State: --_min-item-width (from `minItemWidth`); data-feed-span="row" on an item
+ *
+ * Margins are the breakpoints page's, by the ranges of `Breakpoint.mediaQuery`;
+ * the 8dp between items is the most the cards specs allow between cards.
+ */
+
+/* ---------- Medium and up: as many columns as fit ----------
+ * `min(100%, …)` keeps one column when the feed is narrower than an item. */
+.md-feed-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_min-item-width)), 1fr));
+  gap: 8px;
+  padding-inline: 24px;
+}
+
+/* A row item spans the explicit columns, however many there are, so it never
+ * adds a column of its own. */
+.md-feed-layout > [data-feed-span="row"] {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Compact: one column ---------- */
+@media (width < 600px) {
+  .md-feed-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+}

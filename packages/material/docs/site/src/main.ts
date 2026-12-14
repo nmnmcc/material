@@ -1,6 +1,7 @@
 import "@nmnmcc/material/fonts.css"
 import "@nmnmcc/material/styles.css"
 import "@nmnmcc/material/extended/styles.css"
+import "@nmnmcc/material/adaptive/styles.css"
 import "@fontsource-variable/google-sans-code/index.css"
 import "./demo.css"
 import "./site.css"

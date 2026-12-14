@@ -1,5 +1,6 @@
-// Scroll field ARIA, keyboard, typed input and events:
-// https://m3.material.io/components/scroll-fields/accessibility
+// Scroll field ARIA, keyboard, typed input, the caret and events:
+// https://m3.material.io/components/scroll-fields/accessibility and
+// https://m3.material.io/components/scroll-fields/specs (anatomy: the cursor).
 import { assert, describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlCommand } from "effect/ui/html"
@@ -15,6 +16,7 @@ import {
   ScrollFieldGroupEvents,
   ScrollFieldGroupMessage,
   ScrollFieldMessage,
+  PlaceScrollFieldCaret,
   type ScrollFieldProps,
   scrollFieldRange,
   TrackScrollField
@@ -35,9 +37,11 @@ const scene = (extra: Partial<ScrollFieldProps> = {}) => {
   const count = given.options.length
   // Where the list starts: the value in the middle copy.
   const target = Math.floor(loopCycles(count, given.loop === true) / 2) * count + given.options.indexOf(given.value)
-  return Effect.map(HtmlScene.make(ScrollField, given), (s) =>
+  return Effect.map(HtmlScene.make(ScrollField, given), (s) => {
     s.expectMount(TrackScrollField({ target, request: 0, shift: 0, instant: true }))
-  )
+    // A text field draws the specs' caret over it.
+    return given.input === true ? s.expectMount(PlaceScrollFieldCaret()) : s
+  })
 }
 
 describe("ScrollField list logic", () => {
@@ -50,10 +54,12 @@ describe("ScrollField list logic", () => {
     assert.strictEqual(matchOption(",5", ["0.5", "1"]), 0)
   })
 
-  it("repeats a looping list an odd number of times, past any swipe", () => {
+  it("repeats a looping list an odd number of times, past the fastest fling", () => {
+    // 160 values on each side of the middle copy, more than the 139 a fling
+    // at 8000dp/s carries.
     assert.strictEqual(loopCycles(12, false), 1)
-    assert.strictEqual(loopCycles(12, true), 21)
-    assert.strictEqual(loopCycles(60, true), 5)
+    assert.strictEqual(loopCycles(12, true), 29)
+    assert.strictEqual(loopCycles(60, true), 7)
     assert.strictEqual(loopCycles(1000, true), 3)
     assert.strictEqual(loopCycles(1, true), 1)
   })
@@ -103,7 +109,7 @@ describe("ScrollField", () => {
     Effect.gen(function* () {
       const s = yield* scene({ loop: true, value: "12" })
       s.expect(Locator.attr("role", "option"))
-        .toHaveCount(12 * 21)
+        .toHaveCount(12 * 29)
         .keydown(listbox, "ArrowDown")
         .emitted(ScrollFieldEvents.Picked({ value: "01" }))
         .expect(
@@ -149,8 +155,11 @@ describe("ScrollField", () => {
       s.expect(textbox)
         .toBeAbsent()
         .keydown(listbox, "Enter")
+        .expectMount(PlaceScrollFieldCaret())
         .expect(root)
         .toHaveAttribute("data-mode", "input")
+        .expect(Locator.className("md-scroll-field__caret"))
+        .toHaveAttribute("aria-hidden", "true")
         .expect(textbox)
         .toHaveValue("07")
         .expect(textbox)
@@ -242,16 +251,16 @@ describe("ScrollField", () => {
 
   it.effect("a finished swipe picks, and a loop returns to its middle copy", () =>
     Effect.gen(function* () {
-      // 12 values repeated 21 times: the middle copy starts at 120.
+      // 12 values repeated 29 times: the middle copy starts at 168.
       const s = yield* Story.make(ScrollField, { ...props, loop: true })
-      assert.strictEqual(s.model.target, 126)
-      s.send(ScrollFieldMessage.ScrolledList({ position: 140, user: true }))
-      assert.strictEqual(s.model.centred, 140)
+      assert.strictEqual(s.model.target, 174)
+      s.send(ScrollFieldMessage.ScrolledList({ position: 188, user: true }))
+      assert.strictEqual(s.model.centred, 188)
       assert.strictEqual(s.current.emitted.length, 0)
-      s.send(ScrollFieldMessage.SettledList({ position: 140, user: true })).emitted(
+      s.send(ScrollFieldMessage.SettledList({ position: 188, user: true })).emitted(
         ScrollFieldEvents.Picked({ value: "09" })
       )
-      assert.deepStrictEqual([s.model.target, s.model.centred, s.model.shift], [128, 128, -12])
+      assert.deepStrictEqual([s.model.target, s.model.centred, s.model.shift], [176, 176, -12])
     })
   )
 

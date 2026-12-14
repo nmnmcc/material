@@ -2,7 +2,7 @@
 // https://m3.material.io/components/time-pickers/specs
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Gallery, hex, px, until } from "./Gallery.ts"
+import { Gallery, hex, px, settleMotion, until } from "./Gallery.ts"
 
 /** A box in whole pixels: Firefox lays out in fractions of one. */
 const box = (g: Gallery["Service"], selector: string) =>
@@ -204,6 +204,46 @@ layer(Gallery.layer)("TimePicker conformance", (it) => {
         await inputs.nth(1).inputValue()
       ])
       assert.deepStrictEqual(values, ["11", "45"])
+    })
+  )
+
+  // https://m3.material.io/components/time-pickers/guidelines: swap the dial's
+  // orientation to the available vertical space, never cut it off.
+  it.effect("the dialog lays its dial beside the time in a landscape window, over it in a portrait one", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("time-pickers")
+      const picker = `.md-time-picker-dialog .md-time-picker`
+      const layout = (width: number, height: number) =>
+        Effect.gen(function* () {
+          yield* Effect.promise(() => g.page.setViewportSize({ width, height }))
+          yield* Effect.promise(() =>
+            until(
+              g.page,
+              (landscape) =>
+                document.querySelector(".md-time-picker-dialog .md-time-picker")?.getAttribute("data-orientation") ===
+                (landscape ? "horizontal" : "vertical"),
+              width > height
+            )
+          )
+          yield* Effect.promise(() => settleMotion(g.page))
+          const surface = yield* box(g, picker)
+          return [surface.y, surface.width, surface.height]
+        })
+      yield* Effect.promise(async () => {
+        await g.page.locator(`[data-demo="open-dialog"]`).click()
+        await g.page.locator(picker).waitFor()
+      })
+      const short = yield* layout(1440, 480)
+      const portrait = yield* layout(400, 800)
+      yield* Effect.promise(async () => {
+        await g.page.setViewportSize({ width: 1440, height: 1000 })
+        await g.page.keyboard.press("Escape")
+        await g.page.locator(picker).waitFor({ state: "detached" })
+      })
+      // 572 × 364dp beside, 304 × 472dp over; both inside the window's 24dp margins.
+      assert.deepStrictEqual(short, [58, 572, 364])
+      assert.deepStrictEqual(portrait, [164, 304, 472])
     })
   )
 

@@ -3,8 +3,8 @@
  *
  * @see https://m3.material.io/styles/elevation/tokens
  *
- * **Deviations** The site defines levels in dp; the web shadows are those of
- * material-web.
+ * **Deviations** The site gives each level in dp but no shadow geometry; the
+ * key and ambient shadows are material-web's.
  *
  * @example
  * ```ts

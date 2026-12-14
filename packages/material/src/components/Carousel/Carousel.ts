@@ -16,45 +16,76 @@
  * keyline arrangement of Compose's carousel. Multi-browse, hero and
  * full-screen layouts snap; uncontained ones scroll freely. Under reduced
  * motion every item keeps the large size, unmasked. An item with `onPress`
- * reports its activation.
+ * reports its activation. Pressed, by pointer or by Enter and Space, it
+ * changes shape slightly: it grows 10dp along the scroll axis, half from the
+ * visible neighbour on each side (all of it from a single one), on the fast
+ * spatial spring, and keeps its corners and its cross-axis size; the press lasts
+ * until the spring is nine tenths of the way, so a quick tap is seen too. A
+ * `disabled` item shows its container and content at 38% and is never
+ * focused, pressed or activated.
  *
  * **Accessibility** A region with `aria-roledescription="carousel"`; each
  * item a group with `aria-roledescription="slide"` named with its position.
- * Tab and the arrow keys of the scroll axis move between items, Home and End
- * to the ends; Enter and Space activate.
+ * Tab reaches the first item, then Tab and the arrow keys of the scroll axis
+ * move between items, Home and End to the ends; Enter and Space activate. In
+ * a horizontal carousel Up and Down leave it: Down for the next focusable
+ * element after it (such as its Show all button), Up for the one before it.
+ * A disabled item has `aria-disabled="true"` and is skipped by Tab and the
+ * arrow keys. On a vertically scrolling page, put a Show all button below a
+ * horizontal carousel, or an arrow icon button by its header, that opens every
+ * item on a page of its own, as the example does.
  *
- * **Deviations** The site's slight shape change on press has no published
- * value and is not drawn. Up and Down do not leave a horizontal carousel.
+ * **Deviations** The site gives no value for the press's shape change; its
+ * touch and cursor videos (accessibility, Interaction & style) show the
+ * pressed item 10dp wider with the same corners and height, its neighbours
+ * giving way, and Compose's carousel has no pressed state, so the videos'
+ * change is what is drawn. The site's Up and Down say nothing of a carousel
+ * that scrolls vertically, where they move between items as the site's
+ * "Arrows" do.
  *
  * @example
  * ```ts
  * import { Schema } from "effect"
+ * import { UiSchema } from "effect/ui"
  * import { Html } from "effect/ui/html"
+ * import { Button } from "@nmnmcc/material/Button"
  * import { Carousel } from "@nmnmcc/material/Carousel"
  *
  * const places = ["Lake", "Forest", "Desert"]
  *
- * export const Places = Html.component({ name: "Places", model: Schema.Null, message: Schema.Never }).make({
- *   init: () => null,
- *   update: ($) => $.model,
+ * const PlacesMessage = UiSchema.TaggedEnum({ ClickedShowAll: {} })
+ *
+ * // On a vertically scrolling page, a Show all button 4dp below the carousel
+ * // opens every item on a page of its own; Down reaches it from any item.
+ * export const Places = Html.component({
+ *   name: "Places",
+ *   model: Schema.Struct({ showingAll: Schema.Boolean }),
+ *   message: PlacesMessage
+ * }).make({
+ *   init: () => ({ showingAll: false }),
+ *   update: { ClickedShowAll: ($) => $.evolve({ showingAll: () => true }) },
  *   view: (h) =>
- *     Carousel(h, {
- *       label: "Places",
- *       layout: "multiBrowse",
- *       items: places.map((place) => ({
- *         key: place,
- *         label: place,
- *         children: [h.img.attrs({ src: `/photos/${place}.jpg`, alt: "" })]
- *       }))
- *     })
+ *     h.div.style({ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }).children(
+ *       Carousel(h, {
+ *         label: "Places",
+ *         layout: "multiBrowse",
+ *         items: places.map((place) => ({
+ *           key: place,
+ *           label: place,
+ *           children: [h.img.attrs({ src: `/photos/${place}.jpg`, alt: "" })]
+ *         }))
+ *       }),
+ *       Button(h, { label: "Show all", color: "text", onPress: PlacesMessage.ClickedShowAll() })
+ *     )
  * })
  * ```
  *
  * @since 0.1.0
  */
-import { Effect, Queue, Schema, Stream } from "effect"
-import { Component, Mount, UiSchema, type View } from "effect/ui"
+import { Clock, Duration, Effect, Option, Predicate, Queue, Schema, Stream } from "effect"
+import { Command, Component, Mount, Renderer, UiSchema, type View } from "effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
+import * as Motion from "../../Motion.ts"
 import { Ripple } from "../../Ripple.ts"
 import { ListNavigation } from "effect/ui/kit"
 
@@ -673,6 +704,8 @@ export type CarouselEvents = typeof CarouselEvents.Type
  * The props of a carousel.
  *
  * - `aspectRatios`: width over height of each item, for `multiAspect`.
+ * - `disabled`: which items are disabled: skipped by Tab and the arrow keys,
+ *   and never activated.
  *
  * @category schemas
  * @since 0.1.0
@@ -681,7 +714,8 @@ export const CarouselProps = Schema.Struct({
   layout: CarouselLayout,
   itemCount: Schema.Finite,
   itemWidth: Schema.optional(Schema.Finite),
-  aspectRatios: Schema.optional(Schema.Array(Schema.Finite))
+  aspectRatios: Schema.optional(Schema.Array(Schema.Finite)),
+  disabled: Schema.optional(Schema.Array(Schema.Boolean))
 })
 
 /**
@@ -752,6 +786,7 @@ export const MeasureCarousel = Mount.makeStream("MeasureCarousel", {}, (node: HT
   )
 )
 
+const Root = Html.ref("CarouselRoot", "div")
 const Item = Html.ref("CarouselItem", "div")
 const Snap = Html.ref("CarouselSnap", "div")
 const silent = () => Component.noop
@@ -761,6 +796,69 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 const CROSS_PADDING = 8
 
 const snapping = (layout: CarouselLayout) => layout !== "uncontained" && layout !== "multiAspect"
+
+// What sequential focus navigation stops at, before the checks below.
+const FOCUSABLE =
+  'a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable="false"])'
+
+const tabbable = (element: Element): element is HTMLElement | SVGElement =>
+  "tabIndex" in element &&
+  typeof element.tabIndex === "number" &&
+  element.tabIndex >= 0 &&
+  !element.matches(":disabled") &&
+  element.closest("[inert]") === null &&
+  // Hidden elements take no focus; `checkVisibility` is newer than the floor.
+  (typeof element.checkVisibility === "function"
+    ? element.checkVisibility({ visibilityProperty: true })
+    : element.getClientRects().length > 0)
+
+// A document, a shadow root or a detached subtree's top element.
+const isParentNode = (node: Node): node is Node & ParentNode => "querySelectorAll" in node
+
+const isElement = (node: unknown): node is Element =>
+  Predicate.hasProperty(node, "nodeType") && node.nodeType === 1 && Predicate.hasProperty(node, "closest")
+
+/**
+ * The focusable element just outside `root` in document order: the first
+ * after it, or the last before it.
+ */
+const outside = (root: Element, direction: "previous" | "next"): HTMLElement | SVGElement | undefined => {
+  const scope = root.getRootNode()
+  const all = isParentNode(scope) ? [...scope.querySelectorAll(FOCUSABLE)] : []
+  const candidates = all.filter(
+    (element) =>
+      !root.contains(element) &&
+      !element.contains(root) &&
+      (root.compareDocumentPosition(element) &
+        (direction === "next" ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING)) !==
+        0
+  )
+  const ordered = direction === "next" ? candidates : candidates.toReversed()
+  return ordered.find(tabbable)
+}
+
+/**
+ * Moves focus out of a horizontal carousel, for Up and Down: to the next
+ * focusable element after its root, or the previous one before it. With none
+ * there, focus stays.
+ *
+ * @category utils
+ * @since 0.1.0
+ */
+export const LeaveCarousel = Command.make(
+  "LeaveCarousel",
+  { args: { ref: Renderer.Ref, direction: Schema.Literals(["previous", "next"]) } },
+  ({ direction, ref }) =>
+    Renderer.Refs.use((refs) => refs.lookup(ref)).pipe(
+      Effect.flatMap((root) =>
+        Html.Host.useSync((host) => {
+          const target = Option.isSome(root) && isElement(root.value) ? outside(root.value, direction) : undefined
+          if (target !== undefined) host.focus(target, {})
+          return Component.noop
+        })
+      )
+    )
+)
 
 /**
  * The headless carousel. Its parts place the root, viewport, track, one snap
@@ -783,18 +881,30 @@ export const CarouselBase = Html.component({
       $.evolve({ scroll: carouselOrientation($.props.layout) === "vertical" ? top : Math.abs(left) }),
     ChangedReducedMotion: ($, { reduce }) => $.evolve({ reducedMotion: reduce }),
     FocusedItem: ($, { index }) => $.evolve({ active: index }),
-    ClickedItem: ($, { index }) => $.emit(CarouselEvents.Activated({ index })),
+    ClickedItem: ($, { index }) =>
+      $.props.disabled?.[index] === true ? $.model : $.emit(CarouselEvents.Activated({ index })),
     PressedItemKey: ($, { index, key }) => {
+      if ($.props.disabled?.[index] === true) return $.model
       if (key === "Enter" || key === " ") return $.emit(CarouselEvents.Activated({ index }))
       const orientation = carouselOrientation($.props.layout)
-      const target = ListNavigation.target(key, {
-        at: index,
-        last: $.props.itemCount - 1,
+      // https://m3.material.io/components/carousel/accessibility: "Use the up
+      // and down arrow keys to leave the carousel".
+      if (orientation === "horizontal" && (key === "ArrowUp" || key === "ArrowDown")) {
+        return $.run(LeaveCarousel.make({ ref: Root, direction: key === "ArrowDown" ? "next" : "previous" }))
+      }
+      // The keys move among the enabled items only.
+      const enabled = Array.from({ length: $.props.itemCount }, (_, i) => i).filter(
+        (i) => $.props.disabled?.[i] !== true
+      )
+      const step = ListNavigation.target(key, {
+        at: enabled.indexOf(index),
+        last: enabled.length - 1,
         orientation,
         rtl: orientation === "horizontal" && $.model.rtl,
         loop: "none"
       })
-      if (target === undefined || target < 0 || target === index) return $.model
+      const target = step === undefined || step < 0 ? undefined : enabled[step]
+      if (target === undefined || target === index) return $.model
       return (
         $.evolve({ active: target })
           .run(HtmlCommand.focus(Item.at(target), silent, { preventScroll: true }))
@@ -823,14 +933,15 @@ export const CarouselBase = Html.component({
     })
     const measured = main > 0
     const along = vertical
-      ? ({ start: "insetBlockStart", size: "height" } as const)
-      : ({ start: "insetInlineStart", size: "width" } as const)
+      ? ({ start: "insetBlockStart", end: "insetBlockEnd", size: "height" } as const)
+      : ({ start: "insetInlineStart", end: "insetInlineEnd", size: "width" } as const)
     const scroll = clamp(model.scroll, 0, geometry.maxScroll)
+    const trackSize = geometry.maxScroll + main
     return {
       geometry,
       active: clamp(model.active, 0, Math.max(0, p.props.itemCount - 1)),
       root: p.part("div", (b) =>
-        b.attrs({
+        b.ref(Root).attrs({
           role: "region",
           "aria-roledescription": "carousel",
           "data-layout": p.props.layout,
@@ -843,7 +954,7 @@ export const CarouselBase = Html.component({
       viewport: p.part("div", (b) =>
         b.onMount(MeasureCarousel()).on("scroll", ({ left, top }) => CarouselMessage.ScrolledViewport({ left, top }))
       ),
-      track: p.part("div", (b) => b.style({ [along.size]: px(geometry.maxScroll + main) })),
+      track: p.part("div", (b) => b.style({ [along.size]: px(trackSize) })),
       snap: p.part("div", (b, index: number) =>
         b
           .ref(Snap.at(index))
@@ -852,43 +963,55 @@ export const CarouselBase = Html.component({
       ),
       item: p.part("div", (b, index: number, label?: string) => {
         const item = geometry.items[index]
-        return b
-          .ref(Item.at(index))
-          .attrs({
-            role: "group",
-            "aria-roledescription": "slide",
-            "aria-label":
-              label === undefined
-                ? `${index + 1} of ${p.props.itemCount}`
-                : `${label}, ${index + 1} of ${p.props.itemCount}`,
-            // Tab and the arrow keys both move between items.
-            tabindex: "0",
-            "data-focal": item?.focal === true ? "" : undefined,
-            "data-visible": item?.visible === true ? "" : undefined
-          })
-          .style({
-            [along.start]: px(scroll + geometry.padding + (item?.start ?? 0)),
-            [along.size]: px(item?.size ?? 0),
-            "--md-carousel-item-expansion": String(Math.round((item?.expansion ?? 0) * 1000) / 1000)
-          })
-          .on("focus", CarouselMessage.FocusedItem({ index }))
-          .on("click", CarouselMessage.ClickedItem({ index }))
-          .on(
-            "keydown",
-            (key) =>
-              ListNavigation.isKey(key, orientation) ||
-              ((key.key === "Enter" || key.key === " ") && !key.repeat && !key.ctrl && !key.meta && !key.alt)
-                ? CarouselMessage.PressedItemKey({ index, key: key.key })
-                : undefined,
-            { preventDefault: true }
-          )
+        return (
+          b
+            .ref(Item.at(index))
+            .attrs({
+              role: "group",
+              "aria-roledescription": "slide",
+              "aria-label":
+                label === undefined
+                  ? `${index + 1} of ${p.props.itemCount}`
+                  : `${label}, ${index + 1} of ${p.props.itemCount}`,
+              // Tab and the arrow keys both move between the enabled items; a
+              // disabled one takes no focus at all, not even from a click,
+              // where the keys would have no enabled item to start from.
+              tabindex: p.props.disabled?.[index] === true ? undefined : "0",
+              "aria-disabled": p.props.disabled?.[index] === true ? "true" : undefined,
+              "data-focal": item?.focal === true ? "" : undefined,
+              "data-visible": item?.visible === true ? "" : undefined
+            })
+            // Both edges, not a size, so a margin can move either one (the press).
+            .style({
+              [along.start]: px(scroll + geometry.padding + (item?.start ?? 0)),
+              [along.end]: px(trackSize - (scroll + geometry.padding + (item?.start ?? 0)) - (item?.size ?? 0)),
+              "--md-carousel-item-expansion": String(Math.round((item?.expansion ?? 0) * 1000) / 1000)
+            })
+            .on("focus", CarouselMessage.FocusedItem({ index }))
+            .on("click", CarouselMessage.ClickedItem({ index }))
+            .on(
+              "keydown",
+              (key) =>
+                ListNavigation.isKey(key, orientation) ||
+                ((key.key === "Enter" || key.key === " ") && !key.repeat && !key.ctrl && !key.meta && !key.alt) ||
+                (orientation === "horizontal" &&
+                  (key.key === "ArrowUp" || key.key === "ArrowDown") &&
+                  !key.shift &&
+                  !key.ctrl &&
+                  !key.meta &&
+                  !key.alt)
+                  ? CarouselMessage.PressedItemKey({ index, key: key.key })
+                  : undefined,
+              { preventDefault: true }
+            )
+        )
       }),
-      content: p.part("div", (b, index: number) =>
-        b.style({
-          [along.size]: px(geometry.items[index]?.contentSize ?? 0),
-          [along.start]: px(geometry.items[index]?.contentOffset ?? 0)
-        })
-      )
+      // The content keeps its size, or the item's when the item is larger,
+      // centred in the item: the parallax, and a press that widens the item.
+      content: p.part("div", (b, index: number) => {
+        const size = `max(${px(geometry.items[index]?.contentSize ?? 0)}, 100%)`
+        return b.style({ [along.size]: size, [along.start]: `calc((100% - ${size}) / 2)` })
+      })
     }
   }
 })
@@ -897,12 +1020,127 @@ export const CarouselBase = Html.component({
 // The Material carousel
 // ---------------------------------------------------------------------------
 
+const PRESSED = "data-pressed"
+
+/**
+ * How long a press lasts at least: until the fast spatial spring is nine
+ * tenths of the way, as in the site's touch video, where a tap's item grows
+ * fully before it shrinks back. A CSS transition that reverses earlier would
+ * cut the change short.
+ */
+const MINIMUM_PRESS_MS = (() => {
+  let ms = 0
+  while (Motion.position(Motion.expressive.fastSpatial, ms / 1000) < 0.9) ms++
+  return ms
+})()
+
+const isPressKey = (event: KeyboardEvent) => event.key === " " || event.key === "Enter"
+
+const listen = <E extends Event>(target: EventTarget, type: string) =>
+  Stream.fromEventListener<E>(target, type, { passive: true })
+
+/** The pressable item of `track` that holds `target`, if any. */
+const pressableOf = (track: HTMLElement, target: EventTarget | null): HTMLElement | undefined => {
+  let element = target instanceof Element ? target : null
+  while (element !== null && element.parentElement !== track) element = element.parentElement
+  return element instanceof HTMLElement &&
+    element.classList.contains("md-interactive") &&
+    element.getAttribute("aria-disabled") !== "true"
+    ? element
+    : undefined
+}
+
+/**
+ * Follows the presses on a carousel's track and marks the pressed item with
+ * `data-pressed`, where the stylesheet widens it and narrows its neighbours.
+ * The mark outlasts a quick tap, so the spring is seen.
+ *
+ * @category mounts
+ * @since 0.1.0
+ */
+export const AnimateCarouselPress = Mount.make("AnimateCarouselPress", {}, (track: HTMLElement) =>
+  Effect.gen(function* () {
+    let pressed: { readonly item: HTMLElement; readonly at: number } | undefined
+
+    const press = Effect.fnUntraced(function* (target: EventTarget | null) {
+      const item = pressableOf(track, target)
+      if (item === undefined) return
+      const at = yield* Clock.currentTimeMillis
+      pressed?.item.removeAttribute(PRESSED)
+      item.setAttribute(PRESSED, "")
+      pressed = { item, at }
+    })
+
+    const release = Effect.fnUntraced(function* () {
+      const current = pressed
+      if (current === undefined) return
+      const elapsed = (yield* Clock.currentTimeMillis) - current.at
+      if (elapsed < MINIMUM_PRESS_MS) yield* Effect.sleep(Duration.millis(MINIMUM_PRESS_MS - elapsed))
+      if (pressed !== current) return
+      current.item.removeAttribute(PRESSED)
+      pressed = undefined
+    })
+
+    const presses = Stream.merge(
+      listen<PointerEvent>(track, "pointerdown").pipe(
+        Stream.filter((event) => event.isPrimary && (event.pointerType !== "mouse" || event.button === 0)),
+        Stream.map((event) => event.target)
+      ),
+      listen<KeyboardEvent>(track, "keydown").pipe(
+        Stream.filter((event) => isPressKey(event) && !event.repeat),
+        Stream.map((event) => event.target)
+      )
+    )
+    // The pointer may lift, or the key, anywhere; a swipe cancels the
+    // pointer, and a pointer that leaves the item lets go too.
+    const document = track.ownerDocument
+    const releases = Stream.mergeAll(
+      [
+        listen<Event>(document, "pointerup"),
+        listen<Event>(document, "pointercancel"),
+        listen<KeyboardEvent>(document, "keyup").pipe(Stream.filter(isPressKey)),
+        // Focus leaving the pressed item lets go; focus that a press on an
+        // item moves to that item, from another, does not.
+        listen<FocusEvent>(track, "focusout").pipe(
+          Stream.filter(
+            (event) =>
+              pressed !== undefined &&
+              event.target instanceof Node &&
+              pressed.item.contains(event.target) &&
+              !(event.relatedTarget instanceof Node && pressed.item.contains(event.relatedTarget))
+          )
+        ),
+        listen<PointerEvent>(track, "pointerout").pipe(
+          Stream.filter(
+            (event) =>
+              pressed !== undefined &&
+              pressableOf(track, event.target) === pressed.item &&
+              pressableOf(track, event.relatedTarget) !== pressed.item
+          )
+        )
+      ],
+      { concurrency: "unbounded" }
+    )
+
+    yield* presses.pipe(Stream.runForEach(press), Effect.forkScoped)
+    yield* releases.pipe(
+      Stream.runForEach(() => Effect.forkScoped(release())),
+      Effect.forkScoped
+    )
+    yield* Effect.addFinalizer(() => Effect.sync(() => pressed?.item.removeAttribute(PRESSED)))
+    return Component.noop
+  })
+)
+
 /**
  * One item; its children fill it and move with its parallax.
  *
  * - `label`: the accessible name, announced with the position ("Lake, 3 of 8").
- * - `onPress`: makes the item interactive: state layer, ripple, Enter and Space.
+ * - `onPress`: makes the item interactive: state layer, ripple, the press's
+ *   change of shape, Enter and Space.
  * - `aspectRatio`: width over height, for the `multiAspect` layout.
+ * - `disabled`: shows the item at 38% and takes it out of focus, presses and
+ *   activation.
  *
  * @category models
  * @since 0.1.0
@@ -912,6 +1150,7 @@ export interface CarouselItem<M, C> {
   readonly label?: string | undefined
   readonly onPress?: M | undefined
   readonly aspectRatio?: number | undefined
+  readonly disabled?: boolean | undefined
   readonly children: C
 }
 
@@ -949,7 +1188,10 @@ export const Carousel = <M, C extends View.Children<M>>(h: Html.H<M>, options: C
       layout,
       itemCount: options.items.length,
       itemWidth: options.itemWidth,
-      aspectRatios: layout === "multiAspect" ? options.items.map((item) => item.aspectRatio ?? 1) : undefined
+      aspectRatios: layout === "multiAspect" ? options.items.map((item) => item.aspectRatio ?? 1) : undefined,
+      disabled: options.items.some((item) => item.disabled === true)
+        ? options.items.map((item) => item.disabled === true)
+        : undefined
     },
     onEmit: { Activated: ({ index }) => options.items[index]?.onPress },
     view: (carousel) =>
@@ -961,7 +1203,7 @@ export const Carousel = <M, C extends View.Children<M>>(h: Html.H<M>, options: C
         )
         .children(
           carousel.viewport(h.div.class("md-carousel__viewport")).children(
-            carousel.track(h.div.class("md-carousel__track")).children(
+            carousel.track(h.div.class("md-carousel__track").onMount(AnimateCarouselPress())).children(
               options.items.map((_, index) =>
                 carousel.snap(h.div.key(`snap-${index}`).class("md-carousel__snap"), index)
               ),

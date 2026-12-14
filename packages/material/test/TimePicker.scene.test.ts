@@ -4,7 +4,7 @@ import { Effect, Option } from "effect"
 import { HtmlCommand } from "effect/ui/html"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { NumberField, TimeOfDay } from "effect/ui/kit"
-import { Locator } from "effect/ui/testing"
+import { Locator, Story } from "effect/ui/testing"
 import {
   angleOf,
   completesHour,
@@ -15,6 +15,8 @@ import {
   pointToMinute,
   stepDial,
   TimePicker,
+  TimePickerDialog,
+  TimePickerDialogMessage,
   TimePickerEvents
 } from "../src/components/TimePicker/TimePicker.ts"
 import { ScrollFieldGroup } from "../src/components/ScrollField/ScrollField.ts"
@@ -318,6 +320,20 @@ describe("TimePicker", () => {
         .props((props) => ({ ...props, value: time("10:00") }))
         .expect(dial)
         .toHaveAttribute("aria-valuenow", "10")
+    })
+  )
+})
+
+describe("TimePickerDialog", () => {
+  // https://m3.material.io/components/time-pickers/guidelines: the dial swaps
+  // orientation with the window, as Compose's layoutType() does.
+  it.effect("follows whether the window is landscape", () =>
+    Effect.gen(function* () {
+      const s = yield* Story.make(TimePickerDialog, { open: true, value: time("07:05"), locale: "en-US" })
+      assert.deepStrictEqual(s.subscriptions, ['effect/ui/html/mediaQuery:"(orientation: landscape)"'])
+      assert.isFalse(s.model.landscape)
+      s.send(TimePickerDialogMessage.ChangedWindowOrientation({ landscape: true }))
+      assert.isTrue(s.model.landscape)
     })
   )
 })

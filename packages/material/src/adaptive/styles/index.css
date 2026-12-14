@@ -1,0 +1,8 @@
+/* Material 3 Adaptive for Effect UI: every stylesheet, after the library's own (styles.css). */
+@import "./pane-drag-handle.css";
+@import "../components/NavigationSuiteScaffold/navigation-suite-scaffold.css";
+@import "../components/ListDetailPaneScaffold/list-detail-pane-scaffold.css";
+@import "../components/SupportingPaneScaffold/supporting-pane-scaffold.css";
+@import "../components/FeedLayout/feed-layout.css";
+@import "../components/AdaptiveMenu/adaptive-menu.css";
+@import "../components/AdaptiveDialog/adaptive-dialog.css";

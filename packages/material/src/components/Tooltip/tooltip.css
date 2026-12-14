@@ -40,17 +40,36 @@
     scale var(--md-motion-fast-spatial);
 }
 
-/* ---------- Plain tooltip ---------- */
+/* ---------- Plain tooltip: 40 × 24dp at least, 320 × 56dp at most ---------- */
+/* 56dp holds three 16dp lines of body small inside the 4dp padding: the
+ * text ends in an ellipsis on the third line. */
 .md-plain-tooltip {
+  position: relative;
   box-sizing: border-box;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   width: max-content;
+  min-width: 40px;
   min-height: 24px;
   max-width: 320px;
+  max-height: 56px;
   padding: 4px 8px;
   border-radius: var(--md-sys-shape-corner-extra-small);
   background-color: var(--md-sys-color-inverse-surface);
   color: var(--md-sys-color-inverse-on-surface);
   overflow-wrap: anywhere;
+}
+
+/* The clamp leaves the lines past the third laid out, and the bottom padding
+ * would show the top of the fourth: the container's own surface covers it. */
+.md-plain-tooltip::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background-color: inherit;
 }
 
 /* ---------- Rich tooltip: 312dp at most ---------- */

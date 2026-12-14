@@ -4,7 +4,7 @@
  * `Example` island, which draws a live example above its source.
  */
 import { Option } from "effect"
-import { type Html, Markdown } from "effect/ui/html"
+import { Html, Markdown } from "effect/ui/html"
 import { Card } from "@nmnmcc/material/Card"
 import { Divider } from "@nmnmcc/material/Divider"
 import { className, type TypeRole } from "@nmnmcc/material/Typography"
@@ -61,22 +61,26 @@ const roles: Record<Markdown.HeadingLevel, TypeRole> = {
 export const outline = (document: Markdown.Document) =>
   document.blocks.flatMap((block) => (block._tag === "Heading" && block.level === 2 ? [plainText(block.content)] : []))
 
+/** A document's headings, by anchor, to scroll one into view: the first of each anchor. */
+export const HeadingRef = Html.ref("Doc.heading", "h2")
+
 /** A document, rendered. */
-export const Doc = <M>(html: Html.H<M>, document: Markdown.Document) =>
-  Markdown.view(html, document, {
+export const Doc = <M>(html: Html.H<M>, document: Markdown.Document) => {
+  const seen = new Set<string>()
+  return Markdown.view(html, document, {
     views: {
       Heading: (h, heading, content) => {
         const id = anchor(plainText(heading.content))
-        return h[`h${heading.level}`]
-          .class("doc-heading", className(roles[heading.level]))
-          .attr("id", id)
-          .children(
-            h.a
-              .class("doc-heading__anchor")
-              .attrs({ href: `#${id}`, "aria-hidden": "true", tabindex: "-1" })
-              .children("#"),
-            ...content
-          )
+        const first = !seen.has(id)
+        seen.add(id)
+        const element = h[`h${heading.level}`].class("doc-heading", className(roles[heading.level])).attr("id", id)
+        return (first ? element.ref(HeadingRef.at(id)) : element).children(
+          h.a
+            .class("doc-heading__anchor")
+            .attrs({ href: `#${id}`, "aria-hidden": "true", tabindex: "-1" })
+            .children("#"),
+          ...content
+        )
       },
       Paragraph: (h, _, content) => h.p.class("doc-paragraph", className("bodyLarge")).children(...content),
       List: (h, list, items) =>
@@ -121,3 +125,4 @@ export const Doc = <M>(html: Html.H<M>, document: Markdown.Document) =>
       Kbd: (h, _, content) => h.kbd.class("doc-kbd").children(...content)
     })
   }).class("doc")
+}

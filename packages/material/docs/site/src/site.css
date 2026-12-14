@@ -1,6 +1,7 @@
 /*
- * Documentation site. Parts: .site (rail, drawer, main), .page (header, tabs,
- * body, contents), .doc (Markdown), .doc-code (highlighted code)
+ * Documentation site. Parts: .site (navigation suite around .site-body:
+ * drawer, column of top bar and main), .page (header, tabs, body, contents),
+ * .doc (Markdown), .doc-code (highlighted code)
  * State: aria-current on navigation links
  */
 
@@ -19,38 +20,36 @@ html {
 }
 
 /* ---------- Frame ----------
- * Material's window size classes: compact (< 600px) has a top app bar and a
- * navigation bar; medium (600-1199px) the rail and the top app bar; expanded
- * (>= 1200px) the rail with the section's pages beside it.
+ * NavigationSuiteScaffold switches the navigation at Material's breakpoints
+ * and the document scrolls (data-scroll="page"). Here, in the same ranges:
+ * the top app bar shows below large windows, its search and theme actions only
+ * in compact ones, where there is no rail; from large windows up the section's
+ * pages stand beside the content instead.
  */
-.site {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.site-side {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  height: 100vh;
-  height: 100dvh;
-}
-
-.site-side .md-navigation-rail {
+.site > .md-navigation-suite-scaffold > .md-navigation-suite-scaffold__rail .md-navigation-rail {
   background: var(--md-sys-color-surface-container);
 }
 
+.site-body {
+  display: flex;
+  min-block-size: 100%;
+}
+
 .site-drawer {
+  position: sticky;
+  top: 0;
   display: none;
+  flex-shrink: 0;
+  align-self: flex-start;
   width: 280px;
+  height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   border-inline-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .site-column {
+  flex: 1;
   min-width: 0;
 }
 
@@ -58,10 +57,6 @@ html {
   position: sticky;
   top: 0;
   z-index: 2;
-}
-
-.site-bottom {
-  display: none;
 }
 
 .site-main {
@@ -77,47 +72,51 @@ html {
   width: min(720px, calc(100vw - 112px));
 }
 
-/* Medium windows: the rail already holds search and the theme toggle. */
-@media (min-width: 600px) {
+/* ---------- API tree ---------- */
+/* The drawer's headline, over the tree of the API reference. */
+.site-tree {
+  padding: 12px;
+}
+
+.site-tree__headline {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding-inline: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Below large windows the top app bar stays over the page: a heading scrolled to clears it. */
+@media (width < 1200px) {
+  .doc-heading {
+    scroll-margin-top: 64px;
+  }
+}
+
+@media (width < 600px) {
+  .site-main {
+    padding: 0 0 16px;
+  }
+
+  .site-search {
+    left: 8px;
+    width: calc(100vw - 16px);
+  }
+}
+
+@media (width >= 600px) {
   .site-top .md-top-app-bar__trailing {
     display: none;
   }
 }
 
-@media (min-width: 1200px) {
+@media (width >= 1200px) {
   .site-drawer {
     display: block;
   }
 
   .site-top {
     display: none;
-  }
-}
-
-@media (max-width: 599px) {
-  .site {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .site-side {
-    display: none;
-  }
-
-  .site-main {
-    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
-  }
-
-  .site-bottom {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 3;
-    display: block;
-  }
-
-  .site-search {
-    left: 8px;
-    width: calc(100vw - 16px);
   }
 }
 
@@ -210,6 +209,16 @@ html {
     top: 96px;
     display: block;
     align-self: start;
+  }
+
+  /* Headings that nest are a tree: wide enough for two levels, and scrolling on its own. */
+  .page-body--tree {
+    grid-template-columns: minmax(0, 768px) 280px;
+  }
+
+  .page-contents--tree {
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
   }
 }
 

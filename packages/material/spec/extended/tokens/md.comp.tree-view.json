@@ -1,0 +1,163 @@
+{
+ "name": "Tree view",
+ "tokens": {
+  "md.comp.tree-view.item.container.height": {
+   "value": 48
+  },
+  "md.comp.tree-view.density.step": {
+   "value": 4
+  },
+  "md.comp.tree-view.item.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.tree-view.item.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.tree-view.indent": {
+   "reference": "md.sys.measurement.space300",
+   "value": 24
+  },
+  "md.comp.tree-view.item.label-text.color": {
+   "reference": "md.comp.list.list-item.label-text.color",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.tree-view.item.label-text.type": {
+   "reference": "md.sys.typescale.body-large"
+  },
+  "md.comp.tree-view.item.container.shape": {
+   "reference": "md.comp.list.list-item.container.expressive.shape",
+   "value": 4
+  },
+  "md.comp.tree-view.item.hovered.container.shape": {
+   "reference": "md.comp.list.list-item.hovered.container.expressive.shape",
+   "value": 12
+  },
+  "md.comp.tree-view.item.focused.container.shape": {
+   "reference": "md.comp.list.list-item.focused.container.expressive.shape",
+   "value": 16
+  },
+  "md.comp.tree-view.item.pressed.container.shape": {
+   "reference": "md.comp.list.list-item.pressed.container.expressive.shape",
+   "value": 16
+  },
+  "md.comp.tree-view.item.selected.container.shape": {
+   "reference": "md.comp.list.list-item.selected.container.shape",
+   "value": 16
+  },
+  "md.comp.tree-view.expand-icon.size": {
+   "reference": "md.comp.list.list-item.leading-icon.expressive.size",
+   "value": 20
+  },
+  "md.comp.tree-view.expand-icon.trailing-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.tree-view.expand-icon.color": {
+   "reference": "md.comp.list.list-item.leading-icon.color",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.tree-view.expanded.expand-icon.rotation": {
+   "value": 90
+  },
+  "md.comp.tree-view.checkbox.size": {
+   "value": 18
+  },
+  "md.comp.tree-view.checkbox.space": {
+   "value": 20
+  },
+  "md.comp.tree-view.checkbox.trailing-space": {
+   "reference": "md.sys.measurement.space150",
+   "value": 12
+  },
+  "md.comp.tree-view.leading-icon.size": {
+   "reference": "md.comp.list.list-item.leading-icon.expressive.size",
+   "value": 20
+  },
+  "md.comp.tree-view.leading-icon.color": {
+   "reference": "md.comp.list.list-item.leading-icon.color",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.tree-view.leading-icon.trailing-space": {
+   "reference": "md.comp.list.list-item.between-space",
+   "value": 12
+  },
+  "md.comp.tree-view.trailing-text.leading-space": {
+   "reference": "md.comp.list.list-item.between-space",
+   "value": 12
+  },
+  "md.comp.tree-view.trailing-text.color": {
+   "reference": "md.comp.list.list-item.trailing-supporting-text.color",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.tree-view.trailing-text.type": {
+   "reference": "md.sys.typescale.label-small"
+  },
+  "md.comp.tree-view.selected.container.color": {
+   "reference": "md.comp.list.list-item.selected.container.color",
+   "value": "#e8def8",
+   "dark": "#4a4458"
+  },
+  "md.comp.tree-view.selected.content.color": {
+   "reference": "md.comp.list.list-item.selected.label-text.color",
+   "value": "#4a4458",
+   "dark": "#e8def8"
+  },
+  "md.comp.tree-view.state-layer.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.tree-view.hover.state-layer.opacity": {
+   "reference": "md.sys.state.hover.state-layer-opacity",
+   "value": 0.08
+  },
+  "md.comp.tree-view.focus.state-layer.opacity": {
+   "reference": "md.sys.state.focus.state-layer-opacity",
+   "value": 0.1
+  },
+  "md.comp.tree-view.pressed.state-layer.opacity": {
+   "reference": "md.sys.state.pressed.state-layer-opacity",
+   "value": 0.1
+  },
+  "md.comp.tree-view.focus.indicator.color": {
+   "reference": "md.sys.color.secondary",
+   "value": "#625b71",
+   "dark": "#ccc2dc"
+  },
+  "md.comp.tree-view.focus.indicator.thickness": {
+   "reference": "md.sys.state.focus-indicator.thickness",
+   "value": 3
+  },
+  "md.comp.tree-view.focus.indicator.outline.offset": {
+   "reference": "md.comp.list.focus.indicator.outline.offset",
+   "value": -3
+  },
+  "md.comp.tree-view.disabled.content.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.tree-view.disabled.content.opacity": {
+   "value": 0.38
+  },
+  "md.comp.tree-view.loading.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.tree-view.loading.indicator.size": {
+   "value": 20
+  },
+  "md.comp.tree-view.loading.indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "dark": "#d0bcff"
+  }
+ }
+}

@@ -87,6 +87,30 @@ describe("Dialog", () => {
           HtmlLocator.role("button", { name: "Save" }).pipe(Locator.inside(Locator.className("md-dialog__top-bar")))
         )
         .toExist()
+        // Without buttons for it, the bottom action bar is empty and takes no room.
+        .expect(Locator.className("md-dialog__action-bar"))
+        .toHaveText("")
+    })
+  )
+
+  // https://m3.material.io/components/dialogs/specs: the full-screen dialog's bottom action bar.
+  it.effect("a full-screen dialog puts the actionBar slot in its bottom action bar", () =>
+    Effect.gen(function* () {
+      const s = acknowledgeRipples(
+        yield* HtmlScene.make(
+          Dialog,
+          { open: true, variant: "fullScreen", headline: "New event" },
+          { slots: (h) => ({ actions: h.el("button", "Save"), actionBar: h.el("button", "Discard") }) }
+        ),
+        1
+      )
+      s.expectMount(scroller, TrackScrollEdges())
+        .expect(
+          HtmlLocator.role("button", { name: "Discard" }).pipe(
+            Locator.inside(Locator.className("md-dialog__action-bar"))
+          )
+        )
+        .toExist()
     })
   )
 })

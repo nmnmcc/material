@@ -1,0 +1,13 @@
+/*
+ * Adaptive dialog — https://m3.material.io/components/dialogs/guidelines
+ * Parts: .md-adaptive-dialog
+ * State: none; the dialog carries its own.
+ *
+ * The wrapper only reads the breakpoint before the first paint: it adds no
+ * box, so the dialog sits where the caller placed it.
+ */
+
+/* ---------- Wrapper ---------- */
+.md-adaptive-dialog {
+  display: contents;
+}

@@ -60,7 +60,7 @@ export const components = pages(
 export const extended = pages(ExtendedFrontmatter, import.meta.glob<Module>("../../extended/*.md", { eager: true }))
 
 /** The groups of the Extended index, in order. */
-export const extendedCategories: ReadonlyArray<ExtendedCategory> = ["Charts", "Tables"]
+export const extendedCategories: ReadonlyArray<ExtendedCategory> = ["Charts", "Tables", "Communication", "Navigation"]
 
 /** The groups of the components index, in order. */
 export const categories: ReadonlyArray<Category> = [
@@ -72,12 +72,18 @@ export const categories: ReadonlyArray<Category> = [
   "Navigation"
 ]
 
-/** The generated API reference of each module, by module name. */
-export const api = new Map(
-  Object.entries(import.meta.glob<Module>("../../api/modules/**/*.md", { eager: true }))
-    .filter(([path]) => !path.endsWith("/index.ts.md"))
-    .map(([path, module]) => [nameOf(path), Markdown.decodeDocument(module.default)])
+const apiModules = Object.entries(import.meta.glob<Module>("../../api/modules/**/*.md", { eager: true })).filter(
+  ([path]) => !path.endsWith("/index.ts.md")
 )
+
+/** The generated API reference of each module, by module name. */
+export const api = new Map(apiModules.map(([path, module]) => [nameOf(path), Markdown.decodeDocument(module.default)]))
+
+/** The modules of `@nmnmcc/material/adaptive`, by name. */
+export const adaptiveModules: ReadonlyArray<string> = apiModules
+  .filter(([path]) => path.includes("/modules/adaptive/"))
+  .map(([path]) => nameOf(path))
+  .toSorted()
 
 const exampleId = (path: string) => path.replace(/^.*\/examples\//, "").replace(/\.ts$/, "")
 

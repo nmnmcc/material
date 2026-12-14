@@ -21,7 +21,11 @@ reports when a motion has finished.
 ## Modal sheets
 
 A modal sheet (the default) slides up over a scrim, at most 640dp wide, and
-opens at its content's height. Everything behind it is inert until it closes.
+opens at its content's height, but never above half the window: taller
+content opens at half the window and can be pulled up to its full height,
+where it scrolls. The handle, the arrow keys and a swipe move it between the
+two, `Snapped` reports each move, and the next open starts at half again.
+Everything behind it is inert until it closes.
 `label` names it; there is no visible headline, so put one in the content
 when the purpose is not obvious from the action that opened it. The content
 slot scrolls and has no padding of its own: lists sit edge to edge, and text
@@ -34,8 +38,8 @@ a number up to `1` is a fraction of the window's height, a larger number is
 pixels, and a string is a CSS length such as `"320px"`. A swipe, a press on
 the handle or the arrow keys on it emit `Snapped`; store the value and pass
 it back as `snapPoint`. `snapLabels` are announced as the sheet changes
-height. Give tall content `[0.5, 1]` so the sheet does not open over the whole
-window.
+height. Pass `snapPoints` when you want to own the heights, such as `[0.5, 1]`
+with labels of your own.
 
 ::Example{id="bottom-sheet/detents"}
 

@@ -2,12 +2,16 @@
  * Carousel — https://m3.material.io/components/carousel/specs
  * Parts: md-carousel (__viewport, __track, __snap, __item, __content,
  *   __caption, __label, __supporting-text)
- * State: data-orientation, data-snap, data-visible; the view writes each
- *   item's position, size and --md-carousel-item-expansion.
+ * State: data-orientation, data-snap, data-visible, data-reduced-motion;
+ *   data-pressed on a pressed item, aria-disabled on a disabled one; the view writes each item's edges and
+ *   --md-carousel-item-expansion.
  * Hooks: --md-carousel-height (220px by default).
  */
 .md-carousel {
   --_padding-block: 8px;
+  /* What a press widens an item by: the site's touch and cursor videos
+     (https://m3.material.io/components/carousel/accessibility). */
+  --_press-delta: 10px;
 
   position: relative;
   box-sizing: border-box;
@@ -54,7 +58,11 @@
 .md-carousel__track {
   position: relative;
   height: 100%;
-  /* Until measured, the track keeps to the viewport. */
+}
+
+/* Until measured, the track keeps to the viewport. Once measured it is exactly
+   as long as the view says, which the items' end edges are measured from. */
+.md-carousel:not([data-measured]) .md-carousel__track {
   min-width: 100%;
 }
 
@@ -82,13 +90,72 @@
   --md-ripple-color: var(--md-sys-color-on-surface);
   /* A stacking context, so the content paints under the outline and state layer. */
   isolation: isolate;
-  transition: box-shadow var(--md-motion-default-effects);
+  /* How far a press moves the item's start and end edges outwards. */
+  --_grow-start: 0px;
+  --_grow-end: 0px;
+  margin-inline: calc(-1 * var(--_grow-start)) calc(-1 * var(--_grow-end));
+  transition:
+    margin var(--md-motion-fast-spatial),
+    box-shadow var(--md-motion-default-effects);
 }
 
 @media (hover: hover) {
   .md-carousel__item.md-interactive:hover {
     box-shadow: var(--md-sys-elevation-level1);
   }
+}
+
+/* md.comp.carousel-item.pressed.container.elevation: level 0. */
+.md-carousel__item.md-interactive[data-pressed] {
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+/* ---------- Pressed shape ----------
+ * The pressed item grows by --_press-delta; a visible neighbour on each side
+ * gives up half of it, a single one all of it, so the others stay where they
+ * are. Under reduced motion all items keep one size.
+ */
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible]
+  + .md-carousel__item[data-visible][data-pressed] {
+  --_grow-start: var(--_press-delta);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible][data-pressed]:has(+ .md-carousel__item[data-visible]) {
+  --_grow-end: var(--_press-delta);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible]
+  + .md-carousel__item[data-visible][data-pressed]:has(+ .md-carousel__item[data-visible]) {
+  --_grow-start: calc(var(--_press-delta) / 2);
+  --_grow-end: calc(var(--_press-delta) / 2);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible]:has(+ .md-carousel__item[data-visible][data-pressed]) {
+  --_grow-end: calc(var(--_press-delta) * -1);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible]:has(
+    + .md-carousel__item[data-visible][data-pressed] + .md-carousel__item[data-visible]
+  ) {
+  --_grow-end: calc(var(--_press-delta) / -2);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible][data-pressed]
+  + .md-carousel__item[data-visible] {
+  --_grow-start: calc(var(--_press-delta) * -1);
+}
+
+.md-carousel:not([data-reduced-motion])
+  .md-carousel__item[data-visible]
+  + .md-carousel__item[data-visible][data-pressed]
+  + .md-carousel__item[data-visible] {
+  --_grow-start: calc(var(--_press-delta) / -2);
 }
 
 .md-carousel--outlined .md-carousel__item::after {
@@ -99,6 +166,24 @@
   border: 1px solid var(--md-sys-color-outline);
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* ---------- Disabled ----------
+ * md.comp.carousel-item.disabled: the surface container at 38%
+ * (container.opacity), level 0; the content, the image, at 38% with it; an
+ * outline at 12% (with-outline.disabled.outline.opacity).
+ */
+.md-carousel__item[aria-disabled="true"] {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 38%, transparent);
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+.md-carousel__item[aria-disabled="true"] > .md-carousel__content {
+  opacity: 0.38;
+}
+
+.md-carousel--outlined .md-carousel__item[aria-disabled="true"]::after {
+  border-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
 }
 
 /* Under the state layer, unlike other interactive content: the layer tints the image. */
@@ -136,6 +221,9 @@
   width: 100%;
   height: auto;
   min-width: 0;
+}
+
+.md-carousel[data-orientation="vertical"]:not([data-measured]) .md-carousel__track {
   min-height: 100%;
 }
 
@@ -148,6 +236,11 @@
   top: auto;
   bottom: auto;
   inset-inline: 0;
+}
+
+.md-carousel[data-orientation="vertical"] .md-carousel__item {
+  margin-inline: 0;
+  margin-block: calc(-1 * var(--_grow-start)) calc(-1 * var(--_grow-end));
 }
 
 /* Edge to edge, the viewport would clip an outer focus indicator. */
@@ -204,6 +297,9 @@
 @media (forced-colors: active) {
   .md-carousel__item {
     border: 1px solid CanvasText;
+  }
+  .md-carousel__item[aria-disabled="true"] {
+    border-color: GrayText;
   }
   .md-carousel__caption {
     background-image: none;

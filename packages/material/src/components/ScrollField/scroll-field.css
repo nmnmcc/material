@@ -1,9 +1,11 @@
 /*
  * Scroll field — https://m3.material.io/components/scroll-fields/specs
  * Parts: .md-scroll-field, __box, __list, __item, __sizer, __target, __input,
- * __label, __error; .md-scroll-field-group, __field, __separator, __toggle
+ * __caret, __mirror, __label, __error; .md-scroll-field-group, __field,
+ * __separator, __toggle
  * State: data-size, data-mode, data-selected, data-instant, data-dragging,
- * data-disabled, data-invalid, data-pointer, data-fill, :focus, :focus-visible
+ * data-visible (caret), data-disabled, data-invalid, data-pointer, data-fill,
+ * :focus, :focus-visible
  *
  * Custom sizes: --md-scroll-field-width and --md-scroll-field-height.
  */
@@ -13,6 +15,7 @@
   --_padding: 16px;
   /* Compose's item slot: the line of an unselected value, 52dp. */
   --_pitch: var(--md-sys-typescale-display-medium-line-height);
+  --_caret-color: var(--md-sys-color-primary);
 
   display: inline-flex;
   flex-direction: column;
@@ -95,9 +98,9 @@
   inset: 0;
   display: flex;
   flex-direction: column;
+  /* Scrolls by wheel and trackpad; TrackScrollField snaps it and drags it. */
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
   /* The growing value would otherwise drag the scroll position with it. Where
      unsupported, engines do not anchor scrolls at all. */
   /* stylelint-disable-next-line plugin/use-baseline */
@@ -108,7 +111,8 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: pan-y;
+  /* Vertical drags are the field's own, flung as Compose flings them. */
+  touch-action: pan-x pinch-zoom;
 }
 
 .md-scroll-field__list::-webkit-scrollbar {
@@ -133,7 +137,6 @@
   align-items: center;
   justify-content: center;
   height: var(--_pitch);
-  scroll-snap-align: center;
   white-space: nowrap;
   cursor: pointer;
   color: var(--md-sys-color-outline);
@@ -214,7 +217,8 @@
   outline: none;
   text-align: center;
   color: var(--md-sys-color-on-surface);
-  caret-color: var(--md-sys-color-primary);
+  /* The caret is .md-scroll-field__caret, drawn as the specs show it. */
+  caret-color: transparent;
   font-family: var(--md-sys-typescale-display-large-font);
   font-size: var(--md-sys-typescale-display-large-size);
   font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
@@ -230,8 +234,53 @@
 /* Without it (Safari), the system highlight shows. */
 /* stylelint-disable-next-line plugin/use-baseline */
 .md-scroll-field__input::selection {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background: var(--_selection-background, var(--md-sys-color-primary-container));
+  color: var(--_selection-color, var(--md-sys-color-on-primary-container));
+}
+
+/* ---------- Caret ----------
+ * Over the text field, as wide and as high as its line. The bar is 2dp wide
+ * and 48dp tall, centred on the line, as the anatomy diagram draws it;
+ * PlaceScrollFieldCaret moves it to the selection (--_caret-x) and blinks it
+ * (data-visible). The mirror is the same text laid out the same way, hidden,
+ * to measure where the caret falls.
+ */
+.md-scroll-field__caret {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - var(--md-sys-typescale-display-large-line-height) / 2);
+  height: var(--md-sys-typescale-display-large-line-height);
+  pointer-events: none;
+}
+
+.md-scroll-field__caret::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 24px);
+  left: 0;
+  width: 2px;
+  height: 48px;
+  background: var(--_caret-color);
+  translate: var(--_caret-x, 0) 0;
+  visibility: hidden;
+}
+
+.md-scroll-field__caret[data-visible]::before {
+  visibility: visible;
+}
+
+.md-scroll-field__mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+  text-align: center;
+  font-family: var(--md-sys-typescale-display-large-font);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  line-height: var(--md-sys-typescale-display-large-line-height);
 }
 
 /* ---------- Label and error ----------
@@ -268,10 +317,13 @@
   border-color: var(--md-sys-color-error);
 }
 
+.md-scroll-field[data-invalid] {
+  --_caret-color: var(--md-sys-color-error);
+}
+
 .md-scroll-field[data-invalid] .md-scroll-field__item[data-selected],
 .md-scroll-field[data-invalid] .md-scroll-field__input {
   color: var(--md-sys-color-error);
-  caret-color: var(--md-sys-color-error);
 }
 
 /* ---------- Disabled ---------- */
@@ -382,6 +434,23 @@
 
   .md-scroll-field .md-scroll-field__item,
   .md-scroll-field .md-scroll-field__input {
+    color: CanvasText;
+  }
+
+  /* White on black in the high-contrast diagram: the text's color. Forced
+     colors would give the native caret a color again. */
+  .md-scroll-field .md-scroll-field__caret::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .md-scroll-field .md-scroll-field__input,
+  .md-scroll-field[data-invalid] .md-scroll-field__input {
+    --_selection-background: Highlight;
+    --_selection-color: HighlightText;
+
+    forced-color-adjust: none;
+    caret-color: transparent;
     color: CanvasText;
   }
 

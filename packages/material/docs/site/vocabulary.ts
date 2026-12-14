@@ -32,7 +32,7 @@ export const Category = Schema.Literals([
 export type Category = typeof Category.Type
 
 /** The groups of the Extended index: components Material 3 has no page for. */
-export const ExtendedCategory = Schema.Literals(["Charts", "Tables"])
+export const ExtendedCategory = Schema.Literals(["Charts", "Tables", "Communication", "Navigation"])
 export type ExtendedCategory = typeof ExtendedCategory.Type
 
 const Order = Schema.optionalKey(Schema.FiniteFromString)

@@ -1,5 +1,6 @@
 // Bottom sheets: sizes, colour roles, detents, the handle and swipes.
-// https://m3.material.io/components/bottom-sheets/specs and md.comp.sheet.bottom tokens.
+// https://m3.material.io/components/bottom-sheets/specs and md.comp.sheet.bottom tokens;
+// the cap at half the window from https://m3.material.io/components/bottom-sheets/guidelines (Visibility).
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
 import { Gallery, navigate, type GalleryPage, hex, px, settleMotion } from "./Gallery.ts"
@@ -29,6 +30,9 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
       assert.strictEqual(box.width, 640)
       assert.strictEqual(box.x, (1440 - 640) / 2)
       assert.strictEqual(box.y + box.height, 1000, "on the bottom edge")
+      assert.isAbove(box.y, 500, "no taller than half the window, so at its content's height")
+      const statuses = yield* Effect.promise(() => g.page.locator(`${sheet} [role="status"]`).count())
+      assert.strictEqual(statuses, 0, "no detents")
       const s = yield* g.style(sheet, [
         "background-color",
         "border-top-left-radius",
@@ -104,6 +108,62 @@ layer(Gallery.layer)("BottomSheet conformance", (it) => {
         await settleMotion(g.page)
       })
       assert.strictEqual(yield* log(g), "Snapped to 0.5", "Enter cycles to the next detent")
+    })
+  )
+
+  it.effect("a modal sheet taller than half the window opens at half; it can be pulled to its full height", () =>
+    Effect.gen(function* () {
+      const g = yield* openSheet("bottomTall")
+      const half = yield* g.box(sheet)
+      assert.strictEqual(half.y, 500, "capped at half the window")
+      const status = g.page.locator(`${sheet} [role="status"]`)
+      assert.strictEqual(yield* Effect.promise(() => status.textContent()), "Partially expanded")
+      assert.strictEqual((yield* g.box(`${sheet} .md-bottom-sheet__header`)).height, 48, "resizable header")
+      // A drag up from the header pulls it to its full height: 56dp below the top past 640dp.
+      yield* Effect.promise(async () => {
+        await g.page.mouse.move(half.x + 100, half.y + 18)
+        await g.page.mouse.down()
+        await g.page.mouse.move(half.x + 100, 100, { steps: 12 })
+        await g.page.mouse.up()
+        await settleMotion(g.page)
+      })
+      const full = yield* g.box(sheet)
+      assert.strictEqual(full.y, 56)
+      assert.strictEqual(full.y + full.height, 1000, "on the bottom edge")
+      assert.strictEqual(yield* log(g), "Snapped to 1")
+      assert.strictEqual(yield* Effect.promise(() => status.textContent()), "Expanded")
+      // Expanded, the content scrolls inside the sheet.
+      const scrolls = yield* Effect.promise(() =>
+        g.page
+          .locator(`${sheet} .md-bottom-sheet__content`)
+          .evaluate((node) => node.scrollHeight > node.clientHeight && getComputedStyle(node).overflowY === "auto")
+      )
+      assert.isTrue(scrolls)
+      // Closed and opened again, it starts at half.
+      yield* Effect.promise(async () => {
+        await g.page.keyboard.press("Escape")
+        await g.page.locator(".md-bottom-sheet").waitFor({ state: "detached" })
+        await g.page.locator(`[data-demo="open-bottomTall"]`).click()
+        await g.page.locator(`${sheet}:not([data-starting-style])`).first().waitFor()
+        await settleMotion(g.page)
+      })
+      assert.strictEqual((yield* g.box(sheet)).y, 500)
+    })
+  )
+
+  it.effect("the cap follows the window: a resize below half the content's height caps it again", () =>
+    Effect.gen(function* () {
+      const g = yield* openSheet("bottomModal")
+      const before = yield* g.box(sheet)
+      // A window a little less than twice the sheet's height.
+      const height = 2 * Math.floor(before.height - 20)
+      yield* Effect.promise(async () => {
+        await g.page.setViewportSize({ width: 1440, height })
+        await settleMotion(g.page)
+      })
+      const capped = yield* g.box(sheet)
+      yield* Effect.promise(() => g.page.setViewportSize({ width: 1440, height: 1000 }))
+      assert.strictEqual(capped.y, height / 2)
     })
   )
 

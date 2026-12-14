@@ -12,24 +12,35 @@
  * **Behaviour** The caller owns `value` and stores what `Picked` reports: a
  * tap on a neighbor, a key, a finished swipe or a typed value. The field owns
  * the scroll position, the text being typed and whether Space or Enter opened
- * it. A typed number is picked once nothing longer matches, other text on
- * Enter or blur. A looping list repeats its values and jumps back to the middle copy when
- * it comes to rest. The group's `mode` is the caller's, with `RequestedMode`.
+ * it. A finger, pen or mouse drags the list and flings it on release; a wheel
+ * or trackpad scrolls it. Either way the list then settles as Compose's
+ * `ScrollField` pager does: on with the spline decay at the release speed,
+ * then onto the nearest value on the snap spring, so that a value always ends
+ * centred. A press on a moving list stops it. A typed number is picked once
+ * nothing longer matches, other text on Enter or blur. A looping list repeats
+ * its values and jumps back to the middle copy when it comes to rest. The
+ * text field draws the specs' caret: 2dp wide, 48dp tall and primary (error
+ * when the text matches nothing), at the selection, blinking 500ms on and
+ * 500ms off from each change, as Compose's cursor; hidden while a range is
+ * selected or the window is in the background, and still without motion.
+ * The group's `mode` is the caller's, with `RequestedMode`.
  *
  * **Accessibility** A `listbox` named by `label`, its selected `option` as the
  * active descendant. Up and Down select the value above and below, PageUp and
  * PageDown move five, Home and End go to the ends, typing jumps to a match,
  * and Space or Enter opens the text field. In the text field Enter confirms,
  * Escape restores and Up and Down step. Neighbor targets are at least 48dp,
- * reaching outside the container.
+ * reaching outside the container. The caret is drawn in CanvasText in forced
+ * colors, as the high-contrast diagram draws it.
  *
  * **Deviations** The guidelines text gives the medium size a 144dp minimum
  * width; the token and the measurement diagram give 120dp, used here. The
  * default height is the diagrams' and Compose's 120dp, not the 200dp of the
- * `container.height` token. The caret is the browser's, thinner than drawn.
- * Item pitch and the selection transition follow Compose Material 3; flings
- * are the browser's momentum, not Compose's one value per swipe, as the
- * guidelines ask for quick scrolling.
+ * `container.height` token. The site gives no item pitch and no motion for a
+ * fling or its snap; those follow Compose Material 3. Compose's `ScrollFieldDefaults.flingBehavior` flings one value per
+ * swipe by default; the guidelines ask that values be quick to scroll to, up
+ * to four digits long, so a fling here carries as far as its decay goes, as
+ * that behaviour does with no `maxFlingItems` limit.
  *
  * @example
  * ```ts
@@ -68,6 +79,7 @@ import { Html, HtmlCommand } from "effect/ui/html"
 import { Typeahead } from "effect/ui/kit"
 import { IconButton } from "../IconButton/IconButton.ts"
 import * as Motion from "../../Motion.ts"
+import * as Fling from "./internal/fling.ts"
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -304,21 +316,20 @@ const inputModeOf = (options: ReadonlyArray<string>): "numeric" | "decimal" | "t
       ? "decimal"
       : "numeric"
 
-// Enough repeats that no swipe reaches an end before the list comes to rest.
-const LOOP_ITEMS = 240
+// Items on each side of the middle copy: more than the fastest fling carries
+// (8000dp/s on the spline decay is about 7200dp, 139 values 52dp apart).
+const LOOP_REACH = 160
 
 /**
  * How many times a list is repeated: once unless it loops, otherwise an odd
- * number of at least three.
+ * number of at least three, with room on each side of the middle copy for
+ * the fastest fling.
  *
  * @category utils
  * @since 0.1.0
  */
-export const loopCycles = (count: number, loop: boolean): number => {
-  if (!loop || count < 2) return 1
-  const cycles = Math.max(3, Math.ceil(LOOP_ITEMS / count))
-  return cycles % 2 === 0 ? cycles + 1 : cycles
-}
+export const loopCycles = (count: number, loop: boolean): number =>
+  !loop || count < 2 ? 1 : 2 * Math.ceil(LOOP_REACH / count) + 1
 
 const mod = (n: number, m: number) => ((n % m) + m) % m
 
@@ -402,15 +413,16 @@ export type ScrollFieldReport = typeof ScrollFieldReport.Type
 // Compose's `animateScrollToPage` spring: critically damped, medium stiffness.
 const SCROLL_SPRING: Motion.Spring = { stiffness: 1500, dampingRatio: 1 }
 const SCROLL_SECONDS = Motion.settlingTime(SCROLL_SPRING)
-const DRAG_THRESHOLD = 4
-// How far a flicked mouse drag carries on, in seconds of its speed.
-const FLING_SECONDS = 0.2
-const SETTLE_MS = 150
+// Compose's `ScrollProgressTimeout`: a wheel or trackpad has stopped once
+// 50ms pass without a scroll.
+const WHEEL_STOPPED_MS = 50
 
 /**
  * Keeps a list of equal-height items at the position the field asks for,
- * reports the item in the middle, and lets a mouse drag it. Touch, wheel and
- * trackpad scrolling and snapping are the browser's.
+ * reports the item in the middle, and moves it as Compose's `ScrollField`
+ * does: a finger, pen or mouse drags it and flings it on release, and a
+ * wheel or trackpad scrolls it; either way it then settles on a value with
+ * Compose's pager fling (spline decay, then the snap spring).
  *
  * @category mounts
  * @since 0.1.0
@@ -423,72 +435,111 @@ export const TrackScrollField = Mount.makeStream(
       Effect.fnUntraced(function* (queue) {
         const view = node.ownerDocument.defaultView
         if (view === null) return
-        const hasScrollEnd = "onscrollend" in (node as object)
         let request = args.request
         let goal = args.target
         let reported = args.target
         // Whether the movement under way is our own.
         let programmatic = false
         let frame = 0
-        let timer = 0
         let thaw = 0
-        let touching = false
+        let quiet = 0
+        // The scroll position last set here, to tell a wheel's scroll from ours.
+        let own = Number.NaN
+        let wheel: Array<Fling.Sample> = []
         let dragged = false
-        let drag: { id: number; y: number; top: number; moves: Array<readonly [number, number]> } | undefined
+        let drag:
+          | {
+              readonly id: number
+              readonly downX: number
+              readonly downY: number
+              originY: number
+              top: number
+              active: boolean
+              readonly slop: number
+              readonly samples: Array<Fling.Sample>
+            }
+          | undefined
 
-        const items = () => node.querySelector<HTMLElement>("[role='option']")
-        const pitch = () => items()?.offsetHeight ?? 52
+        const disabled = () => node.getAttribute("aria-disabled") === "true"
+        const pitch = () => node.querySelector<HTMLElement>("[role='option']")?.offsetHeight ?? 52
         const index = () => Math.round(node.scrollTop / pitch())
+        const reduced = () => view.matchMedia("(prefers-reduced-motion: reduce)").matches
         const report = (settled: boolean, position: number) =>
           Queue.offerUnsafe(queue, { settled, position, user: !programmatic })
 
+        const moving = () => frame !== 0 || quiet !== 0
         const settle = () => {
-          if (frame !== 0 || drag !== undefined || touching || node.clientHeight === 0) return
+          if (moving() || drag?.active === true || node.clientHeight === 0) return
           goal = index()
           report(true, goal)
           programmatic = false
         }
 
+        // Moves the list and reports the item now in the middle.
+        const setTop = (top: number) => {
+          node.scrollTop = top
+          own = node.scrollTop
+          const at = index()
+          if (at !== reported && node.clientHeight > 0) {
+            reported = at
+            report(false, at)
+          }
+        }
+
         const stop = () => {
           if (frame !== 0) view.cancelAnimationFrame(frame)
           frame = 0
-          node.style.removeProperty("scroll-snap-type")
         }
 
-        const jump = (top: number) => {
-          if (Math.abs(node.scrollTop - top) < 0.5) return
-          node.scrollTop = top
-        }
-
-        const animate = (to: number, instant: boolean, own: boolean) => {
+        // Runs `at`, seconds to scroll position, every frame for `duration` seconds.
+        const run = (at: (t: number) => number, duration: number) => {
           stop()
-          goal = to
-          const top = to * pitch()
-          if (Math.abs(node.scrollTop - top) < 0.5) {
-            node.scrollTop = top
-            return settle()
-          }
-          programmatic = own
-          if (instant || node.clientHeight === 0 || view.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return jump(top)
-          }
-          const from = node.scrollTop
           let start: number | undefined
-          node.style.setProperty("scroll-snap-type", "none")
           const tick = (now: number) => {
             start ??= now
             const t = (now - start) / 1000
-            if (t >= SCROLL_SECONDS) {
-              node.scrollTop = top
-              stop()
-              settle()
-              programmatic = own
-              return
+            if (t >= duration) {
+              frame = 0
+              setTop(at(duration))
+              return settle()
             }
-            node.scrollTop = from + (top - from) * Motion.position(SCROLL_SPRING, t)
+            setTop(at(t))
             frame = view.requestAnimationFrame(tick)
           }
           frame = view.requestAnimationFrame(tick)
+        }
+
+        // The field's own movement: a key, a tap or the caller's value.
+        const animate = (to: number, instant: boolean, mine: boolean) => {
+          stop()
+          goal = to
+          programmatic = mine
+          const top = to * pitch()
+          if (instant || Math.abs(node.scrollTop - top) < 0.5 || node.clientHeight === 0 || reduced()) {
+            setTop(top)
+            return settle()
+          }
+          const from = node.scrollTop
+          run((t) => from + (top - from) * Motion.position(SCROLL_SPRING, t), SCROLL_SECONDS)
+        }
+
+        // The user's movement, ended: a fling from here that settles on a value.
+        // Without motion it lands where it would have come to rest.
+        const fling = (velocity: number, travel: Fling.Drag) => {
+          programmatic = false
+          const items = node.querySelectorAll("[role='option']").length
+          const plan = Fling.planFling(
+            { pitch: pitch(), viewport: node.clientHeight, count: items },
+            node.scrollTop,
+            velocity,
+            travel
+          )
+          if (plan.duration === 0 || reduced()) {
+            stop()
+            setTop(plan.end)
+            return settle()
+          }
+          run(plan.at, plan.duration)
         }
 
         // Restyles without transitions while the list jumps between copies.
@@ -500,59 +551,117 @@ export const TrackScrollField = Mount.makeStream(
           })
         }
 
+        // A drag that stops a fling of a loop starts again from the middle
+        // copy, so the next fling has room on both sides.
+        const recentre = () => {
+          const all = node.querySelectorAll("[role='option']").length
+          const count = node.querySelectorAll("[role='option']:not([aria-hidden])").length
+          if (count === 0 || all <= count) return 0
+          const at = index()
+          const shift = Math.floor(all / count / 2) * count + (((at % count) + count) % count) - at
+          if (shift === 0) return 0
+          freeze()
+          setTop(node.scrollTop + shift * pitch())
+          return shift * pitch()
+        }
+
         const takeOver = () => {
           stop()
           programmatic = false
         }
 
-        const onScroll = () => {
-          const at = index()
-          if (at !== reported && node.clientHeight > 0) {
-            reported = at
-            report(false, at)
-          }
-          view.clearTimeout(timer)
-          if (!hasScrollEnd) timer = view.setTimeout(settle, SETTLE_MS)
+        // ---------- Wheel and trackpad ----------
+        // Their deltas scroll the list as the platform maps them, as Compose
+        // takes them from the platform's `ScrollConfig`; once they stop, the
+        // list flings on at the speed they left it.
+        const stopped = () => {
+          quiet = 0
+          const velocity = Fling.velocityOf(wheel)
+          wheel = []
+          if (drag?.active !== true) fling(velocity, Fling.NO_DRAG)
+        }
+        const wait = () => {
+          view.clearTimeout(quiet)
+          quiet = view.setTimeout(stopped, WHEEL_STOPPED_MS)
+        }
+        const onWheel = () => {
+          if (disabled()) return
+          takeOver()
+          wait()
+        }
+        const onScroll = (event: Event) => {
+          if (Math.abs(node.scrollTop - own) < 0.5 || drag?.active === true) return
+          takeOver()
+          setTop(node.scrollTop)
+          wheel.push({ time: event.timeStamp, position: node.scrollTop })
+          wait()
         }
 
+        // ---------- Pointers ----------
+        const begin = (event: PointerEvent) => {
+          if (drag === undefined) return
+          drag.active = true
+          dragged = true
+          drag.top += recentre()
+          node.setPointerCapture(event.pointerId)
+          node.setAttribute("data-dragging", "")
+        }
         const onPointerDown = (event: PointerEvent) => {
           dragged = false
-          if (node.getAttribute("aria-disabled") === "true") return
+          if (disabled() || drag !== undefined || !event.isPrimary) return
+          if (event.pointerType === "mouse" && event.button !== 0) return
+          // A press on a moving list stops it and drags at once, as Compose
+          // scrolls without a slop while a scroll is in progress: never a tap.
+          const interrupted = moving()
+          view.clearTimeout(quiet)
+          quiet = 0
+          wheel = []
           takeOver()
-          if (event.pointerType !== "mouse" || event.button !== 0) return
-          drag = { id: event.pointerId, y: event.clientY, top: node.scrollTop, moves: [] }
+          drag = {
+            id: event.pointerId,
+            downX: event.clientX,
+            downY: event.clientY,
+            originY: event.clientY,
+            top: node.scrollTop,
+            active: false,
+            slop: event.pointerType === "mouse" ? Fling.MOUSE_SLOP : Fling.TOUCH_SLOP,
+            samples: [{ time: event.timeStamp, position: -event.clientY }]
+          }
+          if (interrupted) begin(event)
         }
         const onPointerMove = (event: PointerEvent) => {
           if (drag === undefined || drag.id !== event.pointerId) return
-          if ((event.buttons & 1) === 0) return onPointerUp(event)
-          const dy = event.clientY - drag.y
-          if (!dragged) {
-            if (Math.abs(dy) < DRAG_THRESHOLD) return
-            dragged = true
-            node.setPointerCapture(event.pointerId)
-            node.setAttribute("data-dragging", "")
-            node.style.setProperty("scroll-snap-type", "none")
+          if (event.pointerType === "mouse" && (event.buttons & 1) === 0) return end(event, true)
+          const coalesced = event.getCoalescedEvents?.() ?? []
+          for (const move of coalesced.length > 0 ? coalesced : [event]) {
+            drag.samples.push({ time: move.timeStamp, position: -move.clientY })
           }
-          node.scrollTop = drag.top - dy
-          drag.moves.push([event.timeStamp, node.scrollTop])
-          while (drag.moves.length > 1 && event.timeStamp - drag.moves[0]![0] > 100) drag.moves.shift()
+          const dy = event.clientY - drag.originY
+          if (!drag.active) {
+            if (Math.abs(dy) < drag.slop) return
+            begin(event)
+            // What moved past the slop moves the list, as Compose's overSlop.
+            drag.originY += Math.sign(dy) * drag.slop
+          }
+          setTop(drag.top - (event.clientY - drag.originY))
         }
-        const onPointerUp = (event: PointerEvent) => {
+        const end = (event: PointerEvent, cancelled: boolean) => {
           if (drag === undefined || drag.id !== event.pointerId) return
-          const moves = drag.moves
+          const ended = drag
           drag = undefined
           node.removeAttribute("data-dragging")
-          if (!dragged) return
-          const first = moves[0]
-          const last = moves.at(-1)
-          const speed =
-            first === undefined || last === undefined || event.timeStamp - last[0] > 80 || last[0] === first[0]
-              ? 0
-              : ((last[1] - first[1]) / (last[0] - first[0])) * 1000
-          const count = node.querySelectorAll("[role='option']").length
-          const to = Math.round((node.scrollTop + speed * FLING_SECONDS) / pitch())
-          animate(Math.min(Math.max(to, 0), count - 1), false, false)
+          if (!ended.active) return
+          // Compose's tracker leaves the release out, and forgets the
+          // movement once 40ms passed since the last.
+          const last = ended.samples.at(-1)?.time ?? event.timeStamp
+          const velocity = cancelled || event.timeStamp - last > 40 ? 0 : Fling.velocityOf(ended.samples)
+          fling(velocity, {
+            x: event.clientX - ended.downX,
+            y: event.clientY - ended.downY
+          })
         }
+        const onPointerUp = (event: PointerEvent) => end(event, false)
+        const onPointerCancel = (event: PointerEvent) => end(event, true)
         // A drag ends in a click on whatever is under the pointer.
         const onClick = (event: MouseEvent) => {
           if (dragged) event.stopPropagation()
@@ -561,18 +670,9 @@ export const TrackScrollField = Mount.makeStream(
         // WebKit scrolls a list after a mouse dragged past its edge, against the
         // drag. Refusing the press stops that, and the focus it would give.
         const onMouseDown = (event: MouseEvent) => {
-          if (node.getAttribute("aria-disabled") === "true") return
+          if (disabled()) return
           event.preventDefault()
           node.focus({ preventScroll: true })
-        }
-        const onTouchStart = () => {
-          touching = true
-          takeOver()
-        }
-        const onTouchEnd = () => {
-          touching = false
-          view.clearTimeout(timer)
-          timer = view.setTimeout(settle, SETTLE_MS)
         }
 
         // Aborted as the mount's scope closes, which removes every listener below.
@@ -580,34 +680,37 @@ export const TrackScrollField = Mount.makeStream(
         yield* Effect.acquireRelease(
           Effect.sync(() => {
             node.addEventListener("scroll", onScroll, { passive: true, signal })
-            node.addEventListener("scrollend", settle, { passive: true, signal })
-            node.addEventListener("wheel", takeOver, { passive: true, signal })
+            node.addEventListener("wheel", onWheel, { passive: true, signal })
             node.addEventListener("pointerdown", onPointerDown, { passive: true, signal })
-            node.addEventListener("pointermove", onPointerMove, { passive: true, signal })
-            node.addEventListener("pointerup", onPointerUp, { passive: true, signal })
-            node.addEventListener("pointercancel", onPointerUp, { passive: true, signal })
+            // On the window: a press that has not become a drag is not captured.
+            view.addEventListener("pointermove", onPointerMove, { passive: true, signal })
+            view.addEventListener("pointerup", onPointerUp, { passive: true, signal })
+            view.addEventListener("pointercancel", onPointerCancel, { passive: true, signal })
             node.addEventListener("click", onClick, { capture: true, signal })
             node.addEventListener("mousedown", onMouseDown, { signal })
-            node.addEventListener("touchstart", onTouchStart, { passive: true, signal })
-            node.addEventListener("touchend", onTouchEnd, { passive: true, signal })
-            node.addEventListener("touchcancel", onTouchEnd, { passive: true, signal })
             // A list shown again after `display: none` starts from the top.
             const observer = new view.ResizeObserver(() => {
-              if (frame !== 0 || drag !== undefined || node.clientHeight === 0) return
-              programmatic = Math.abs(node.scrollTop - goal * pitch()) >= 0.5
-              jump(goal * pitch())
+              if (frame !== 0 || drag?.active === true || node.clientHeight === 0) return
+              if (Math.abs(node.scrollTop - goal * pitch()) < 0.5) return
+              programmatic = true
+              setTop(goal * pitch())
+              settle()
             })
             observer.observe(node)
-            programmatic = goal !== 0
-            jump(goal * pitch())
+            if (goal !== 0) {
+              programmatic = true
+              setTop(goal * pitch())
+              settle()
+            }
             return observer
           }),
           (observer) =>
             Effect.sync(() => {
               observer.disconnect()
               stop()
-              view.clearTimeout(timer)
+              view.clearTimeout(quiet)
               view.cancelAnimationFrame(thaw)
+              node.removeAttribute("data-dragging")
             })
         )
         yield* Stream.runForEach(changes, (next) =>
@@ -617,14 +720,154 @@ export const TrackScrollField = Mount.makeStream(
             if (next.shift !== 0) {
               freeze()
               programmatic = true
-              node.scrollTop += next.shift * pitch()
               reported += next.shift
+              setTop(node.scrollTop + next.shift * pitch())
             }
             animate(next.target, next.instant, true)
           })
         ).pipe(Effect.forkScoped)
       })
     )
+)
+
+// Compose's `CursorAnimationState`: shown for 500ms and hidden for 500ms,
+// starting shown at each change of the text or the selection.
+const BLINK_MS = 500
+// The caret of the specs' anatomy diagram, 2dp wide (`--_caret-width`).
+const CARET_WIDTH = 2
+
+/**
+ * Draws the caret of the text field beside it as the specs show it: a 2dp
+ * primary bar at the selection, blinking as Compose's cursor does, hidden
+ * while a range is selected or the window is in the background. A hidden copy
+ * of the text, laid out as the field lays it out, gives its position.
+ *
+ * @category mounts
+ * @since 0.1.0
+ */
+export const PlaceScrollFieldCaret = Mount.make("PlaceScrollFieldCaret", {}, (node: HTMLElement) =>
+  Effect.gen(function* () {
+    const document = node.ownerDocument
+    const view = document.defaultView
+    const input = node.parentElement?.querySelector<HTMLInputElement>(":scope > .md-scroll-field__input")
+    if (view === null || input === null || input === undefined) return Component.noop
+    const mirror = document.createElement("span")
+    mirror.className = "md-scroll-field__mirror"
+    node.append(mirror)
+    const motion = view.matchMedia("(prefers-reduced-motion: reduce)")
+    let frame = 0
+    let blink = 0
+    // What was last drawn: the text with the caret's offset, and the layout.
+    let content = ""
+    let layout = ""
+
+    const show = (visible: boolean) => node.toggleAttribute("data-visible", visible)
+    // Without motion the caret holds still, as Compose's does when it may
+    // not blink (`LocalCursorBlinkEnabled`).
+    const restart = () => {
+      view.clearTimeout(blink)
+      show(true)
+      if (motion.matches) return
+      const toggle = (visible: boolean) => {
+        blink = view.setTimeout(() => {
+          show(!visible)
+          toggle(!visible)
+        }, BLINK_MS)
+      }
+      toggle(true)
+    }
+    const hide = () => {
+      view.clearTimeout(blink)
+      show(false)
+      content = ""
+    }
+
+    // The caret's left edge at `offset`, from the copy's own left edge. A
+    // collapsed range has the caret's box; where an engine gives it none,
+    // the edge of the character beside it in the line's direction.
+    const caretX = (offset: number): number => {
+      const text = mirror.firstChild
+      const origin = mirror.getBoundingClientRect().left
+      if (!(text instanceof view.Text)) return mirror.clientWidth / 2
+      const length = text.length
+      const range = document.createRange()
+      range.setStart(text, Math.min(offset, length))
+      range.collapse(true)
+      const caret = range.getClientRects()[0]
+      if (caret !== undefined) return caret.left - origin
+      const rtl = view.getComputedStyle(mirror).direction === "rtl"
+      if (offset < length) {
+        range.setEnd(text, offset + 1)
+        const box = range.getBoundingClientRect()
+        return (rtl ? box.right : box.left) - origin
+      }
+      range.setStart(text, Math.max(0, offset - 1))
+      range.setEnd(text, offset)
+      const box = range.getBoundingClientRect()
+      return (rtl ? box.left : box.right) - origin
+    }
+
+    const measure = () => {
+      const start = input.selectionStart
+      const collapsed = start !== null && start === input.selectionEnd
+      if (document.activeElement !== input || !document.hasFocus() || !collapsed) {
+        if (content !== "") hide()
+        return
+      }
+      const nextContent = `${start}\u0000${input.value}`
+      const nextLayout = `${input.scrollLeft} ${input.clientWidth}`
+      if (nextContent === content && nextLayout === layout) return
+      // A zero-width space stands for no text, so the caret sits centred.
+      const shown = input.value === "" ? "​" : input.value
+      if (mirror.textContent !== shown) mirror.textContent = shown
+      mirror.scrollLeft = input.scrollLeft
+      const ratio = view.devicePixelRatio || 1
+      const x = Math.min(Math.max(caretX(start), 0), Math.max(0, mirror.clientWidth - CARET_WIDTH))
+      node.style.setProperty("--_caret-x", `${Math.round(x * ratio) / ratio}px`)
+      if (nextContent !== content) restart()
+      content = nextContent
+      layout = nextLayout
+    }
+
+    // Read every frame while the field has focus: no event reports every
+    // change of the selection, an input method's included, in every engine.
+    const tick = () => {
+      measure()
+      frame = view.requestAnimationFrame(tick)
+    }
+    const start = () => {
+      if (frame === 0) frame = view.requestAnimationFrame(tick)
+    }
+    const stop = () => {
+      view.cancelAnimationFrame(frame)
+      frame = 0
+      hide()
+    }
+    const relayout = () => {
+      layout = ""
+    }
+    const motionChanged = () => {
+      if (content !== "") restart()
+    }
+
+    // Aborted as the mount's scope closes, which removes every listener below.
+    const signal = yield* Effect.abortSignal
+    input.addEventListener("focus", start, { signal })
+    input.addEventListener("blur", stop, { signal })
+    motion.addEventListener("change", motionChanged, { signal })
+    document.fonts?.addEventListener("loadingdone", relayout, { signal })
+    if (document.activeElement === input) start()
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        view.cancelAnimationFrame(frame)
+        view.clearTimeout(blink)
+        mirror.remove()
+        node.removeAttribute("data-visible")
+        node.style.removeProperty("--_caret-x")
+      })
+    )
+    return Component.noop
+  })
 )
 
 // ---------------------------------------------------------------------------
@@ -996,6 +1239,13 @@ export const ScrollField = Html.component({
         { preventDefault: true }
       )
 
+    // The specs' caret, drawn over the text field in place of the native one.
+    const caret = h.span
+      .key("caret")
+      .class("md-scroll-field__caret")
+      .attr("aria-hidden", "true")
+      .onMount(PlaceScrollFieldCaret())
+
     return h.div
       .class("md-scroll-field")
       .attrs({
@@ -1009,7 +1259,12 @@ export const ScrollField = Html.component({
       .children(
         h.div
           .class("md-scroll-field__box", "md-focus-ring-within")
-          .children(sizer, list, !editing && !disabled ? [neighbor(-1), neighbor(1)] : null, editing ? input : null),
+          .children(
+            sizer,
+            list,
+            !editing && !disabled ? [neighbor(-1), neighbor(1)] : null,
+            editing ? [input, caret] : null
+          ),
         props.showLabel === true
           ? h.span.key("label").class("md-scroll-field__label").attr("aria-hidden", "true").children(props.label)
           : null,

@@ -56,6 +56,27 @@ layer(Gallery.layer)("Tooltip conformance", (it) => {
     })
   )
 
+  it.effect("a plain tooltip is 40dp wide at least and 56dp tall at most: three lines, then an ellipsis", () =>
+    Effect.gen(function* () {
+      // md.comp.plain-tooltip.min-width, .max-height
+      const g = yield* Gallery
+      yield* g.open("tooltips")
+      const short = yield* g.box(`[data-demo="plain-short"]`)
+      assert.strictEqual(short.width, 40)
+      assert.strictEqual(short.height, 24)
+      const long = yield* g.box(`[data-demo="plain-long"]`)
+      assert.strictEqual(long.width, 320)
+      assert.strictEqual(long.height, 56, "three 16dp lines and 4dp padding")
+      const s = yield* g.style(`[data-demo="plain-long"]`, ["max-height", "-webkit-line-clamp"])
+      assert.strictEqual(px(s["max-height"]), 56)
+      assert.strictEqual(s["-webkit-line-clamp"], "3")
+      const clipped = yield* Effect.promise(() =>
+        g.page.locator(`[data-demo="plain-long"]`).evaluate((node) => node.scrollHeight > node.clientHeight)
+      )
+      assert.isTrue(clipped, "the text runs past the third line")
+    })
+  )
+
   it.effect("a rich tooltip: 312dp, medium corners, surface container, elevation 2", () =>
     Effect.gen(function* () {
       const g = yield* Gallery

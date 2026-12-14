@@ -142,6 +142,30 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
     })
   )
 
+  // The 560dp limits are maximums: in a smaller window the dialog keeps its
+  // 24dp margins, wraps its text and scrolls its body.
+  it.effect("a dialog fits a window narrower or shorter than 560dp, its actions in view", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      const fit = Effect.fnUntraced(function* (which: string, width: number, height: number) {
+        yield* Effect.promise(() => g.page.setViewportSize({ width, height }))
+        yield* openDialog(which)
+        const dialog = yield* g.box(popup)
+        const actions = yield* g.box(`${popup} .md-dialog__actions`)
+        return [dialog.x, dialog.y, dialog.x + dialog.width, dialog.y + dialog.height, actions.y + actions.height].map(
+          Math.round
+        )
+      })
+      const narrow = yield* fit("basic", 400, 800)
+      const short = yield* fit("scrollable", 1440, 480)
+      yield* Effect.promise(() => g.page.setViewportSize({ width: 1440, height: 1000 }))
+      const [left, , right] = narrow
+      assert.deepStrictEqual([left, right], [24, 376], "24dp from each side of a 400dp window")
+      const [, top, , bottom, actionsBottom] = short
+      assert.deepStrictEqual([top, bottom, actionsBottom], [24, 456, 456], "24dp from the top and bottom of 480dp")
+    })
+  )
+
   it.effect("Escape asks to close and focus goes back to the trigger", () =>
     Effect.gen(function* () {
       const g = yield* openDialog("basic")
@@ -244,6 +268,42 @@ layer(Gallery.layer)("Dialog conformance", (it) => {
       })
       const scrolled = yield* g.style(`${popup} .md-dialog__top-bar`, ["background-color"])
       assert.strictEqual(hex(scrolled["background-color"]), "#f3edf7", "surface container once scrolled")
+    })
+  )
+
+  // https://m3.material.io/components/dialogs/specs and md.comp.full-screen-dialog.action-bar.*
+  it.effect("a full-screen dialog's bottom action bar is 56dp across it, raised while content is under it", () =>
+    Effect.gen(function* () {
+      const g = yield* openDialog("fullScreenActionBar")
+      const dialog = yield* g.box(popup)
+      const bar = `${popup} .md-dialog__action-bar`
+      const box = yield* g.box(bar)
+      assert.deepStrictEqual(
+        [box.x, box.width, box.height, box.y + box.height],
+        [dialog.x, dialog.width, 56, dialog.y + dialog.height]
+      )
+      const s = yield* g.style(bar, ["background-color", "box-shadow"])
+      assert.strictEqual(hex(s["background-color"]), "#fef7ff", "surface")
+      assert.notStrictEqual(s["box-shadow"], "none", "level 2 while content is hidden under the bar")
+      // The confirming action last, 24dp from the end; 8dp between the two.
+      const [first, last] = yield* Effect.promise(() =>
+        g.page.locator(`${bar} .md-button`).evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect()
+            return { x: r.x, y: r.y, width: r.width, height: r.height }
+          })
+        )
+      )
+      assert.strictEqual(Math.round(dialog.x + dialog.width - (last!.x + last!.width)), 24)
+      assert.strictEqual(Math.round(last!.x - (first!.x + first!.width)), 8)
+      assert.strictEqual(Math.round(last!.y + last!.height / 2 - box.y), 28, "centred in the bar")
+      yield* Effect.promise(async () => {
+        await g.page.locator(`${popup} .md-dialog__scroller`).evaluate((el) => el.scrollTo(0, el.scrollHeight))
+        await g.page.locator(`${popup} > .md-dialog__body:not([data-overflow-bottom])`).waitFor()
+        await settleMotion(g.page, bar)
+      })
+      const end = yield* g.style(bar, ["box-shadow"])
+      assert.strictEqual(end["box-shadow"], "none", "level 0 once the content ends above it")
     })
   )
 

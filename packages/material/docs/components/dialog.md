@@ -9,7 +9,8 @@ order: 4
 
 # Dialogs
 
-`Dialog` is a component with `content` and `actions` slots. It keeps no state
+`Dialog` is a component with `content` and `actions` slots, and an
+`actionBar` slot for a full-screen dialog's bottom action bar. It keeps no state
 of its own: your model owns `open`. Escape, a press on the scrim, the close
 button and Android's back gesture never close it directly; they emit
 `RequestedClose` with the reason, and you decide whether to set `open` to
@@ -40,8 +41,10 @@ of choices. The list's rows keep their own controls and messages.
 `variant: "fullScreen"` fills the window on compact screens (at most 560dp
 wide on larger ones). It shows a top bar with a close button, the headline
 and the `actions` slot, usually a single confirming text button, over a
-scrolling body that holds the supporting text and the `content`. Use it for a
-task with several fields, such as creating an event.
+scrolling body that holds the supporting text and the `content`. Buttons in
+the `actionBar` slot sit in a 56dp bottom action bar across the dialog, which
+rises to level 2 while content scrolls under it. Use it for a task with
+several fields, such as creating an event.
 
 ::Example{id="dialog/full-screen"}
 

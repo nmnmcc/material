@@ -5,17 +5,18 @@ Exact implementation of [Material Design 3 (Expressive)](https://m3.material.io)
 ## Principles
 
 1. **Single authority.** `https://m3.material.io`, pinned in `packages/material/spec/`, is the only source of truth. Every dimension, color, shape, state, motion, and interaction matches it with no approximations and no third-party kits. When the site is silent, follow material-web or Compose Material 3 and state so.
-2. **Generated artifacts are read-only.** Never hand-edit `packages/material/src/styles/tokens.css`, `src/internal/baseline.ts`, or `docs/api/`. Regenerate with `pnpm m3 generate` or `pnpm --filter @nmnmcc/material docgen`. Keep `specVersion` in `src/index.ts` equal to `spec/version.json`.
-3. **Effect is the language.** State is `Schema` data. Behavior is pure `init` / `update` / `view`. Effects are Commands, Subscriptions, and Mounts (visual effects and measurement only). No DOM access outside Mounts; no throwing; `Effect.fnUntraced` in library code, `Effect.gen` inline.
-4. **Simplest pattern that fits.** Prefer in order:
+2. **No web exceptions.** The web is a full Material platform, never a reduced one. Guidance the site writes for Android, for Compose, or for some devices (height breakpoints, foldable postures, the back gesture, drag handles, keyboard shortcuts, anything "rare") is built for the web with the platform API that does the same thing (media queries, Viewport Segments and Device Posture, History and `CloseWatcher`, Pointer Events), with a fallback down to Tier B. Nothing is left out or simplified because the web usually does it differently, because the browser's default behaves differently, or because it is a lot of work. For now, gaps that only a change to `effect/ui/kit` would close are left exactly as they are. **Deviations** cover only what the site leaves out or contradicts, and they name what is followed instead. When no engine offers the needed API at all, the module states that fact and still does the closest thing exactly. No doc lists what is "not covered". `test/Fidelity.test.ts` checks these rules. Find such a gap anywhere, and fix it or report it; don't work around it.
+3. **Generated artifacts are read-only.** Never hand-edit `packages/material/src/styles/tokens.css`, `src/internal/baseline.ts`, or `docs/api/`. Regenerate with `pnpm m3 generate` or `pnpm --filter @nmnmcc/material docgen`. Keep `specVersion` in `src/index.ts` equal to `spec/version.json`.
+4. **Effect is the language.** State is `Schema` data. Behavior is pure `init` / `update` / `view`. Effects are Commands, Subscriptions, and Mounts (visual effects and measurement only). No DOM access outside Mounts; no throwing; `Effect.fnUntraced` in library code, `Effect.gen` inline.
+5. **Simplest pattern that fits.** Prefer in order:
    1. Stateless view function returning the builder (`(h, options) => builder`).
    2. `Html.component` with slots (component owns markup).
    3. Headless `Html.component` with `parts` wrapping `effect/ui/kit` (caller owns markup).
    4. Internal Model only for state the component truly owns; caller-controlled values are props with `Requested*`/`Toggled*` events.
-5. **Semantics and tokens over ad-hoc code.** Reuse `effect/ui/kit` for ARIA, keyboard handling, and focus (see `node_modules/.pnpm/effect@4.2.1/node_modules/effect/ai-docs/src/90_ui/` and `dist/ui/kit/*.d.ts`). Drive styles from ARIA and `data-*` attributes, not dynamic classes. Use system tokens only—never hard-code colors.
-6. **Progressive fidelity within the floor.** Tier A (last 2 majors) gets full fidelity; Tier B (Chrome/Edge 123, Firefox 128, Safari 17.5; see `.browserslistrc`) must work with graceful degradation. Newer platform features require fallbacks.
-7. **Comments explain what code cannot.** Purpose, contract, anatomy, and _why_—no history, no restating code.
-8. **Proof over claims.** Behavior, geometry, appearance, and motion are verified automatically and visually. Fix findings; never disable lint rules.
+6. **Semantics and tokens over ad-hoc code.** Reuse `effect/ui/kit` for ARIA, keyboard handling, and focus (see `node_modules/.pnpm/effect@4.2.1/node_modules/effect/ai-docs/src/90_ui/` and `dist/ui/kit/*.d.ts`). Drive styles from ARIA and `data-*` attributes, not dynamic classes. Use system tokens only—never hard-code colors.
+7. **Progressive fidelity within the floor.** Tier A (last 2 majors) gets full fidelity; Tier B (Chrome/Edge 123, Firefox 128, Safari 17.5; see `.browserslistrc`) must work with graceful degradation: only a visual flourish may degrade, never a spec behaviour. Newer platform features require fallbacks that keep the behaviour.
+8. **Comments explain what code cannot.** Purpose, contract, anatomy, and _why_—no history, no restating code.
+9. **Proof over claims.** Behavior, geometry, appearance, and motion are verified automatically and visually. Fix findings; never disable lint rules.
 
 ## Setup & Commands
 

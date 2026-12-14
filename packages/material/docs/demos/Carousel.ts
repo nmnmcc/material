@@ -1,6 +1,7 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { Button } from "@nmnmcc/material/Button"
 import { Carousel, CarouselCaption, type CarouselLayout } from "@nmnmcc/material/Carousel"
 import { DemoPage, DemoSection } from "./DemoPage.ts"
 
@@ -29,16 +30,17 @@ const photo = (place: (typeof places)[number], index: number) =>
     }"/><path d="M0 250 Q120 215 240 248 T400 240 V300 H0Z" fill="${place.land[1]}"/></svg>`
   )}`
 
-const CarouselDemoMessage = UiSchema.TaggedEnum({ Opened: { name: Schema.String } })
+const CarouselDemoMessage = UiSchema.TaggedEnum({ Opened: { name: Schema.String }, ClickedShowAll: {} })
 type CarouselDemoMessage = typeof CarouselDemoMessage.Type
 
 const aspectRatios = [16 / 9, 9 / 16, 1, 3 / 4, 4 / 3]
 
-const items = (h: Html.H<CarouselDemoMessage>, count: number, aspect = false) =>
+const items = (h: Html.H<CarouselDemoMessage>, count: number, aspect = false, disabled?: number) =>
   places.slice(0, count).map((place, index) => ({
     key: place.name,
     label: place.name,
     onPress: CarouselDemoMessage.Opened({ name: place.name }),
+    disabled: index === disabled,
     aspectRatio: aspect ? aspectRatios[index % aspectRatios.length] : undefined,
     children: [h.img.attrs({ src: photo(place, index), alt: "" }), CarouselCaption(h, { label: place.name })]
   }))
@@ -49,7 +51,12 @@ const example = (
   h: Html.H<CarouselDemoMessage>,
   demo: string,
   layout: CarouselLayout,
-  options: { readonly width?: string; readonly itemWidth?: number; readonly outlined?: boolean } = {}
+  options: {
+    readonly width?: string
+    readonly itemWidth?: number
+    readonly outlined?: boolean
+    readonly disabled?: number
+  } = {}
 ) =>
   h.div
     .attr("data-demo", demo)
@@ -61,7 +68,7 @@ const example = (
         layout,
         itemWidth: options.itemWidth,
         outlined: options.outlined,
-        items: items(h, 10, layout === "multiAspect")
+        items: items(h, 10, layout === "multiAspect", options.disabled)
       })
     )
 
@@ -71,14 +78,28 @@ export const CarouselDemo = Html.component({
   message: CarouselDemoMessage
 }).make({
   init: () => ({ opened: "" }),
-  update: { Opened: ($, { name }) => $.evolve({ opened: () => name }) },
+  update: {
+    Opened: ($, { name }) => $.evolve({ opened: () => name }),
+    ClickedShowAll: ($) => $.evolve({ opened: () => "all" })
+  },
   view: (h, model) =>
     DemoPage(h, { title: "Carousel" }).children(
       DemoSection(h, {
         title: "Multi-browse",
         id: "carousel-multi-browse",
         children: [
-          example(h, "multi-browse", "multiBrowse"),
+          // https://m3.material.io/components/carousel/accessibility: a Show all
+          // button below the carousel, 4dp away; Down reaches it from an item.
+          h.div
+            .style({ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" })
+            .children(
+              example(h, "multi-browse", "multiBrowse"),
+              h.div
+                .attr("data-demo", "show-all")
+                .children(
+                  Button(h, { label: "Show all", color: "text", onPress: CarouselDemoMessage.ClickedShowAll() })
+                )
+            ),
           example(h, "multi-browse-wide", "multiBrowse", { width: "800px" }),
           example(h, "multi-browse-outlined", "multiBrowse", { outlined: true })
         ]
@@ -112,6 +133,15 @@ export const CarouselDemo = Html.component({
                 items: items(h, 6)
               })
             )
+        ]
+      }),
+      DemoSection(h, {
+        title: "Disabled item",
+        id: "carousel-disabled",
+        children: [
+          // The second item is disabled: 38%, skipped by Tab and the arrows.
+          example(h, "disabled", "multiBrowse", { disabled: 1 }),
+          example(h, "disabled-outlined", "multiBrowse", { outlined: true, disabled: 1 })
         ]
       }),
       DemoSection(h, {

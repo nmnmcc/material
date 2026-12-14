@@ -88,6 +88,22 @@ layer(TestHost.layer(), { buildPerTest: true })("DatePicker in a host", (it) => 
     })
   )
 
+  // https://m3.material.io/components/date-pickers/accessibility: Shift + Y moves to the year list.
+  it.effect("Shift+Y opens the modal picker's year list on the shown year", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, { show: "modal" })
+      const picker = Locator.className("md-date-picker")
+      const thursday = dayButton("Thursday, August 21, 2025")
+      // A Y without Shift is no shortcut.
+      yield* play.keydown(thursday, "y")
+      yield* play.expectIgnored()
+      yield* play.expect(picker).toHaveAttribute("data-view", "day")
+      yield* play.keydown(thursday, "Y", { shift: true })
+      yield* play.expect(picker).toHaveAttribute("data-view", "year")
+      yield* play.expect(HtmlLocator.role("button", { name: "2025" })).toBeFocused()
+    })
+  )
+
   it.effect("the docked picker opens from its button and picks the day on OK", () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, { show: "docked" })
@@ -97,6 +113,21 @@ layer(TestHost.layer(), { buildPerTest: true })("DatePicker in a host", (it) => 
       yield* play.expect(Locator.text("date 2025-08-21 docked none range none..none")).toExist()
       yield* play.click(HtmlLocator.role("button", { name: "OK" }))
       yield* play.expect(Locator.text("date 2025-08-21 docked 2025-08-20 range none..none")).toExist()
+    })
+  )
+
+  // https://m3.material.io/components/date-pickers/accessibility: Shift + M and Shift + Y from the grid.
+  it.effect("Shift+M and Shift+Y on a docked day open the month and year lists", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(Demo, { show: "docked" })
+      const picker = Locator.className("md-docked-date-picker__popup")
+      yield* play.click(HtmlLocator.role("button", { name: "Open calendar" }))
+      yield* play.keydown(dayButton("Sunday, August 17, 2025"), "M", { shift: true })
+      yield* play.expect(HtmlLocator.role("option", { name: "August" })).toBeFocused()
+      yield* play.expect(picker).toExist()
+      yield* play.click(HtmlLocator.role("option", { name: "August" }))
+      yield* play.keydown(dayButton("Sunday, August 17, 2025"), "Y", { shift: true })
+      yield* play.expect(HtmlLocator.role("option", { name: "2025" })).toBeFocused()
     })
   )
 

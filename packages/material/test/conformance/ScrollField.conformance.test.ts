@@ -1,5 +1,9 @@
-// Scroll field sizes, type, colors, states, targets and scrolling against
-// https://m3.material.io/components/scroll-fields/specs and md.comp.scroll-field.
+// Scroll field sizes, type, colors, states, targets, scrolling, flings and the
+// caret against https://m3.material.io/components/scroll-fields/specs (the
+// anatomy diagram's cursor: 2dp, 48dp, primary; white in high contrast),
+// https://m3.material.io/components/scroll-fields/guidelines (values quick to
+// scroll to) and md.comp.scroll-field. Fling and blink timing follow Compose
+// Material 3's ScrollField and cursor.
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
 import { Gallery, hex, px } from "./Gallery.ts"
@@ -38,6 +42,70 @@ const settledOn = (g: Gallery["Service"], id: string, text: string) =>
       return Math.abs(a.y + a.height / 2 - (b.y + b.height / 2)) < 1
     },
     [field(id), text] as const
+  )
+
+/**
+ * The caret bar of `id`'s field: its size, color and left edge, where the
+ * value's end falls in the field's own type (a probe laid out like the
+ * input), and the vertical centres of the bar and the container.
+ */
+const caretOf = (g: Gallery["Service"], id: string) =>
+  Effect.promise(() =>
+    g.page.locator(field(id)).evaluate((root) => {
+      const caret = root.querySelector(".md-scroll-field__caret")!
+      const input = root.querySelector("input")!
+      const bar = getComputedStyle(caret, "::before")
+      const at = caret.getBoundingClientRect()
+      const style = getComputedStyle(input)
+      const probe = document.createElement("span")
+      Object.assign(probe.style, {
+        position: "absolute",
+        whiteSpace: "pre",
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        letterSpacing: style.letterSpacing
+      })
+      probe.dir = style.direction
+      probe.textContent = input.value
+      root.append(probe)
+      const text = probe.getBoundingClientRect().width
+      probe.remove()
+      const line = input.getBoundingClientRect()
+      const container = root.querySelector(".md-scroll-field__box")!.getBoundingClientRect()
+      const top = at.top + Number.parseFloat(bar.top)
+      return {
+        visible: caret.hasAttribute("data-visible"),
+        width: Number.parseFloat(bar.width),
+        height: Number.parseFloat(bar.height),
+        color: bar.backgroundColor,
+        left: at.left + Number.parseFloat(bar.left) + Number.parseFloat(bar.translate.split(" ")[0] || "0"),
+        // The value is centred, so it ends half its width from the middle.
+        end: style.direction === "rtl" ? line.left + line.width / 2 - text / 2 : line.left + line.width / 2 + text / 2,
+        centre: top + Number.parseFloat(bar.height) / 2,
+        boxCentre: container.top + container.height / 2,
+        native: style.caretColor
+      }
+    })
+  )
+
+/** The times between the next `count` blinks of `id`'s caret, in ms. */
+const blinks = (g: Gallery["Service"], id: string, count: number) =>
+  Effect.promise(() =>
+    g.page.locator(`${field(id)}__caret`).evaluate(
+      (caret, n) =>
+        new Promise<Array<number>>((resolve) => {
+          const times: Array<number> = []
+          const observer = new MutationObserver(() => {
+            times.push(performance.now())
+            if (times.length <= n) return
+            observer.disconnect()
+            resolve(times.slice(1).map((time, i) => time - times[i]!))
+          })
+          observer.observe(caret, { attributes: true, attributeFilter: ["data-visible"] })
+        }),
+      count
+    )
   )
 
 /** Brings the field on screen and returns its container's centre. */
@@ -158,9 +226,9 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         await g.page.mouse.move(p.x, p.y)
         await g.page.mouse.down()
         await g.page.mouse.move(p.x, p.y + 50, { steps: 5 })
-        await g.page.mouse.move(p.x, p.y + 104, { steps: 5 })
+        await g.page.mouse.move(p.x, p.y + 100, { steps: 5 })
         // Part of the gesture, not a wait for the page: held still past the
-        // 80ms in which a release still flings.
+        // 40ms after which Compose's velocity tracker counts no movement.
         await g.page.waitForTimeout(150)
         await g.page.mouse.up()
       })
@@ -261,10 +329,10 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       yield* Effect.promise(() => g.page.locator(input).waitFor())
       // The color and outline fade in on the fast effects spring.
       yield* g.settle(field("finite"))
-      const s = yield* g.style(input, ["font-size", "font-weight", "color", "caret-color", "text-align"])
+      const s = yield* g.style(input, ["font-size", "font-weight", "color", "text-align"])
       assert.deepStrictEqual(
-        [px(s["font-size"]), s["font-weight"], hex(s.color), hex(s["caret-color"]), s["text-align"]],
-        [57, "500", "#6750a4", "#6750a4", "center"]
+        [px(s["font-size"]), s["font-weight"], hex(s.color), s["text-align"]],
+        [57, "500", "#6750a4", "center"]
       )
       const outline = yield* g.style(box("finite"), ["border-top-width", "border-top-color"], "::after")
       assert.deepStrictEqual([px(outline["border-top-width"]), hex(outline["border-top-color"])], [2, "#6750a4"])
@@ -278,6 +346,145 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
       assert.strictEqual(yield* Effect.promise(() => g.page.locator(input).inputValue()), "9")
       yield* Effect.promise(() => g.page.keyboard.press("Enter"))
       yield* settledOn(g, "finite", "09")
+    })
+  )
+
+  it.effect("a fling carries the list on past the drag and settles on a value", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      const p = yield* centreOf(g, "fling")
+      yield* Effect.promise(async () => {
+        await g.page.mouse.move(p.x, p.y)
+        await g.page.mouse.down()
+        // Part of the gesture: 30px every few ms, well over 1000dp/s.
+        for (let i = 1; i <= 6; i++) {
+          await g.page.mouse.move(p.x, p.y - i * 30)
+          await g.page.waitForTimeout(8)
+        }
+        await g.page.mouse.up()
+      })
+      yield* g.until(() => document.querySelector("[data-demo=log]")!.textContent.startsWith("Last picked: fling"))
+      yield* g.settle()
+      const at = yield* centred(g, "fling")
+      near(at.offset, 0, "centred after the fling")
+      // The 180px drag alone moves three values; the fling carries on further.
+      assert.isAtLeast(Number(at.text), 2006, `flung to ${at.text}`)
+      assert.strictEqual(
+        yield* Effect.promise(() => g.page.locator("[data-demo=log]").textContent()),
+        `Last picked: fling: ${at.text}`
+      )
+    })
+  )
+
+  it.effect("without motion a fling lands at once where it would have come to rest", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "reduce" }))
+      const p = yield* centreOf(g, "fling")
+      yield* Effect.promise(async () => {
+        await g.page.mouse.move(p.x, p.y)
+        await g.page.mouse.down()
+        for (let i = 1; i <= 6; i++) {
+          await g.page.mouse.move(p.x, p.y + i * 30)
+          await g.page.waitForTimeout(8)
+        }
+        await g.page.mouse.up()
+      })
+      yield* g.frames(2)
+      const at = yield* centred(g, "fling")
+      near(at.offset, 0, "at rest")
+      // The 180px drag alone moves three values; the fling carries on further.
+      assert.isAtMost(Number(at.text), 1996, `flung to ${at.text}`)
+      yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
+    })
+  )
+
+  it.effect("the caret is the specs': 2dp wide, 48dp tall, primary, at the end of the value", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      const input = `${field("input")}__input`
+      yield* Effect.promise(() => g.page.locator(input).focus())
+      yield* g.until(
+        (selector) => document.querySelector(selector)!.hasAttribute("data-visible"),
+        `${field("input")}__caret`
+      )
+      const c = yield* caretOf(g, "input")
+      assert.deepStrictEqual([c.width, c.height, hex(c.color)], [2, 48, "#6750a4"])
+      // The native caret is not drawn.
+      assert.strictEqual(hex(c.native), "#00000000")
+      near(c.left, c.end, "after the value", 1)
+      near(c.centre, c.boxCentre, "centred on the line")
+      // Typing moves it and shows it at once.
+      yield* Effect.promise(() => g.page.keyboard.type("1"))
+      yield* g.until((selector) => document.querySelector<HTMLInputElement>(selector)!.value === "1", input)
+      yield* g.frames(2)
+      const typed = yield* caretOf(g, "input")
+      assert.isTrue(typed.visible)
+      near(typed.left, typed.end, "after the typed text", 1)
+      // A selected range shows the selection instead of the caret.
+      yield* Effect.promise(() => g.page.locator(input).evaluate((el: HTMLInputElement) => el.select()))
+      yield* g.until(
+        (selector) => !document.querySelector(selector)!.hasAttribute("data-visible"),
+        `${field("input")}__caret`
+      )
+      yield* Effect.promise(() => g.page.keyboard.press("Escape"))
+    })
+  )
+
+  it.effect("the caret blinks 500ms on and 500ms off, and holds still without motion", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      const input = `${field("input")}__input`
+      yield* Effect.promise(async () => {
+        await g.page.emulateMedia({ reducedMotion: "no-preference" })
+        await g.page.locator(input).focus()
+      })
+      for (const interval of yield* blinks(g, "input", 3)) near(interval, 500, "blink", 100)
+      // Without motion: shown, and no blink for over a second.
+      yield* Effect.promise(async () => {
+        await g.page.locator(input).blur()
+        await g.page.emulateMedia({ reducedMotion: "reduce" })
+        await g.page.locator(input).focus()
+      })
+      yield* g.until(
+        (selector) => document.querySelector(selector)!.hasAttribute("data-visible"),
+        `${field("input")}__caret`
+      )
+      const still = yield* Effect.promise(() =>
+        g.page.locator(`${field("input")}__caret`).evaluate(
+          (caret) =>
+            new Promise<number>((resolve) => {
+              let changes = 0
+              const observer = new MutationObserver(() => changes++)
+              observer.observe(caret, { attributes: true, attributeFilter: ["data-visible"] })
+              // Two blinks' time: the length of what is checked.
+              setTimeout(() => {
+                observer.disconnect()
+                resolve(caret.hasAttribute("data-visible") ? changes : -1)
+              }, 1200)
+            })
+        )
+      )
+      assert.strictEqual(still, 0)
+      yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "no-preference" }))
+    })
+  )
+
+  it.effect("right to left, the caret follows the value's end on its left", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("scroll-fields")
+      yield* Effect.promise(() => g.page.locator(`${field("rtl")}__input`).focus())
+      yield* g.until(
+        (selector) => document.querySelector(selector)!.hasAttribute("data-visible"),
+        `${field("rtl")}__caret`
+      )
+      const c = yield* caretOf(g, "rtl")
+      near(c.left, c.end, "at the end of the value", 1.5)
     })
   )
 
@@ -355,6 +562,13 @@ layer(Gallery.layer)("ScrollField conformance", (it) => {
         const colors = yield* g.style(neighbor("finite"), ["color"])
         const value = yield* g.style(selected("finite"), ["color"])
         assert.strictEqual(colors.color, value.color)
+        // The caret in the text's color, as the high-contrast diagram draws it.
+        yield* Effect.promise(() => g.page.locator(`${field("input")}__input`).focus())
+        const caret = yield* g.style(`${field("input")}__caret`, ["background-color"], "::before")
+        const text = yield* g.style(`${field("input")}__input`, ["color", "caret-color"])
+        assert.strictEqual(caret["background-color"], text.color)
+        // Forced colors would color the native caret again; it stays hidden.
+        assert.strictEqual(hex(text["caret-color"]), "#00000000")
       }
       yield* Effect.promise(() => g.page.emulateMedia({ forcedColors: "none" }))
     })

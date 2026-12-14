@@ -1,0 +1,73 @@
+/*
+ * Pane drag handle — https://m3.material.io/foundations/layout/scaffold
+ * Parts: .md-pane-drag-handle (the spacer and separator; ::after is the handle)
+ * State: :active (pressed), the scaffold's [data-dragging], :focus-visible
+ *
+ * The handle's sizes, colours and shapes are Compose's `DragHandleTokens`
+ * (4×48dp, outline, full corners; pressed and dragged 12×52dp, on-surface,
+ * medium corners), as `VerticalDragHandle` draws them.
+ */
+
+/* ---------- Spacer ----------
+ * The 24dp spacer between the panes holds the handle; its touch target is
+ * 48dp wide, over the panes on either side. */
+.md-pane-drag-handle {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  inline-size: 24px;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+
+.md-pane-drag-handle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -12px;
+}
+
+/* ---------- Handle ---------- */
+.md-pane-drag-handle::after {
+  content: "";
+  inline-size: 4px;
+  block-size: 48px;
+  /* Full corners as half the 4dp width rather than 9999px, so the spring to
+     the pressed medium corners cannot overshoot through a square. */
+  border-radius: 2px;
+  background-color: var(--md-sys-color-outline);
+  transition:
+    inline-size var(--md-motion-fast-spatial),
+    block-size var(--md-motion-fast-spatial),
+    border-radius var(--md-motion-fast-spatial),
+    background-color var(--md-motion-fast-effects);
+}
+
+.md-pane-drag-handle:active::after,
+[data-dragging] > .md-pane-drag-handle::after {
+  inline-size: 12px;
+  block-size: 52px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-on-surface);
+}
+
+/* The focus ring is the library's, around the handle. */
+.md-pane-drag-handle:focus-visible::after {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: var(--md-focus-ring-offset, 2px);
+  animation: var(--md-focus-ring-animation);
+}
+
+@media (forced-colors: active) {
+  .md-pane-drag-handle::after {
+    background-color: CanvasText;
+  }
+}

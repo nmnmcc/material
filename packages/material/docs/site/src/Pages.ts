@@ -6,15 +6,35 @@ import type { View } from "effect/ui"
 import type { Html, Markdown } from "effect/ui/html"
 import { Card, CardContent, CardHeadline, CardLink, CardSupportingText } from "@nmnmcc/material/Card"
 import { Tabs } from "@nmnmcc/material/Tabs"
+import { TreeView } from "@nmnmcc/material/extended/TreeView"
 import { className } from "@nmnmcc/material/Typography"
 import { catalog, type DemoId } from "../../demos/catalog.ts"
 import { renderDemo } from "../../demos/registry.ts"
-import { api, categories, components, extended, extendedCategories, guides, home, type Page } from "./content.ts"
+import {
+  adaptiveModules,
+  api,
+  categories,
+  components,
+  extended,
+  extendedCategories,
+  guides,
+  home,
+  type Page
+} from "./content.ts"
 import { highlight } from "./Highlight.ts"
 import { Code } from "./Code.ts"
 import { anchor, Doc, outline, plainText } from "./Markdown.ts"
 import { ComponentTab } from "./routes.ts"
-import { apiHref, componentHref, extendedHref, extendedModules, foundations, guideHref } from "./Shell.ts"
+import {
+  apiHref,
+  componentHref,
+  extendedHref,
+  extendedModules,
+  foundations,
+  guideHref,
+  headingTree,
+  nested
+} from "./Shell.ts"
 
 const isDemo = (id: string): id is DemoId => catalog.some((demo) => demo.id === id)
 
@@ -48,9 +68,42 @@ const Header = <M>(
       ...(options.extra ?? [])
     )
 
-/** A document, with "On this page" beside it on wide windows. */
-const Article = <M>(h: Html.H<M>, document: Markdown.Document) => {
+/**
+ * "On this page": the heading picked, and a pick of one, by its id in
+ * `headingTree`.
+ */
+export interface Contents<M> {
+  readonly heading: string | null
+  readonly onHeading: (id: string) => M
+}
+
+/**
+ * A document, with "On this page" beside it on wide windows: a tree view of
+ * its headings where they nest, a list of them where they don't.
+ */
+const Article = <M>(h: Html.H<M>, document: Markdown.Document, contents: Contents<M>) => {
   const headings = outline(document)
+  const tree = headingTree(document)
+  if (nested(tree))
+    return h.div.class("page-body", "page-body--tree").children(
+      h.div.class("page-content").children(Doc(h, document)),
+      h.nav
+        .class("page-contents", "page-contents--tree")
+        .attr("aria-label", "On this page")
+        .children(
+          h.p.class(className("labelMedium")).children("On this page"),
+          TreeView(h, {
+            key: "contents",
+            label: "Headings",
+            items: tree,
+            initialExpanded: tree.flatMap((item) => (item.children === undefined ? [] : [item.id])),
+            selection: "single",
+            selected: contents.heading === null ? [] : [contents.heading],
+            onSelect: (ids) => contents.onHeading(ids[0] ?? ""),
+            density: -3
+          })
+        )
+    )
   return h.div.class("page-body").children(
     h.div.class("page-content").children(Doc(h, document)),
     headings.length < 2
@@ -104,10 +157,10 @@ const Section = <M>(h: Html.H<M>, title: string, items: ReadonlyArray<CardItem>)
         .class("page-section")
         .children(h.h2.class(className("headlineMedium")).children(title), Cards(h, items))
 
-export const HomePage = <M>(h: Html.H<M>) =>
+export const HomePage = <M>(h: Html.H<M>, contents: Contents<M>) =>
   h.article.class("page").children(
     Header(h, { title: home.meta.title, description: home.meta.description }),
-    Article(h, body(home.document)),
+    Article(h, body(home.document), contents),
     Section(
       h,
       "Guides",
@@ -120,7 +173,7 @@ export const HomePage = <M>(h: Html.H<M>) =>
     )
   )
 
-export const GuidePage = <M>(h: Html.H<M>, slug: string) => {
+export const GuidePage = <M>(h: Html.H<M>, slug: string, contents: Contents<M>) => {
   const page = guides.find((candidate) => candidate.slug === slug)
   return page === undefined
     ? NotFoundPage(h)
@@ -129,7 +182,7 @@ export const GuidePage = <M>(h: Html.H<M>, slug: string) => {
         .class("page")
         .children(
           Header(h, { title: page.meta.title, description: page.meta.description }),
-          Article(h, body(page.document))
+          Article(h, body(page.document), contents)
         )
 }
 
@@ -177,6 +230,7 @@ const ModulePage = <M>(
     readonly styles?: string | undefined
     readonly tab: ComponentTab
     readonly onTab: (tab: ComponentTab) => M
+    readonly contents: Contents<M>
   }
 ) => {
   if (page === undefined) return NotFoundPage(h)
@@ -205,21 +259,26 @@ const ModulePage = <M>(
         onSelect: (value) => options.onTab(ComponentTab.literals.find((tab) => tab === value) ?? "overview")
       }),
       options.tab === "api" && reference !== undefined
-        ? Article(h, reference)
+        ? Article(h, reference, options.contents)
         : options.tab === "demo" && demo !== undefined && isDemo(demo)
           ? h.div.class("page-demo").children(renderDemo(h, demo))
-          : Article(h, body(page.document))
+          : Article(h, body(page.document), options.contents)
     )
 }
 
 export const ComponentPage = <M>(
   h: Html.H<M>,
-  options: { readonly slug: string; readonly tab: ComponentTab; readonly onTab: (tab: ComponentTab) => M }
+  options: {
+    readonly slug: string
+    readonly tab: ComponentTab
+    readonly onTab: (tab: ComponentTab) => M
+    readonly contents: Contents<M>
+  }
 ) =>
   ModulePage(
     h,
     components.find((candidate) => candidate.slug === options.slug),
-    { from: "@nmnmcc/material/", tab: options.tab, onTab: options.onTab }
+    { from: "@nmnmcc/material/", tab: options.tab, onTab: options.onTab, contents: options.contents }
   )
 
 export const ExtendedPage = <M>(h: Html.H<M>) =>
@@ -247,7 +306,12 @@ export const ExtendedPage = <M>(h: Html.H<M>) =>
 
 export const ExtendedComponentPage = <M>(
   h: Html.H<M>,
-  options: { readonly slug: string; readonly tab: ComponentTab; readonly onTab: (tab: ComponentTab) => M }
+  options: {
+    readonly slug: string
+    readonly tab: ComponentTab
+    readonly onTab: (tab: ComponentTab) => M
+    readonly contents: Contents<M>
+  }
 ) =>
   ModulePage(
     h,
@@ -256,7 +320,8 @@ export const ExtendedComponentPage = <M>(
       from: "@nmnmcc/material/extended/",
       styles: "@nmnmcc/material/extended/styles.css",
       tab: options.tab,
-      onTab: options.onTab
+      onTab: options.onTab,
+      contents: options.contents
     }
   )
 
@@ -301,17 +366,27 @@ export const ApiPage = <M>(h: Html.H<M>) =>
         description: summary(api.get(name)),
         href: apiHref(name)
       }))
+    ),
+    Section(
+      h,
+      "Adaptive",
+      adaptiveModules.map((name) => ({
+        key: name,
+        title: name,
+        description: summary(api.get(name)),
+        href: apiHref(name)
+      }))
     )
   )
 
-export const ApiModulePage = <M>(h: Html.H<M>, module: string) => {
+export const ApiModulePage = <M>(h: Html.H<M>, module: string, contents: Contents<M>) => {
   const document = api.get(module)
   return document === undefined
     ? NotFoundPage(h)
     : h.article
         .key(module)
         .class("page")
-        .children(Header(h, { title: module, description: summary(document) }), Article(h, document))
+        .children(Header(h, { title: module, description: summary(document) }), Article(h, document, contents))
 }
 
 export const NotFoundPage = <M>(h: Html.H<M>) =>

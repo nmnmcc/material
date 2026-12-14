@@ -50,7 +50,12 @@ export const TooltipsDemo = Html.component({
               PlainTooltipSurface(
                 h,
                 "Plain tooltips briefly describe a UI element with no label of its own, and wrap at 320dp"
-              ).attr("data-demo", "plain-multi")
+              ).attr("data-demo", "plain-multi"),
+              PlainTooltipSurface(h, "OK").attr("data-demo", "plain-short"),
+              PlainTooltipSurface(
+                h,
+                "A plain tooltip shows three lines at most: text that runs past the third line, as this sentence does once it wraps at 320dp, ends in an ellipsis where the 56dp container stops"
+              ).attr("data-demo", "plain-long")
             ]
           }),
           DemoSection(h, {

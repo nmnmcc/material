@@ -6,7 +6,8 @@
  * **Anatomy** A container on a scrim: a header (hero icon, headline,
  * supporting text), a body holding the `content` slot, which scrolls between
  * dividers, and the `actions` slot at the end. A full-screen dialog has a top
- * bar (close button, headline, `actions`) over the body.
+ * bar (close button, headline, `actions`) over the body and, when the
+ * `actionBar` slot has buttons, a 56dp bottom action bar across its width.
  *
  * **Behaviour** Built on the kit `Dialog` or `AlertDialog`. The caller owns
  * `open`; Escape, the scrim, the close button and Android's back gesture emit
@@ -18,7 +19,9 @@
  * `autofocus` on the least destructive action.
  *
  * **Deviations** The specs give no motion values; the enter and exit follow
- * material-web. Full-screen has no bottom action bar.
+ * material-web. The specs give the bottom action bar's height and width
+ * alone: its buttons sit at the end, 8dp apart and 24dp from the edges, as
+ * the dialog's other actions and padding do.
  *
  * @example
  * ```ts
@@ -209,8 +212,9 @@ export const TrackScrollEdges = Mount.make("TrackScrollEdges", {}, (node: HTMLEl
 )
 
 /**
- * The dialog, with `content` and `actions` slots; give it a `key` when the
- * parent draws more than one.
+ * The dialog, with `content` and `actions` slots, and `actionBar` for a
+ * full-screen dialog's bottom action bar; give it a `key` when the parent
+ * draws more than one.
  *
  * @category components
  * @since 0.1.0
@@ -221,7 +225,7 @@ export const Dialog = Html.component({
   model: Schema.Null,
   message: DialogMessage,
   events: DialogEvents,
-  slots: ["content", "actions"]
+  slots: ["content", "actions", "actionBar"]
 }).make({
   init: () => null,
   update: {
@@ -278,7 +282,8 @@ export const Dialog = Html.component({
                   headline,
                   h.div.class("md-dialog__top-bar-actions").children(h.slots.actions)
                 ),
-              scrollRegion([supporting, h.slots.content])
+              scrollRegion([supporting, h.slots.content]),
+              h.div.class("md-dialog__action-bar").children(h.slots.actionBar)
             )
           : popup.children(
               h.div

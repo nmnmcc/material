@@ -9,6 +9,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
+  MenuScrollbar,
   MenuSurface
 } from "@nmnmcc/material/Menu"
 import { TextField } from "@nmnmcc/material/TextField"
@@ -26,7 +27,10 @@ const Open = Schema.Struct({
   vibrant: Schema.Boolean,
   baseline: Schema.Boolean,
   context: Schema.Boolean,
-  select: Schema.Boolean
+  select: Schema.Boolean,
+  selection: Schema.Boolean,
+  format: Schema.Boolean,
+  font: Schema.Boolean
 })
 
 type MenuName = keyof typeof Open.Type
@@ -52,6 +56,27 @@ const sortOptions = [
 ]
 
 const fruits = ["Apple", "Banana", "Cherry", "Grape", "Mango"]
+
+const fonts = [
+  "Roboto",
+  "Roboto Flex",
+  "Roboto Mono",
+  "Roboto Serif",
+  "Google Sans",
+  "Google Sans Code",
+  "Noto Sans",
+  "Noto Serif",
+  "Open Sans",
+  "Lato",
+  "Merriweather",
+  "Playfair Display"
+]
+
+const styles = [
+  { value: "bold", label: "Bold", icon: "format_bold" },
+  { value: "italic", label: "Italic", icon: "format_italic" },
+  { value: "underline", label: "Underline", icon: "format_underlined" }
+] as const
 
 // ---------- Static previews ----------
 
@@ -106,6 +131,91 @@ const statesPreview = <M>(h: Html.H<M>, color: MenuColor) =>
       MenuItem(h, { label: "Indented", indent: true, trailingIcon: "arrow_right" })
     )
 
+// Horizontal menus: labelled items, icon-only items, states and sections.
+const horizontalPreview = <M>(h: Html.H<M>, color: MenuColor) =>
+  MenuSurface(h, { color, orientation: "horizontal" })
+    .attr("data-demo", `menu-horizontal-${color}`)
+    .children(
+      MenuItem(h, { label: "Cut" }),
+      MenuItem(h, { label: "Copy" }),
+      MenuItem(h, { label: "Paste" }),
+      MenuItem(h, { label: "Select all" })
+    )
+
+const horizontalIconsPreview = <M>(h: Html.H<M>, color: MenuColor) =>
+  MenuSurface(h, { color, orientation: "horizontal" })
+    .attr("data-demo", `menu-horizontal-${color}-icons`)
+    .children(
+      MenuItem(h, { label: "Bold", leadingIcon: "format_bold", iconOnly: true }).attr("data-checked", ""),
+      MenuItem(h, { label: "Italic", leadingIcon: "format_italic", iconOnly: true }),
+      MenuItem(h, { label: "Underline", leadingIcon: "format_underlined", iconOnly: true }),
+      MenuItem(h, { label: "Insert link", leadingIcon: "link", iconOnly: true })
+    )
+
+const horizontalStatesPreview = <M>(h: Html.H<M>, color: MenuColor) =>
+  MenuSurface(h, { color, orientation: "horizontal" })
+    .attr("data-demo", `menu-horizontal-${color}-states`)
+    .children(
+      MenuItem(h, { label: "Enabled", leadingIcon: "stars" }),
+      MenuItem(h, { label: "Hovered", leadingIcon: "stars" }).attrs({
+        "data-highlighted": "",
+        "data-demo": `horizontal-${color}-hovered`
+      }),
+      MenuItem(h, { label: "Selected", leadingIcon: "check" }).attrs({
+        "data-checked": "",
+        "data-demo": `horizontal-${color}-selected`
+      }),
+      MenuItem(h, { label: "Selected hovered", leadingIcon: "check" }).attrs({
+        "data-checked": "",
+        "data-highlighted": "",
+        "data-demo": `horizontal-${color}-selected-hovered`
+      }),
+      MenuItem(h, { label: "Disabled", leadingIcon: "stars" }).attrs({
+        "data-disabled": "",
+        "aria-disabled": "true",
+        "data-demo": `horizontal-${color}-disabled`
+      })
+    )
+
+const horizontalGroupsPreview = <M>(h: Html.H<M>, iconOnly: boolean) =>
+  MenuSurface(h, { orientation: "horizontal" })
+    .attr("data-demo", iconOnly ? "menu-horizontal-icon-groups" : "menu-horizontal-groups")
+    .children(
+      MenuGroup(h).children(
+        styles.map((style) => MenuItem(h, { label: style.label, leadingIcon: style.icon, iconOnly }))
+      ),
+      MenuGroup(h).children(
+        MenuItem(h, { label: "Insert link", leadingIcon: "link", iconOnly }),
+        MenuItem(h, { label: "Comment", leadingIcon: "add_comment", iconOnly })
+      ),
+      MenuGroup(h).children(MenuItem(h, { label: "More", leadingIcon: "more_horiz", iconOnly }))
+    )
+
+const horizontalDividerPreview = <M>(h: Html.H<M>) =>
+  MenuSurface(h, { orientation: "horizontal" })
+    .attr("data-demo", "menu-horizontal-divider")
+    .children(
+      MenuItem(h, { label: "Cut", leadingIcon: "content_cut" }),
+      MenuItem(h, { label: "Copy", leadingIcon: "content_copy" }),
+      MenuDivider(h).attr("aria-orientation", "vertical"),
+      MenuItem(h, { label: "Share", leadingIcon: "share" })
+    )
+
+// Menus that scroll: a thumb that stays, drawn where the platform's would hide.
+const scrollingPreview = <M>(h: Html.H<M>, color: MenuColor) =>
+  MenuSurface(h, { color })
+    .attr("data-demo", `menu-scrolling-${color}`)
+    .style({ maxHeight: "240px" })
+    .onMount(MenuScrollbar())
+    .children(fonts.map((font) => MenuItem(h, { label: font })))
+
+const horizontalScrollingPreview = <M>(h: Html.H<M>) =>
+  MenuSurface(h, { orientation: "horizontal" })
+    .attr("data-demo", "menu-scrolling-horizontal")
+    .style({ maxWidth: "320px" })
+    .onMount(MenuScrollbar())
+    .children(fonts.slice(0, 6).map((font) => MenuItem(h, { label: font })))
+
 // ---------- Demo-only styles ----------
 
 const contextAreaStyle = {
@@ -127,16 +237,28 @@ export const MenusDemo = Html.component({
     wrap: Schema.Boolean,
     sort: Schema.String,
     fruit: Schema.String,
-    picked: Schema.String
+    picked: Schema.String,
+    styles: Schema.Array(Schema.String)
   }),
   message: MenusDemoMessage
 }).make({
   init: () => ({
-    open: { edit: false, share: false, vibrant: false, baseline: false, context: false, select: false },
+    open: {
+      edit: false,
+      share: false,
+      vibrant: false,
+      baseline: false,
+      context: false,
+      select: false,
+      selection: false,
+      format: false,
+      font: false
+    },
     wrap: true,
     sort: "name",
     fruit: "Apple",
-    picked: "Nothing yet"
+    picked: "Nothing yet",
+    styles: ["bold"]
   }),
   update: {
     RequestedMenu: ($, { menu, open }) =>
@@ -146,6 +268,11 @@ export const MenusDemo = Html.component({
       if (value === "wrap") return $.evolve({ wrap: checked === true, picked })
       if (menu === "vibrant") return $.evolve({ sort: value, picked })
       if (menu === "select") return $.evolve({ fruit: value, picked })
+      if (menu === "format" && value !== "link")
+        return $.evolve({
+          styles: (all) => (checked === true ? [...all, value] : all.filter((style) => style !== value)),
+          picked
+        })
       return $.evolve({ picked })
     }
   },
@@ -419,6 +546,140 @@ export const MenusDemo = Html.component({
                     )
                   )
                 )
+              )
+          })
+        ]
+      }),
+      DemoSection(h, {
+        title: "Horizontal",
+        children: [
+          horizontalPreview(h, "standard"),
+          horizontalPreview(h, "vibrant"),
+          horizontalIconsPreview(h, "standard"),
+          horizontalIconsPreview(h, "vibrant"),
+          horizontalDividerPreview(h)
+        ]
+      }),
+      DemoSection(h, {
+        title: "Horizontal · states and sections",
+        children: [
+          horizontalStatesPreview(h, "standard"),
+          horizontalStatesPreview(h, "vibrant"),
+          horizontalGroupsPreview(h, false),
+          horizontalGroupsPreview(h, true)
+        ]
+      }),
+      DemoSection(h, {
+        title: "Anchored horizontal menus",
+        children: [
+          // Text actions in a row.
+          Menu(h, {
+            key: "selection",
+            props: {
+              open: model.open.selection,
+              orientation: "horizontal",
+              items: [
+                { value: "cut", label: "Cut" },
+                { value: "copy", label: "Copy" },
+                { value: "paste", label: "Paste" },
+                { value: "all", label: "Select all" }
+              ]
+            },
+            onEmit: handlers("selection"),
+            view: (menu) =>
+              h.div.style({ display: "inline-flex" }).children(
+                menu.trigger({
+                  element: Button(h, { label: "Selection", icon: "text_select_start", color: "tonal" }).attr(
+                    "data-demo",
+                    "horizontal-trigger"
+                  )
+                }),
+                menu
+                  .positioner(h.div)
+                  .children(
+                    menu
+                      .popup(h.div.attrs({ "aria-label": "Selection", "data-demo": "horizontal-menu" }))
+                      .children(
+                        menu.item({ element: MenuItem(h, { label: "Cut" }), value: "cut" }),
+                        menu.item({ element: MenuItem(h, { label: "Copy" }), value: "copy" }),
+                        menu.item({ element: MenuItem(h, { label: "Paste" }), value: "paste" }),
+                        menu.item({ element: MenuItem(h, { label: "Select all" }), value: "all" })
+                      )
+                  )
+              )
+          }),
+          // Text styles that toggle, as icon-only checkbox items.
+          Menu(h, {
+            key: "format",
+            props: {
+              open: model.open.format,
+              orientation: "horizontal",
+              color: "vibrant",
+              items: [
+                ...styles.map((style) => ({
+                  value: style.value,
+                  label: style.label,
+                  checked: model.styles.includes(style.value)
+                })),
+                { value: "link", label: "Insert link" }
+              ]
+            },
+            onEmit: handlers("format"),
+            view: (menu) =>
+              h.div.style({ display: "inline-flex" }).children(
+                menu.trigger({
+                  element: Button(h, { label: "Format", icon: "format_paint", color: "outlined" }).attr(
+                    "data-demo",
+                    "format-trigger"
+                  )
+                }),
+                menu.positioner(h.div).children(
+                  menu.popup(h.div.attrs({ "aria-label": "Format", "data-demo": "format-menu" })).children(
+                    styles.map((style) =>
+                      menu.checkboxItem({
+                        element: MenuItem(h, { label: style.label, leadingIcon: style.icon, iconOnly: true }),
+                        value: style.value
+                      })
+                    ),
+                    menu.separator(h.div),
+                    menu.item({
+                      element: MenuItem(h, { label: "Insert link", leadingIcon: "link", iconOnly: true }),
+                      value: "link"
+                    })
+                  )
+                )
+              )
+          })
+        ]
+      }),
+      DemoSection(h, {
+        title: "Scrolling",
+        children: [
+          scrollingPreview(h, "standard"),
+          scrollingPreview(h, "vibrant"),
+          horizontalScrollingPreview(h),
+          // An anchored menu taller than the room it is given.
+          Menu(h, {
+            key: "font",
+            props: { open: model.open.font, items: fonts.map((font) => ({ value: font, label: font })) },
+            onEmit: handlers("font"),
+            view: (menu) =>
+              h.div.style({ display: "inline-flex" }).children(
+                menu.trigger({
+                  element: Button(h, { label: "Font", icon: "font_download", color: "outlined" }).attr(
+                    "data-demo",
+                    "font-trigger"
+                  )
+                }),
+                menu
+                  .positioner(h.div)
+                  .children(
+                    menu
+                      .popup(
+                        h.div.attrs({ "aria-label": "Font", "data-demo": "font-menu" }).style({ maxHeight: "240px" })
+                      )
+                      .children(fonts.map((font) => menu.item({ element: MenuItem(h, { label: font }), value: font })))
+                  )
               )
           })
         ]

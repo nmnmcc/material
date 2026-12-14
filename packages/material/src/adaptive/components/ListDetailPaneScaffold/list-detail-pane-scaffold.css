@@ -1,0 +1,116 @@
+/*
+ * List-detail pane scaffold — https://m3.material.io/foundations/layout/canonical-examples/list-detail
+ * Parts: .md-list-detail-pane-scaffold, __pane, __list, __detail, __extra,
+ *   .md-pane-drag-handle
+ * State: data-panes ("1" | "2" | "3"), data-shown (on a pane),
+ *   data-collapsed ("first" | "second"), data-hinge, data-dragging,
+ *   data-sheet (on the extra pane), --_list-width, --_spacer, --_drag-width
+ *
+ * The component decides which panes show (`listDetailLayout`) and the list's
+ * width: the fixed pane width of the breakpoint, half of a medium window, an
+ * anchor of the drag handle, or the place of a hinge. Margins and the spacer
+ * are the breakpoints page's.
+ */
+
+/* ---------- Row ---------- */
+.md-list-detail-pane-scaffold {
+  --_margin: 24px;
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  gap: var(--_spacer, 24px);
+  block-size: 100%;
+  min-block-size: 0;
+  padding-inline: var(--_margin);
+}
+
+@media (width < 600px) {
+  .md-list-detail-pane-scaffold {
+    --_margin: 16px;
+  }
+}
+
+/* A pane takes focus only when the person goes to it, as a reading position:
+ * it is not a control, so it draws no focus ring. */
+.md-list-detail-pane-scaffold__pane {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  outline: none;
+}
+
+.md-list-detail-pane-scaffold__pane:not([data-shown]) {
+  display: none;
+}
+
+/* ---------- Two and three panes: a fixed list beside a flexible detail ---------- */
+.md-list-detail-pane-scaffold:not([data-panes="1"]) > .md-list-detail-pane-scaffold__list {
+  flex: none;
+  inline-size: var(--_list-width);
+  transition: inline-size var(--md-motion-default-spatial);
+}
+
+/* Beside the extra pane, the list or detail is the flexible one and the
+ * extra pane the fixed one, as Compose gives the spare width to the pane of
+ * highest priority. */
+.md-list-detail-pane-scaffold[data-panes="2"]
+  > .md-list-detail-pane-scaffold__list:has(~ [data-shown].md-list-detail-pane-scaffold__extra) {
+  flex: 1 1 0;
+  inline-size: auto;
+}
+
+.md-list-detail-pane-scaffold[data-panes="2"] > .md-list-detail-pane-scaffold__extra:not([data-sheet]) {
+  flex: none;
+  inline-size: 360px;
+}
+
+@media (width >= 1200px) {
+  .md-list-detail-pane-scaffold[data-panes="2"] > .md-list-detail-pane-scaffold__extra:not([data-sheet]) {
+    inline-size: 412px;
+  }
+}
+
+/* The third pane is a standard side sheet, which keeps its own width and
+ * slides in from the edge. Closed, it stays in the row to slide out, and
+ * gives back the spacer before it. */
+.md-list-detail-pane-scaffold__extra[data-sheet] {
+  flex: none;
+  display: flex;
+  overflow: visible;
+  margin-inline-start: calc(-1 * var(--_spacer, 24px));
+  transition: margin-inline-start var(--md-motion-default-spatial);
+}
+
+.md-list-detail-pane-scaffold__extra[data-sheet][data-shown] {
+  margin-inline-start: 0;
+}
+
+/* ---------- Drag handle ----------
+ * The handle is the spacer: it takes the place of the gap on each side. */
+.md-list-detail-pane-scaffold > .md-pane-drag-handle {
+  inline-size: var(--_spacer, 24px);
+  margin-inline: calc(-1 * var(--_spacer, 24px));
+}
+
+.md-list-detail-pane-scaffold[data-dragging] > .md-list-detail-pane-scaffold__list {
+  inline-size: var(--_drag-width);
+  transition: none;
+}
+
+/* A collapsed pane keeps no width, and the handle moves into the margin, so
+ * the other pane takes the full width as Compose lays it out. */
+.md-list-detail-pane-scaffold[data-collapsed="first"]:not([data-dragging]) > .md-list-detail-pane-scaffold__list {
+  visibility: hidden;
+  inline-size: 0;
+  margin-inline-end: calc(-1 * var(--_spacer, 24px));
+}
+
+.md-list-detail-pane-scaffold[data-collapsed="second"]:not([data-dragging]) > .md-list-detail-pane-scaffold__detail {
+  visibility: hidden;
+  flex: none;
+  inline-size: 0;
+  margin-inline-start: calc(-1 * var(--_spacer, 24px));
+}

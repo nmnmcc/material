@@ -1,5 +1,6 @@
-// Carousel layouts, padding, gaps, item states and keyboard against the carousel
-// specs and md.comp.carousel-item. https://m3.material.io/components/carousel/specs
+// Carousel layouts, padding, gaps, item states, the press and keyboard against the
+// carousel specs and md.comp.carousel-item. https://m3.material.io/components/carousel/specs
+// Keys and the press: https://m3.material.io/components/carousel/accessibility
 import { assert, layer } from "@effect/vitest"
 import { Effect } from "effect"
 import { Gallery, hex, px, settleMotion, until } from "./Gallery.ts"
@@ -251,6 +252,170 @@ layer(Gallery.layer)("Carousel conformance", (it) => {
           .evaluate((el) => [el.getAttribute("role"), el.getAttribute("aria-roledescription")])
       )
       assert.deepStrictEqual(region, ["region", "carousel"])
+    })
+  )
+
+  // "Use the up and down arrow keys to leave the carousel and focus on the next
+  // element on the page, like the Show all button."
+  it.effect("keyboard: Tab moves between items; Up and Down leave a horizontal carousel", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* open(g)
+      const focused = () =>
+        g.page.evaluate(() =>
+          document.activeElement?.textContent?.trim() === "Show all"
+            ? "Show all"
+            : (document.activeElement?.getAttribute("aria-label") ?? null)
+        )
+      const state = yield* Effect.promise(async () => {
+        const first = g.page.locator('[data-demo="multi-browse"] [aria-roledescription="slide"]').first()
+        await first.focus()
+        await g.page.keyboard.press("Tab")
+        const afterTab = await focused()
+        await g.page.keyboard.press("Shift+Tab")
+        const afterShiftTab = await focused()
+        await g.page.keyboard.press("ArrowDown")
+        await settleMotion(g.page)
+        const afterDown = await focused()
+        await g.page.locator('[data-demo="multi-browse-wide"] [aria-roledescription="slide"]').first().focus()
+        await g.page.keyboard.press("ArrowUp")
+        await settleMotion(g.page)
+        const afterUp = await focused()
+        const scroll = await g.page
+          .locator('[data-demo="multi-browse"] .md-carousel__viewport')
+          .evaluate((el) => el.scrollLeft)
+        return { afterTab, afterShiftTab, afterDown, afterUp, scroll }
+      })
+      assert.deepStrictEqual(state, {
+        afterTab: "Canyon, 2 of 10",
+        afterShiftTab: "Lakeside, 1 of 10",
+        afterDown: "Show all",
+        afterUp: "Show all",
+        scroll: 0
+      })
+    })
+  )
+
+  // "Tapping on a carousel item changes the shape slightly": the site's touch
+  // and cursor videos show the pressed item 10dp wider, its neighbours 5dp
+  // narrower each, corners and height unchanged.
+  it.effect("pressed: the item grows 10dp, half from each neighbour, and shrinks back on release", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* open(g)
+      const medium = g.page.locator('[data-demo="multi-browse"] .md-carousel__item').nth(1)
+      const pressed = yield* Effect.promise(async () => {
+        const box = (await medium.boundingBox())!
+        await g.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await g.page.mouse.down()
+        await settleMotion(g.page)
+        return medium.evaluate((el) => ({
+          marked: el.hasAttribute("data-pressed"),
+          radius: getComputedStyle(el).borderTopLeftRadius,
+          shadow: getComputedStyle(el).boxShadow
+        }))
+      })
+      assert.deepStrictEqual(pressed, { marked: true, radius: "28px", shadow: "none" })
+      const during = yield* items(g.page, "multi-browse")
+      assert.deepStrictEqual(widths(during), [183, 132, 49])
+      assert.deepStrictEqual(
+        during.map((item) => item.x),
+        [16, 207, 347]
+      )
+      assert.deepStrictEqual(
+        during.map((item) => item.height),
+        [204, 204, 204]
+      )
+      // The content follows the wider mask, so no surface shows at its sides.
+      const fill = yield* Effect.promise(() =>
+        medium.evaluate((el) => {
+          const content = el.querySelector(".md-carousel__content")!.getBoundingClientRect()
+          const mask = el.getBoundingClientRect()
+          return [
+            Math.round(content.left) <= Math.round(mask.left),
+            Math.round(content.right) >= Math.round(mask.right)
+          ]
+        })
+      )
+      assert.deepStrictEqual(fill, [true, true])
+      yield* Effect.promise(() => g.page.mouse.up())
+      yield* g.until(() => document.querySelector(".md-carousel__item[data-pressed]") === null)
+      yield* g.settle()
+      assert.deepStrictEqual(widths(yield* items(g.page, "multi-browse")), [188, 122, 54])
+      // A spatial spring moves the edges.
+      const transition = yield* g.style('[data-demo="multi-browse"] .md-carousel__item', ["transition-property"])
+      assert.include(transition["transition-property"], "margin")
+    })
+  )
+
+  it.effect("pressed under reduced motion: items keep one size", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* open(g)
+      yield* Effect.promise(() => g.page.emulateMedia({ reducedMotion: "reduce" }))
+      yield* g.until(() =>
+        [...document.querySelectorAll('[aria-roledescription="carousel"]')].every((carousel) =>
+          carousel.hasAttribute("data-reduced-motion")
+        )
+      )
+      yield* g.settle()
+      yield* Effect.promise(async () => {
+        const box = (await g.page.locator('[data-demo="multi-browse"] .md-carousel__item').nth(1).boundingBox())!
+        await g.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await g.page.mouse.down()
+        await settleMotion(g.page)
+      })
+      assert.deepStrictEqual(widths(yield* items(g.page, "multi-browse")), [188, 188, 4])
+      yield* Effect.promise(() => g.page.mouse.up())
+    })
+  )
+
+  // md.comp.carousel-item.disabled.container.opacity 0.38, .container.elevation
+  // level 0, with-outline.disabled.outline.opacity 0.12.
+  it.effect("disabled: container and content at 38%, outline at 12%, skipped and never activated", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* open(g)
+      const item = '[data-demo="disabled"] [aria-label^="Canyon"]'
+      const s = yield* g.style(item, ["background-color", "box-shadow", "cursor", "pointer-events"])
+      // surface #fef7ff at 38%.
+      assert.strictEqual(hex(s["background-color"]), "#fef7ff61")
+      assert.strictEqual(s["box-shadow"], "none")
+      assert.strictEqual(s["pointer-events"], "none")
+      const content = yield* g.style(`${item} > .md-carousel__content`, ["opacity"])
+      assert.strictEqual(content.opacity, "0.38")
+      const outline = yield* g.style(
+        '[data-demo="disabled-outlined"] [aria-label^="Canyon"]',
+        ["border-top-color"],
+        "::after"
+      )
+      // outline #79747e at 12%.
+      assert.strictEqual(hex(outline["border-top-color"]), "#79747e1f")
+      const state = yield* Effect.promise(async () => {
+        const attrs = await g.page
+          .locator(item)
+          .evaluate((el) => [el.getAttribute("aria-disabled"), el.getAttribute("tabindex")])
+        const focused = () => g.page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? null)
+        // A click lands on the item's place but reaches nothing.
+        await g.page.locator(item).click({ force: true })
+        const clickedFocus = await g.page.locator(item).evaluate((el) => document.activeElement === el)
+        const status = await g.page.getByRole("status").textContent()
+        await g.page.locator('[data-demo="disabled"] [aria-roledescription="slide"]').first().focus()
+        await g.page.keyboard.press("Tab")
+        const afterTab = await focused()
+        await g.page.keyboard.press("Shift+Tab")
+        await g.page.keyboard.press("ArrowRight")
+        await settleMotion(g.page)
+        const afterRight = await focused()
+        return { attrs, clickedFocus, afterTab, afterRight, status }
+      })
+      assert.deepStrictEqual(state, {
+        attrs: ["true", null],
+        clickedFocus: false,
+        afterTab: "Glacier, 3 of 10",
+        afterRight: "Glacier, 3 of 10",
+        status: "No item opened"
+      })
     })
   )
 

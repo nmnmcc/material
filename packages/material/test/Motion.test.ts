@@ -200,6 +200,70 @@ const items: Array<Item> = sheets.flatMap((file) =>
     )
 )
 
+// ---------- Corners that spring ----------
+
+// The classes of the element a selector styles: those of its last compound,
+// outside any :is(), :has() or :not().
+const subjectClasses = (selector: string): Array<string> =>
+  splitTop(selector, ",").flatMap((one) => {
+    let depth = 0
+    let flat = ""
+    for (const char of one) {
+      if (char === "(") depth++
+      if (depth === 0) flat += char
+      if (char === ")") depth--
+    }
+    const last =
+      flat
+        .trim()
+        .split(/\s*[\s>+~]\s*/)
+        .at(-1) ?? ""
+    return [...last.matchAll(/\.([\w-]+)/g)].map((match) => match[1]!)
+  })
+
+const RADIUS = /^border(-[a-z]+)*-radius$/
+// A corner given as the 9999px full token or a percentage: a spatial spring
+// from there to a few dp overshoots far below zero and draws a square.
+const UNBOUNDED = /md-sys-shape-corner-full|9999px|\d%|vmax|vmin/
+
+/**
+ * Declarations that give a springing corner an unbounded value. A fully
+ * round corner that changes shape is written as half its element's height,
+ * as Compose's 50% corner resolves, so the spring only overshoots by dp.
+ */
+const unboundedCorners = sheets.flatMap((file) => {
+  const springing = new Set(
+    file
+      .filter(
+        (d) =>
+          d.property === "transition" &&
+          !reduced(d) &&
+          splitTop(d.value, ",").some((item) =>
+            /^(all|border(-[a-z]+)*-radius)\b/.test(whole(privateVariables(file), item))
+          )
+      )
+      .flatMap((d) => subjectClasses(d.selector))
+  )
+  const corners = new Set<string>()
+  for (const d of file)
+    if (RADIUS.test(d.property)) for (const match of d.value.matchAll(/var\((--_[\w-]+)/g)) corners.add(match[1]!)
+  for (let grew = true; grew;) {
+    grew = false
+    for (const d of file)
+      if (corners.has(d.property))
+        for (const match of d.value.matchAll(/var\((--_[\w-]+)/g))
+          if (!corners.has(match[1]!)) grew = corners.add(match[1]!) !== undefined
+  }
+  return file
+    .filter(
+      (d) =>
+        (RADIUS.test(d.property) || corners.has(d.property)) &&
+        UNBOUNDED.test(d.value) &&
+        subjectClasses(d.selector).some((name) => springing.has(name))
+    )
+    .map((d) => `${d.file}:${d.line} ${d.selector} { ${d.property}: ${d.value} }`)
+})
+
 describe("motion", () => {
   it("reads every stylesheet's transitions", () => {
     assert.isAbove(sheets.length, 40)
@@ -220,6 +284,10 @@ describe("motion", () => {
         wrong.push(`${item.where}: ${item.property} is ${role} but rides the ${spring[2]} spring`)
     }
     assert.deepStrictEqual(wrong, [])
+  })
+
+  it("springs no corner from an unbounded full radius", () => {
+    assert.deepStrictEqual(unboundedCorners, [])
   })
 
   it("lists only timings that are still used", () => {

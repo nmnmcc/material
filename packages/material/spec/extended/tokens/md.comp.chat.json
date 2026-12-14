@@ -1,0 +1,258 @@
+{
+ "name": "Chat",
+ "tokens": {
+  "md.comp.chat.conversation.padding": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.bubble.top-space": {
+   "value": 12
+  },
+  "md.comp.chat.bubble.bottom-space": {
+   "value": 12
+  },
+  "md.comp.chat.bubble.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.bubble.trailing-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.bubble.min-height": {
+   "value": 48
+  },
+  "md.comp.chat.bubble.max-width": {
+   "value": 560
+  },
+  "md.comp.chat.bubble.max-width.fraction": {
+   "value": 0.8
+  },
+  "md.comp.chat.bubble.shape": {
+   "reference": "md.sys.shape.corner.large-increased",
+   "value": 20
+  },
+  "md.comp.chat.bubble.joined.shape": {
+   "reference": "md.sys.shape.corner.extra-small",
+   "value": 4
+  },
+  "md.comp.chat.bubble.label-text.type": {
+   "reference": "md.sys.typescale.body-large"
+  },
+  "md.comp.chat.group.between-space": {
+   "reference": "md.comp.list.segmented.gap",
+   "value": 2
+  },
+  "md.comp.chat.group.space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.outgoing.bubble.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "dark": "#d0bcff"
+  },
+  "md.comp.chat.outgoing.label-text.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72"
+  },
+  "md.comp.chat.incoming.bubble.color": {
+   "reference": "md.sys.color.surface-container-high",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  },
+  "md.comp.chat.incoming.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.chat.assistant.outgoing.bubble.color": {
+   "reference": "md.sys.color.surface-container-high",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  },
+  "md.comp.chat.assistant.outgoing.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.chat.assistant.answer.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.chat.avatar.size": {
+   "reference": "md.comp.list.list-item.leading-avatar.size",
+   "value": 40
+  },
+  "md.comp.chat.avatar.trailing-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.chat.avatar.container.color": {
+   "reference": "md.sys.color.primary-container",
+   "value": "#eaddff",
+   "dark": "#4f378b"
+  },
+  "md.comp.chat.avatar.label-text.color": {
+   "reference": "md.sys.color.on-primary-container",
+   "value": "#4f378b",
+   "dark": "#eaddff"
+  },
+  "md.comp.chat.avatar.label-text.type": {
+   "reference": "md.sys.typescale.title-medium"
+  },
+  "md.comp.chat.author.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.chat.author.label-text.type": {
+   "reference": "md.sys.typescale.label-medium"
+  },
+  "md.comp.chat.author.bottom-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.chat.author.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.metadata.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.chat.metadata.label-text.type": {
+   "reference": "md.sys.typescale.label-small"
+  },
+  "md.comp.chat.metadata.top-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.chat.metadata.leading-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.failed.metadata.color": {
+   "reference": "md.sys.color.error",
+   "value": "#b3261e",
+   "dark": "#f2b8b5"
+  },
+  "md.comp.chat.failed.icon.size": {
+   "value": 16
+  },
+  "md.comp.chat.failed.icon.trailing-space": {
+   "reference": "md.sys.measurement.space50",
+   "value": 4
+  },
+  "md.comp.chat.day-divider.label-text.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.chat.day-divider.label-text.type": {
+   "reference": "md.sys.typescale.label-small"
+  },
+  "md.comp.chat.day-divider.color": {
+   "reference": "md.comp.divider.color",
+   "value": "#cac4d0",
+   "dark": "#49454f"
+  },
+  "md.comp.chat.day-divider.thickness": {
+   "reference": "md.comp.divider.thickness",
+   "value": 1
+  },
+  "md.comp.chat.day-divider.space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.typing.bubble.width": {
+   "value": 56
+  },
+  "md.comp.chat.typing.indicator.size": {
+   "value": 24
+  },
+  "md.comp.chat.typing.indicator.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "dark": "#d0bcff"
+  },
+  "md.comp.chat.jump.threshold": {
+   "value": 56
+  },
+  "md.comp.chat.jump.bottom-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.jump.container.color": {
+   "reference": "md.sys.color.secondary-container",
+   "value": "#e8def8",
+   "dark": "#4a4458"
+  },
+  "md.comp.chat.jump.height": {
+   "value": 56
+  },
+  "md.comp.chat.composer.top-space": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.chat.composer.side-space": {
+   "reference": "md.sys.measurement.space200",
+   "value": 16
+  },
+  "md.comp.chat.composer.field.min-height": {
+   "value": 56
+  },
+  "md.comp.chat.composer.field.padding": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.chat.composer.field.shape": {
+   "reference": "md.sys.shape.corner.extra-large",
+   "value": 28
+  },
+  "md.comp.chat.composer.field.color": {
+   "reference": "md.comp.search-bar.container.color",
+   "value": "#ece6f0",
+   "dark": "#2b2930"
+  },
+  "md.comp.chat.composer.text.padding": {
+   "reference": "md.sys.measurement.space100",
+   "value": 8
+  },
+  "md.comp.chat.composer.text.max-lines": {
+   "value": 6
+  },
+  "md.comp.chat.composer.label-text.color": {
+   "reference": "md.sys.color.on-surface",
+   "value": "#1d1b20",
+   "dark": "#e6e0e9"
+  },
+  "md.comp.chat.composer.label-text.type": {
+   "reference": "md.sys.typescale.body-large"
+  },
+  "md.comp.chat.composer.placeholder.color": {
+   "reference": "md.sys.color.on-surface-variant",
+   "value": "#49454f",
+   "dark": "#cac4d0"
+  },
+  "md.comp.chat.composer.send.size": {
+   "value": 40
+  },
+  "md.comp.chat.composer.send.container.color": {
+   "reference": "md.sys.color.primary",
+   "value": "#6750a4",
+   "dark": "#d0bcff"
+  },
+  "md.comp.chat.composer.send.icon.color": {
+   "reference": "md.sys.color.on-primary",
+   "value": "#ffffff",
+   "dark": "#381e72"
+  },
+  "md.comp.chat.enter.offset": {
+   "value": 8
+  }
+ }
+}

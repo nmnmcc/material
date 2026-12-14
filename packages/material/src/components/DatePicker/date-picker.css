@@ -187,7 +187,7 @@
   display: flex;
 }
 
-.md-date-picker__controls > .md-date-picker__icon-button {
+.md-date-picker__controls .md-date-picker__icon-button {
   margin: 4px;
 }
 
@@ -553,7 +553,11 @@
   justify-content: center;
 }
 
+/* The scroll container is also the containing block, so that the grids'
+   visually hidden headers scroll and clip with their months instead of
+   stretching the dialog's viewport. */
 .md-date-range-picker__months {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -743,12 +747,14 @@
 }
 
 .md-date-picker-dialog__viewport {
+  --_margin: 24px;
+
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  padding: 24px;
+  padding: var(--_margin);
   overflow: auto;
 }
 
@@ -773,13 +779,18 @@
     translate var(--md-motion-fast-spatial);
 }
 
-/* The full-screen range picker fills a compact window; in a larger one it
-   shows as a 360 × 696dp dialog with the dialog's corners (M3 guidelines). */
+/* The full-screen range picker fills a compact window; in a medium or
+   expanded one it shows as a 360 × 696dp dialog with the dialog's corners
+   (M3 guidelines, "Compact breakpoint"). Breakpoints are window widths: a
+   short window keeps the dialog and shortens it, its months scrolling, as
+   the layout guidance prefers scrolling to adapting to height. */
 .md-date-picker-dialog--range .md-date-range-picker[data-mode="calendar"] {
+  max-height: calc(100vh - 2 * var(--_margin));
+  max-height: calc(100dvh - 2 * var(--_margin));
   border-radius: var(--md-sys-shape-corner-extra-large);
 }
 
-@media (max-width: 599px), (max-height: 720px) {
+@media (max-width: 599px) {
   .md-date-picker-dialog--range .md-date-picker-dialog__viewport:has(.md-date-range-picker[data-mode="calendar"]) {
     padding: 0;
   }
@@ -793,6 +804,7 @@
     width: 100vw;
     height: 100vh;
     height: 100dvh;
+    max-height: none;
     border-radius: 0;
   }
 }

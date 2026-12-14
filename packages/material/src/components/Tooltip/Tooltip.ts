@@ -3,9 +3,10 @@
  *
  * @see https://m3.material.io/components/tooltips/specs
  *
- * **Anatomy** A plain tooltip is one container of text. A rich tooltip holds
- * an optional subhead, supporting text and, when persistent, up to two text
- * buttons.
+ * **Anatomy** A plain tooltip is one container of text, 40 × 24dp at least
+ * and 320 × 56dp at most: three lines of body small, the third ending in an
+ * ellipsis when the text runs longer. A rich tooltip holds an optional
+ * subhead, supporting text and, when persistent, up to two text buttons.
  *
  * **Behaviour** `PlainTooltip` and `RichTooltip` own `open`: hover (after
  * 500ms), keyboard focus or a touch long press opens them, and they stay 1.5s
@@ -15,11 +16,14 @@
  *
  * **Accessibility** Plain and rich tooltips have `role="tooltip"` and describe
  * their trigger, which still needs its own name. The pointer can rest on an
- * open tooltip (WCAG 1.4.13). A persistent one is a
- * non-modal dialog named by its subhead; don't put one on an icon button.
+ * open tooltip (WCAG 1.4.13). The description is the whole text, past the
+ * ellipsis too. A persistent one is a non-modal dialog named by its subhead;
+ * don't put one on an icon button.
  *
- * **Deviations** A plain tooltip has no 56dp height limit, which would clip
- * text.
+ * **Deviations** The specs diagram draws a four-line plain tooltip, 72dp
+ * tall, against the `md.comp.plain-tooltip.max-height` token's 56dp. This
+ * follows the token, as the guidelines advise against wrapping a plain
+ * tooltip to more lines.
  *
  * @example
  * ```ts

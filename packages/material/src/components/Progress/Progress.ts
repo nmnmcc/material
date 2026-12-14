@@ -14,13 +14,14 @@
  * the indicator over 500ms. A determinate wave is flat up to 10% and from
  * 95%; a mount eases its amplitude by rewriting the path, which every engine
  * supports, unlike the CSS `d` property. With reduced motion, changes are
- * instant and the wave does not travel.
+ * instant and the wave does not travel. Right to left, linear indicators are
+ * mirrored and circular ones are not, as the guidelines say.
  *
  * **Accessibility** `aria-valuenow` is left out while indeterminate; `label`
  * names the indicator. Each instance in a view takes its own `key`.
  *
  * **Deviations** Timing and the indeterminate cycles are Compose's: the site
- * gives none. Circular indicators are not mirrored right to left.
+ * gives none.
  *
  * @example
  * ```ts

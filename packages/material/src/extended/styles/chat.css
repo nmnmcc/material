@@ -1,0 +1,329 @@
+/*
+ * Chat — spec/extended/chat/specs.md
+ * Parts: .md-chat, md-chat__{viewport,scroller,log,end,day,day-divider,group,avatar,stack,author,message,text,
+ *   content,typing,metadata,metadata-icon,retry,jump,composer,field,action,input,send}
+ * State: md-chat--{conversation,assistant}, data-away and data-ready (root), data-side (group),
+ *   data-first, data-last and aria-busy (message), md-chat__metadata--failed
+ *
+ * The conversation is laid out from the bottom: the scroller is a reversed
+ * column around one log in reading order, so it opens at the latest message
+ * and stays there as messages arrive, with no script, as Jetchat's
+ * `reverseLayout` does.
+ */
+
+/* ---------- Chat ---------- */
+.md-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-chat__viewport {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.md-chat__scroller {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-chat__scroller {
+    scroll-behavior: auto;
+  }
+}
+
+/* The scroller is focusable, for the keys that scroll it: the ring sits inside it. */
+.md-chat__scroller:focus-visible {
+  outline: 3px solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+  outline-offset: -3px;
+  animation: var(--md-focus-ring-animation);
+}
+
+.md-chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+/* Scrolled into view below the log's padding, so the latest message rests at the bottom. */
+.md-chat__end {
+  display: block;
+  height: 0;
+  scroll-margin-block-end: 16px;
+}
+
+/* ---------- Day divider ---------- */
+.md-chat__day {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.md-chat__day-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
+}
+
+.md-chat__day-divider::before,
+.md-chat__day-divider::after {
+  content: "";
+  flex: 1 1 0;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* ---------- Group ---------- */
+.md-chat__group {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.md-chat__group[data-side="outgoing"] {
+  justify-content: flex-end;
+}
+
+.md-chat__avatar {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  object-fit: cover;
+}
+
+.md-chat__avatar--initial {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.md-chat__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  max-inline-size: 80%;
+}
+
+.md-chat__group[data-side="outgoing"] > .md-chat__stack {
+  align-items: flex-end;
+}
+
+/* 4dp from the first bubble, the stack's 2dp gap included. */
+.md-chat__author {
+  margin-block-end: 2px;
+  padding-inline: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-chat__metadata {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 2px;
+  padding-inline: 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-chat__metadata--failed {
+  color: var(--md-sys-color-error);
+}
+
+.md-chat__metadata-icon {
+  --md-icon-size: 16px;
+  --md-icon-optical-size: 20;
+}
+
+/* ---------- Message ---------- */
+.md-chat__message {
+  --_container-color: var(--md-sys-color-surface-container-high);
+  box-sizing: border-box;
+  min-block-size: 48px;
+  max-inline-size: 560px;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background-color: var(--_container-color);
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+  transition:
+    border-radius var(--md-motion-fast-spatial),
+    translate var(--md-motion-fast-spatial),
+    opacity var(--md-motion-fast-effects);
+}
+
+.md-chat__text {
+  white-space: pre-wrap;
+}
+
+/* Joined bubbles take small corners on the author's side. */
+.md-chat__group[data-side="incoming"] .md-chat__message:not([data-first]) {
+  border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-chat__group[data-side="incoming"] .md-chat__message:not([data-last]) {
+  border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-chat__group[data-side="outgoing"] .md-chat__message:not([data-first]) {
+  border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-chat__group[data-side="outgoing"] .md-chat__message:not([data-last]) {
+  border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.md-chat--conversation .md-chat__group[data-side="outgoing"] .md-chat__message {
+  --_container-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* Messages that arrive after the chat first draws rise 8dp as they fade in. */
+.md-chat[data-ready] .md-chat__message {
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* ---------- Assistant layout ----------
+ * Answers run the conversation's width without a bubble, the avatar beside
+ * their first line.
+ */
+.md-chat--assistant .md-chat__group[data-side="incoming"] {
+  align-items: flex-start;
+}
+
+.md-chat--assistant .md-chat__group[data-side="incoming"] > .md-chat__stack {
+  flex: 1 1 auto;
+  max-inline-size: none;
+}
+
+.md-chat--assistant .md-chat__group[data-side="incoming"] .md-chat__message:not(.md-chat__typing) {
+  --_container-color: transparent;
+  min-block-size: 0;
+  max-inline-size: none;
+  padding: 0;
+}
+
+/* The avatar's 40dp centers on the answer's first 24dp line. */
+.md-chat--assistant .md-chat__group[data-side="incoming"] > .md-chat__avatar {
+  margin-block-start: -8px;
+}
+
+.md-chat--assistant .md-chat__group[data-side="incoming"] :is(.md-chat__author, .md-chat__metadata) {
+  padding-inline: 0;
+}
+
+/* ---------- Typing indicator ---------- */
+.md-chat__typing {
+  --md-loading-indicator-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+}
+
+/* ---------- Jump to latest ---------- */
+.md-chat__jump {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    visibility var(--md-sys-motion-spring-fast-effects-duration) allow-discrete,
+    opacity var(--md-motion-fast-effects),
+    scale var(--md-motion-fast-spatial);
+}
+
+.md-chat[data-away] .md-chat__jump {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- Composer ---------- */
+.md-chat__composer {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px 16px;
+}
+
+.md-chat__field {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.md-chat__action,
+.md-chat__send {
+  flex: none;
+}
+
+.md-chat__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+  /* Six lines, then it scrolls. */
+  max-height: calc(6 * var(--md-sys-typescale-body-large-line-height) + 16px);
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  caret-color: var(--md-sys-color-primary);
+  field-sizing: content;
+  overflow-y: auto;
+  outline: none;
+  resize: none;
+}
+
+.md-chat__input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+/* ---------- Forced colors ---------- */
+@media (forced-colors: active) {
+  .md-chat__message {
+    outline: 1px solid CanvasText;
+  }
+
+  .md-chat--assistant .md-chat__group[data-side="incoming"] .md-chat__message:not(.md-chat__typing) {
+    outline: none;
+  }
+
+  .md-chat__field {
+    outline: 1px solid CanvasText;
+  }
+}

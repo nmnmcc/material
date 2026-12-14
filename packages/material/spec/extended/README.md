@@ -9,7 +9,9 @@ follow it, as the rest of the library follows the pinned site.
 - Built only from Material 3 foundations: color roles, type scale, shape,
   elevation, state layers and motion springs, cited by token.
 - Where a decision has no Material answer, it names its source (Chart.js for
-  behaviour, established data-visualization practice for marks and color).
+  behaviour, established data-visualization practice for marks and color,
+  the WAI-ARIA Authoring Practices for tables and trees, Google's Material 3
+  sample Jetchat for chat).
 - `tokens/md.comp.<component>.json` records each token's reference and values
   (light, dark and contrast levels, plus numeric dp/opacity measurements) in
   the shape of `spec/tokens/`.

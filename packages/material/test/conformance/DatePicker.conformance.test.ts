@@ -440,4 +440,147 @@ layer(Gallery.layer)("DatePicker conformance", (it) => {
       assert.isNotNull(yield* focused())
     })
   )
+
+  // https://m3.material.io/components/date-pickers/accessibility: Shift + Y moves to the year list,
+  // and the button that opens it names the shortcut.
+  it.effect("Shift+Y on a modal picker's day opens its year list on the shown year", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("date-pickers")
+      const result = yield* Effect.promise(async () => {
+        const menu = g.page.locator(`${modal} .md-date-picker__selection .md-date-picker__menu-button`).first()
+        await menu.hover()
+        const tooltip = g.page.locator(`.md-plain-tooltip:visible`)
+        await tooltip.waitFor()
+        const tip = await tooltip.textContent()
+        await g.page.mouse.move(0, 0)
+        await tooltip.waitFor({ state: "hidden" })
+        await g.page.locator(`${modal} .md-date-picker__day[data-selected]`).focus()
+        await g.page.keyboard.press("Shift+Y")
+        await settleMotion(g.page)
+        const view = await g.page.locator(modal).getAttribute("data-view")
+        const focused = await g.page.evaluate(() => document.activeElement?.textContent)
+        await g.page.keyboard.press("Escape")
+        return [tip, view, focused]
+      })
+      assert.deepStrictEqual(result, ["Year (Shift+Y)", "year", "2025"])
+    })
+  )
+
+  // https://m3.material.io/components/date-pickers/accessibility: the shortcuts work from the day
+  // that holds focus when the docked calendar opens.
+  it.effect("Shift+M and Shift+Y on a docked day move to the month and year lists", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("date-pickers")
+      const docked = `[data-demo="docked-selected"]`
+      const from = (keys: string) =>
+        Effect.promise(async () => {
+          await g.page.locator(`${docked} .md-date-picker__field-trailing`).click()
+          await settleMotion(g.page)
+          const day = await g.page.evaluate(() => document.activeElement?.classList.contains("md-date-picker__day"))
+          await g.page.keyboard.press(keys)
+          await settleMotion(g.page)
+          const focused = await g.page.evaluate(() => [
+            document.activeElement?.getAttribute("role"),
+            document.activeElement?.querySelector(".md-date-picker__option-label")?.textContent
+          ])
+          await g.page.keyboard.press("Escape")
+          await g.page.locator(`${docked} .md-docked-date-picker__popup`).waitFor({ state: "hidden" })
+          return [day, ...focused]
+        })
+      assert.deepStrictEqual(yield* from("Shift+M"), [true, "option", "August"])
+      assert.deepStrictEqual(yield* from("Shift+Y"), [true, "option", "2025"])
+    })
+  )
+
+  // https://m3.material.io/components/date-pickers/accessibility: "Affordance for keyboard shortcuts".
+  it.effect("each docked button with a shortcut names it in a plain tooltip, read out as its description", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("date-pickers")
+      const popup = `[data-demo="docked-selected"] .md-docked-date-picker__popup`
+      const tip = (name: string) =>
+        Effect.promise(async () => {
+          const button = g.page.locator(`${popup} button[aria-label^="${name}"]`).first()
+          await button.hover()
+          const tooltip = g.page.locator(`.md-plain-tooltip:visible`)
+          await tooltip.waitFor()
+          const id = await button.getAttribute("aria-describedby")
+          const description = id === null ? null : await g.page.locator(`[id="${id}"]`).textContent()
+          const text = await tooltip.textContent()
+          await g.page.mouse.move(0, 0)
+          await tooltip.waitFor({ state: "hidden" })
+          return [text, description]
+        })
+      yield* Effect.promise(async () => {
+        await g.page.locator(`[data-demo="docked-selected"] .md-date-picker__field-trailing`).click()
+        await g.page.locator(popup).waitFor()
+        await settleMotion(g.page)
+      })
+      const expected = [
+        ["Previous month", "Previous month (Page up)"],
+        ["Next month", "Next month (Page down)"],
+        ["Previous year", "Previous year (Shift+Page up)"],
+        ["Next year", "Next year (Shift+Page down)"],
+        ["Month:", "Month (Shift+M)"],
+        ["Year:", "Year (Shift+Y)"]
+      ] as const
+      for (const [name, text] of expected) assert.deepStrictEqual(yield* tip(name), [text, text], name)
+      yield* Effect.promise(async () => {
+        await g.page.keyboard.press("Escape")
+        await g.page.locator(popup).waitFor({ state: "hidden" })
+      })
+    })
+  )
+
+  // https://m3.material.io/components/date-pickers/guidelines#compact-breakpoint
+  // https://m3.material.io/foundations/layout/breakpoints/overview
+  it.effect("the range dialog goes full-screen in a compact window only; a short window shortens it", () =>
+    Effect.gen(function* () {
+      const g = yield* Gallery
+      yield* g.open("date-pickers")
+      const picker = `.md-date-picker-dialog .md-date-range-picker`
+      const measure = (width: number, height: number) =>
+        Effect.gen(function* () {
+          yield* Effect.promise(() => g.page.setViewportSize({ width, height }))
+          yield* Effect.promise(() => settleMotion(g.page))
+          const surface = yield* box(g, picker)
+          const { "border-top-left-radius": radius } = yield* g.style(picker, ["border-top-left-radius"])
+          // The months scroll inside the dialog; the viewport behind it never does.
+          const scrolls = yield* Effect.promise(() =>
+            g.page.evaluate(() => {
+              const viewport = document.querySelector(".md-date-picker-dialog__viewport")
+              return viewport === null ? null : viewport.scrollHeight > viewport.clientHeight
+            })
+          )
+          return { surface, radius: px(radius), scrolls }
+        })
+      yield* Effect.promise(async () => {
+        await g.page.locator(`[data-demo="open-range-dialog"]`).click()
+        await g.page.locator(`.md-date-picker-dialog__popup`).waitFor()
+      })
+      const tall = yield* measure(1440, 1000)
+      const short = yield* measure(1440, 600)
+      const compact = yield* measure(599, 900)
+      yield* Effect.promise(async () => {
+        await g.page.setViewportSize({ width: 1440, height: 1000 })
+        await g.page.keyboard.press("Escape")
+        await g.page.locator(`.md-date-picker-dialog__popup`).waitFor({ state: "detached" })
+      })
+      assert.deepStrictEqual(
+        [tall.surface.width, tall.surface.height, tall.radius, tall.scrolls],
+        [360, 696, 28, false]
+      )
+      // 600dp less the dialog's 24dp margins above and below.
+      assert.deepStrictEqual(
+        [short.surface.width, short.surface.height, short.surface.y, short.radius, short.scrolls],
+        [360, 552, 24, 28, false]
+      )
+      assert.deepStrictEqual(
+        [compact.surface.width, compact.surface.height, compact.radius, compact.scrolls],
+        [599, 900, 0, false]
+      )
+    })
+  )
 })

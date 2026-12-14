@@ -1,0 +1,174 @@
+/*
+ * Supporting pane scaffold — https://m3.material.io/foundations/layout/canonical-examples/supporting-pane
+ * Parts: .md-supporting-pane-scaffold, __pane, __main, __supporting, __extra,
+ *   .md-pane-drag-handle
+ * State: data-side ("start" | "end"), data-arrangement ("row" | "stack" |
+ *   "partitions"), data-panes, data-shown (on a pane), data-sized, data-hinge,
+ *   data-collapsed ("first" | "second"), data-dragging, data-sheet (on the
+ *   extra pane), --_first-width, --_spacer, --_main-height, --_row-spacer,
+ *   --_drag-width
+ *
+ * The component arranges the panes (`supportingLayout`); margins, spacer and
+ * fixed pane widths are the breakpoints page's, and the reflowed pane's 420dp
+ * is Compose's `defaultPanePreferredHeight`.
+ */
+
+.md-supporting-pane-scaffold {
+  --_margin: 24px;
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  block-size: 100%;
+  min-block-size: 0;
+  padding-inline: var(--_margin);
+}
+
+@media (width < 600px) {
+  .md-supporting-pane-scaffold {
+    --_margin: 16px;
+  }
+}
+
+.md-supporting-pane-scaffold__pane {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.md-supporting-pane-scaffold__pane:not([data-shown]) {
+  display: none;
+}
+
+/* ---------- Stacked: one scroll ---------- */
+.md-supporting-pane-scaffold[data-arrangement="stack"] {
+  overflow: auto;
+}
+
+.md-supporting-pane-scaffold[data-arrangement="stack"] > .md-supporting-pane-scaffold__pane {
+  flex: 0 0 auto;
+}
+
+/* ---------- Reflowed: two partitions down ----------
+ * The supporting pane takes 420dp or half the height, as Compose measures a
+ * reflowed pane; a horizontal hinge sets the boundary instead. */
+.md-supporting-pane-scaffold[data-arrangement="partitions"] {
+  gap: var(--_row-spacer, 24px);
+}
+
+.md-supporting-pane-scaffold[data-arrangement="partitions"] > .md-supporting-pane-scaffold__pane {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.md-supporting-pane-scaffold[data-arrangement="partitions"] > .md-supporting-pane-scaffold__main {
+  flex: 1 1 0;
+}
+
+.md-supporting-pane-scaffold[data-arrangement="partitions"] > .md-supporting-pane-scaffold__supporting {
+  flex: none;
+  block-size: min(420px, (100% - 24px) / 2);
+}
+
+.md-supporting-pane-scaffold[data-arrangement="partitions"][data-hinge] > .md-supporting-pane-scaffold__main {
+  flex: none;
+  block-size: var(--_main-height);
+}
+
+.md-supporting-pane-scaffold[data-arrangement="partitions"][data-hinge] > .md-supporting-pane-scaffold__supporting {
+  flex: 1 1 0;
+  block-size: auto;
+}
+
+/* ---------- Side by side ---------- */
+.md-supporting-pane-scaffold[data-arrangement="row"] {
+  flex-direction: row;
+  gap: var(--_spacer, 24px);
+}
+
+.md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__pane {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__main {
+  flex: 1 1 0;
+}
+
+.md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__supporting,
+.md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__extra:not([data-sheet]) {
+  flex: none;
+  inline-size: 360px;
+  transition: inline-size var(--md-motion-default-spatial);
+}
+
+@media (width >= 1200px) {
+  .md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__supporting,
+  .md-supporting-pane-scaffold[data-arrangement="row"] > .md-supporting-pane-scaffold__extra:not([data-sheet]) {
+    inline-size: 412px;
+  }
+}
+
+/* The third pane is a standard side sheet, which keeps its own width and
+ * slides in from the edge. Closed, it stays in the row to slide out, and
+ * gives back the spacer before it. */
+.md-supporting-pane-scaffold__extra[data-sheet] {
+  flex: none;
+  display: flex;
+  overflow: visible;
+  margin-inline-start: calc(-1 * var(--_spacer, 24px));
+  transition: margin-inline-start var(--md-motion-default-spatial);
+}
+
+.md-supporting-pane-scaffold__extra[data-sheet][data-shown] {
+  margin-inline-start: 0;
+}
+
+/* A drag or a hinge sets the first pane's width; the second takes the rest. */
+.md-supporting-pane-scaffold[data-sized] > :first-child {
+  flex: none;
+  inline-size: var(--_first-width);
+  transition: inline-size var(--md-motion-default-spatial);
+}
+
+.md-supporting-pane-scaffold[data-sized] > .md-pane-drag-handle + .md-supporting-pane-scaffold__pane,
+.md-supporting-pane-scaffold[data-sized][data-panes="2"] > :first-child + .md-supporting-pane-scaffold__pane {
+  flex: 1 1 0;
+  inline-size: auto;
+}
+
+/* ---------- Drag handle ----------
+ * The handle is the spacer: it takes the place of the gap on each side. */
+.md-supporting-pane-scaffold > .md-pane-drag-handle {
+  inline-size: var(--_spacer, 24px);
+  margin-inline: calc(-1 * var(--_spacer, 24px));
+}
+
+.md-supporting-pane-scaffold[data-dragging] > :first-child {
+  flex: none;
+  inline-size: var(--_drag-width);
+  transition: none;
+}
+
+.md-supporting-pane-scaffold[data-dragging] > .md-pane-drag-handle + .md-supporting-pane-scaffold__pane {
+  flex: 1 1 0;
+  inline-size: auto;
+}
+
+/* A collapsed pane keeps no width, and the handle moves into the margin. */
+.md-supporting-pane-scaffold[data-collapsed="first"]:not([data-dragging]) > :first-child {
+  visibility: hidden;
+  inline-size: 0;
+  margin-inline-end: calc(-1 * var(--_spacer, 24px));
+}
+
+.md-supporting-pane-scaffold[data-collapsed="second"]:not([data-dragging])
+  > .md-pane-drag-handle
+  + .md-supporting-pane-scaffold__pane {
+  visibility: hidden;
+  flex: none;
+  inline-size: 0;
+  margin-inline-start: calc(-1 * var(--_spacer, 24px));
+}

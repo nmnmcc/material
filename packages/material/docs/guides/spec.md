@@ -72,9 +72,14 @@ with the values that differ in dark mode and at medium and high contrast:
 - **Conformance.** The conformance specs measure every component in a
   browser against the numbers of the pinned specs pages (see
   [Testing](./testing#conformance)).
+- **The web is a full platform.** Guidance the site writes for Android or
+  for some devices, such as height breakpoints, foldable postures or the back
+  gesture, is built with the web API that does the same thing. Nothing is
+  left out because the web usually does it another way.
 - **Deviations.** Where the site is silent or contradicts itself, a module
   says so under **Deviations** in its documentation, with what it follows
-  instead (usually Compose Material 3 or material-web).
+  instead (usually Compose Material 3 or material-web). Nothing else is a
+  deviation, and a test checks that each one gives a source.
 
 ## Upgrading
 

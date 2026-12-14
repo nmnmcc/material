@@ -36,6 +36,21 @@ const years = scrollFieldRange(1970, 2070)
 const daysIn = (month: string) => new Date(2027, months.indexOf(month) + 1, 0).getDate()
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const amounts = scrollFieldRange(0, 30).map((n) => (Number(n) / 10).toString())
+// Month names written right to left, for a field in a right-to-left page.
+const arabicMonths = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر"
+]
 
 const initial: Record<string, string> = {
   small: "07",
@@ -50,6 +65,8 @@ const initial: Record<string, string> = {
   error: "107",
   custom: "1007",
   fill: "68",
+  fling: "2000",
+  rtl: "نوفمبر",
   "time-hour": "07",
   "time-minute": "00",
   hours: "2",
@@ -201,6 +218,18 @@ export const ScrollFieldsDemo = Html.component({
             size: "medium",
             errorText: "Above your daily goal"
           })
+        ]
+      }),
+      DemoSection(h, {
+        // A fling crosses many values on the decay and settles on one; the
+        // text field draws the specs' caret, here right to left too.
+        title: "Flinging and the caret",
+        id: "fling",
+        children: [
+          single("fling", { label: "Year", options: scrollFieldRange(1900, 2100), size: "large", showLabel: true }),
+          h.div
+            .attrs({ dir: "rtl", lang: "ar" })
+            .children(single("rtl", { label: "الشهر", options: arabicMonths, input: true, showLabel: true }))
         ]
       }),
       DemoSection(h, {

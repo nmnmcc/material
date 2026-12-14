@@ -21,6 +21,12 @@
  * the hour and moves to the minutes, and on the minutes returns to their
  * field (the site's "Enter confirms hour or minute"; OK confirms the time).
  *
+ * `TimePickerDialog` lays the dial out to fit the window, as the guidelines
+ * ask ("Dial time pickers should swap orientation … depending on the
+ * breakpoint and available vertical space"): without an `orientation` it is
+ * horizontal in a landscape window and vertical in a portrait one, Compose's
+ * `TimePickerDefaults.layoutType()`.
+ *
  * **Deviations** The inner ring of the 24-hour face has Compose's 69dp
  * radius: the site gives none. The horizontal period buttons are 56dp tall.
  *
@@ -68,7 +74,7 @@
  */
 import { Option, Schema } from "effect"
 import { Component, UiSchema } from "effect/ui"
-import { Html, HtmlCommand } from "effect/ui/html"
+import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
 import { Dialog, NumberField, TimeOfDay, timeOfDayParts } from "effect/ui/kit"
 import { Button } from "../Button/Button.ts"
 import { Icon } from "../../Icon.ts"
@@ -1093,7 +1099,8 @@ export const TimePicker = Html.component({
 
 /**
  * The props of `TimePickerDialog`: `open`, which the caller owns, and the
- * props of `TimePicker`.
+ * props of `TimePicker`. Without `orientation` the dial follows the window:
+ * horizontal when it is wider than tall, else vertical.
  *
  * @category schemas
  * @since 0.1.0
@@ -1116,6 +1123,7 @@ export type TimePickerDialogProps = typeof TimePickerDialogProps.Type
  * @since 0.1.0
  */
 export const TimePickerDialogMessage = UiSchema.TaggedEnum({
+  ChangedWindowOrientation: { landscape: Schema.Boolean },
   ConfirmedPicker: { time: TimeOfDay },
   CancelledPicker: {},
   RequestedCloseDialog: {}
@@ -1142,8 +1150,26 @@ export const TimePickerDialogEvents = UiSchema.TaggedEnum({
 export type TimePickerDialogEvents = typeof TimePickerDialogEvents.Type
 
 /**
+ * Whether the window is landscape, which lays out the dialog's dial when the
+ * caller gives no orientation. Portrait until the window is known.
+ *
+ * @category schemas
+ * @since 0.4.0
+ */
+export const TimePickerDialogModel = Schema.Struct({ landscape: Schema.Boolean })
+
+/**
+ * The state `TimePickerDialog` owns.
+ *
+ * @category models
+ * @since 0.4.0
+ */
+export type TimePickerDialogModel = typeof TimePickerDialogModel.Type
+
+/**
  * The time picker in a modal dialog over a scrim. It starts from `value`
- * each time it opens.
+ * each time it opens, and fits its dial to the window unless the caller sets
+ * `orientation`.
  *
  * @category components
  * @since 0.1.0
@@ -1151,18 +1177,25 @@ export type TimePickerDialogEvents = typeof TimePickerDialogEvents.Type
 export const TimePickerDialog = Html.component({
   name: "TimePickerDialog",
   props: TimePickerDialogProps,
-  model: Schema.Null,
+  model: TimePickerDialogModel,
   message: TimePickerDialogMessage,
   events: TimePickerDialogEvents
 }).make({
-  init: () => null,
+  init: () => ({ landscape: false }),
   update: {
+    ChangedWindowOrientation: ($, { landscape }) => $.evolve({ landscape: () => landscape }),
     ConfirmedPicker: ($, { time }) => $.emit(TimePickerDialogEvents.Confirmed({ time })),
     CancelledPicker: ($) => $.emit(TimePickerDialogEvents.RequestedClose()),
     RequestedCloseDialog: ($) => $.emit(TimePickerDialogEvents.RequestedClose())
   },
-  view: (h) => {
-    const { open, ...picker } = h.props
+  subscriptions: () => [
+    HtmlSubscription.onMediaQuery("(orientation: landscape)", (landscape) =>
+      TimePickerDialogMessage.ChangedWindowOrientation({ landscape })
+    )
+  ],
+  view: (h, model) => {
+    const { open, ...rest } = h.props
+    const picker = { ...rest, orientation: rest.orientation ?? (model.landscape ? "horizontal" : "vertical") }
     return Dialog(h, {
       props: { open },
       onEmit: {

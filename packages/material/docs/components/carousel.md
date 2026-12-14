@@ -50,8 +50,17 @@ say the same thing.
 ## Pressable items
 
 An item with `onPress` shows a state layer and ripple, and sends the message
-on a click, :Kbd[Enter] or :Kbd[Space]. Items without it are still focusable,
-so keyboard users can scroll through them.
+on a click, :Kbd[Enter] or :Kbd[Space]. Pressed, it changes shape slightly:
+it grows 10dp along the carousel, taking the space from its neighbours, and
+springs back when released. Items without `onPress` are still focusable, so
+keyboard users can scroll through them.
+
+## Disabled items
+
+`disabled: true` on an item shows its container and its content at 38% and
+takes it out of the way: it has `aria-disabled="true"`, Tab and the arrow
+keys skip it, and a click, :Kbd[Enter] or :Kbd[Space] never activates it.
+With `outlined`, its outline is drawn at 12%.
 
 ## Size
 
@@ -77,13 +86,34 @@ background. Give each carousel a `key` when a view draws more than one.
 - Images inside items are usually decorative (`alt: ""`) when the item's
   `label` already names them.
 
-| Keys                              | Action                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| :Kbd[Tab], :Kbd[Shift+Tab]        | Move to the next or previous item                                                 |
-| :Kbd[ArrowRight], :Kbd[ArrowLeft] | Move to the next or previous item and scroll it into view (swapped right to left) |
-| :Kbd[ArrowDown], :Kbd[ArrowUp]    | The same, in a `fullScreen` carousel                                              |
-| :Kbd[Home], :Kbd[End]             | Move to the first or last item                                                    |
-| :Kbd[Enter], :Kbd[Space]          | Activate the item                                                                 |
+| Keys                              | Action                                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| :Kbd[Tab], :Kbd[Shift+Tab]        | Move to the next or previous item                                                       |
+| :Kbd[ArrowRight], :Kbd[ArrowLeft] | Move to the next or previous item and scroll it into view (swapped right to left)       |
+| :Kbd[ArrowDown], :Kbd[ArrowUp]    | Leave for the next or previous element on the page; in `fullScreen`, move between items |
+| :Kbd[Home], :Kbd[End]             | Move to the first or last item                                                          |
+| :Kbd[Enter], :Kbd[Space]          | Activate the item                                                                       |
+
+### Show all
+
+On a vertically scrolling page, a horizontal carousel needs a way to see every
+item without scrolling sideways (full-screen carousels don't). Material
+recommends a **Show all** button 4dp below the carousel that opens a page of
+its own, scrolling vertically, with every item. When the carousel has a
+header, an arrow icon button (48dp) next to the header, aligned to the
+leading edge, can open that page instead; show the header on that page too.
+Keep these buttons above or below the carousel, never inside it or beside
+it. The button is the page's own, so draw it next to the carousel:
+:Kbd[ArrowDown] from any item reaches it.
+
+```ts
+h.div
+  .style({ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" })
+  .children(
+    Carousel(h, { label: "Places", items }),
+    Button(h, { label: "Show all", color: "text", onPress: ClickedShowAll() })
+  )
+```
 
 ## Best practices
 
@@ -91,5 +121,5 @@ background. Give each carousel a `key` when a view draws more than one.
   read in full: items at the edges are cropped.
 - Keep captions short; long text does not fit a narrowing item.
 - Do not autoplay; let people scroll.
-- Offer a way to see every item, such as a "Show all" link, when the set is
-  long.
+- On a vertically scrolling page, give the carousel a Show all button or a
+  header arrow (see [Show all](#show-all)).

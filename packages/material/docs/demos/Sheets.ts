@@ -12,6 +12,7 @@ import { DemoPage, DemoSection } from "./DemoPage.ts"
 
 const Which = Schema.Literals([
   "bottomModal",
+  "bottomTall",
   "bottomDetents",
   "bottomStandard",
   "sideModal",
@@ -60,6 +61,12 @@ const targets = <M>(h: Html.H<M>, count: number) =>
           )
       )
     )
+
+// Demo-only content that makes a sheet taller than half the window, or than all of it.
+const conversations = <M>(h: Html.H<M>, count: number) =>
+  h.div
+    .style({ padding: "0 16px 24px" })
+    .children(...Array.from({ length: count }, (_, i) => paragraph(h, `Recent conversation ${i + 1}`)))
 
 export const SheetsDemo = H.component({
   name: "SheetsDemo",
@@ -112,6 +119,7 @@ export const SheetsDemo = H.component({
         title: "Bottom sheets",
         children: [
           open("bottomModal", "Modal"),
+          open("bottomTall", "Modal, tall content"),
           open("bottomDetents", "Modal with detents"),
           open("bottomStandard", "Standard")
         ]
@@ -167,6 +175,13 @@ export const SheetsDemo = H.component({
         slots: { content: targets(h, 8) },
         onEmit: onEmitBottom
       }),
+      // Taller than half the window and without detents: it opens at half and keeps its own.
+      BottomSheet(h, {
+        key: "bottomTall",
+        props: { open: model.open === "bottomTall", label: "Share" },
+        slots: { content: [targets(h, 8), conversations(h, 32)] },
+        onEmit: onEmitBottom
+      }),
       BottomSheet(h, {
         key: "bottomDetents",
         props: {
@@ -176,12 +191,7 @@ export const SheetsDemo = H.component({
           snapPoint: model.snapPoint
         },
         slots: {
-          content: [
-            targets(h, 8),
-            h.div
-              .style({ padding: "0 16px 24px" })
-              .children(...Array.from({ length: 16 }, (_, i) => paragraph(h, `Recent conversation ${i + 1}`)))
-          ]
+          content: [targets(h, 8), conversations(h, 16)]
         },
         onEmit: onEmitBottom
       }),

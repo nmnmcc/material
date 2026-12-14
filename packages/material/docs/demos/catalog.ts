@@ -37,8 +37,11 @@ export const catalog = [
   { id: "date-pickers", title: "Date pickers" },
   { id: "time-pickers", title: "Time pickers" },
   { id: "theme", title: "Color & theme" },
+  { id: "adaptive", title: "Adaptive layouts" },
   { id: "charts", title: "Charts (Extended)" },
-  { id: "data-tables", title: "Data tables (Extended)" }
+  { id: "data-tables", title: "Data tables (Extended)" },
+  { id: "chat", title: "Chat (Extended)" },
+  { id: "tree-views", title: "Tree views (Extended)" }
 ] as const
 
 export type DemoId = (typeof catalog)[number]["id"]

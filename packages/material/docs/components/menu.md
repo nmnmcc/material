@@ -47,6 +47,19 @@ which takes `density` from `0` to `-3` (items 48dp to 36dp tall).
 
 ::Example{id="menu/sections"}
 
+## Horizontal menus
+
+`orientation: "horizontal"` lays the items in a row inside a fully rounded
+container, for a short set of actions such as text formatting. Each item is
+32dp tall; `iconOnly: true` on `MenuItem` shows only its `leadingIcon`, 16dp
+around it, and keeps the label as the item's accessible name. A hovered,
+focused or pressed item rounds to medium corners, and a selected one rounds
+fully. :Kbd[ArrowRight] and :Kbd[ArrowLeft] move along the menu (mirrored in
+right-to-left text) and :Kbd[ArrowDown] opens a submenu. A horizontal menu is
+always Expressive: the baseline variant has no horizontal layout.
+
+::Example{id="menu/horizontal"}
+
 ## Context menus
 
 Draw `menu.contextTrigger` around content instead of a trigger button: a
@@ -86,6 +99,13 @@ Menu(h, {
   popup at least as wide as its trigger, for a menu used as a select.
 - The container grows from the edge at its anchor and collapses back to it
   as it closes; :Kbd[Escape] closes it at once.
+- A menu with sections doesn't scroll: the guidelines ask for no gaps in a
+  scrollable menu, so separate the items of a menu that can outgrow the
+  window with dividers.
+- A menu that scrolls keeps a scrollbar in view, as the guidelines ask: where
+  the system's scrollbar hides when idle, the menu draws a 4dp thumb of its
+  own at its end edge. Scrolling itself stays the system's. For a static
+  menu, add `.onMount(MenuScrollbar())` to its `MenuSurface`.
 - For a static picture of a menu, such as in a design review, draw
   `MenuSurface`, `MenuGroup`, `MenuItem` and `MenuDivider` without the kit.
 

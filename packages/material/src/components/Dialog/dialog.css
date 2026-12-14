@@ -1,7 +1,7 @@
 /*
  * Dialog — https://m3.material.io/components/dialogs/specs
  * Parts: md-dialog, md-dialog__{scrim,viewport,header,icon,headline,supporting-text,body,scroller,
- *   sentinel,actions,top-bar,close,top-bar-actions}
+ *   sentinel,actions,top-bar,close,top-bar-actions,action-bar}
  * State: data-starting-style, data-ending-style, data-overflow-top, data-overflow-bottom
  */
 .md-dialog-host {
@@ -26,10 +26,14 @@
 }
 
 /* ---------- Viewport ---------- */
+/* One cell the size of the window less its margins, so that the dialog's
+   percentage limits resolve against the window and not against a track that
+   grows to the dialog's content. */
 .md-dialog__viewport {
   position: fixed;
   inset: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 24px;
   box-sizing: border-box;
@@ -290,7 +294,6 @@
 
 /* ---------- Full screen ---------- */
 .md-dialog-portal:has(.md-dialog--full-screen) .md-dialog__viewport {
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: 0;
   place-items: stretch center;
 }
@@ -390,6 +393,32 @@
 
 .md-dialog--full-screen .md-dialog__body {
   padding-top: 0;
+}
+
+/* The bottom action bar (md.comp.full-screen-dialog.action-bar): 56dp across
+   the container on surface, raised to level 2 while content is hidden under it. */
+.md-dialog__action-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 56px;
+  box-sizing: border-box;
+  padding-inline: 24px;
+  background-color: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level0);
+  transition: box-shadow var(--md-motion-default-effects);
+}
+
+.md-dialog__action-bar:empty {
+  display: none;
+}
+
+.md-dialog--full-screen:has(> .md-dialog__body[data-overflow-bottom]) > .md-dialog__action-bar {
+  box-shadow: var(--md-sys-elevation-level2);
 }
 
 /* The top bar's colour and shadow mark scrolled content: no dividers. */

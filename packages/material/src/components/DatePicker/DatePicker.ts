@@ -30,13 +30,18 @@
  * Han characters take the glyphs of the language.
  *
  * **Accessibility** The kit calendars own the grid and its arrow and page
- * keys; Enter on a day confirms it, and Shift+M and Shift+Y open the docked
- * month and year lists. Weekday headers show the full name as a tooltip.
+ * keys; Enter on a day confirms it, Shift+Y opens the year list, and Shift+M
+ * the docked month list. Each button with a shortcut has a plain tooltip that
+ * names the action and the keys ("Previous year (Shift+Page up)"), which is
+ * also its description for screen readers.
  *
- * **Deviations** The modal calendar always takes six weeks, so that changing
- * month never resizes it (524dp on the site holds five). Home and End go to
+ * **Deviations** The modal calendar always takes six weeks, as Compose's
+ * `MaxCalendarRows` does, so that changing month never resizes it (524dp on
+ * the site holds five). Home and End go to
  * the week's ends, not the site's first day of the month: the kit binds them
- * and offers no way to rebind. Buttons have no shortcut tooltips.
+ * and offers no way to rebind. Weekday headers give the full day name as a
+ * `title`, not the site's plain tooltip: the kit's tooltip takes only a
+ * button or a link as its trigger.
  *
  * @example
  * ```ts
@@ -84,6 +89,7 @@ import { IconButton as FieldIconButton } from "../IconButton/IconButton.ts"
 import { Button } from "../Button/Button.ts"
 import { Icon } from "../../Icon.ts"
 import { Ripple, TouchTarget } from "../../Ripple.ts"
+import { PlainTooltip } from "../Tooltip/Tooltip.ts"
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -461,6 +467,51 @@ const numberName = (value: number, locale: string | undefined): string => {
 
 const yearName = (year: number, locale: string | undefined) => numberName(year, locale)
 
+/** Shift+Y, which moves to the year list (the site's keyboard table). */
+const isYearShortcut = (key: string, shift: boolean) => shift && key.toLowerCase() === "y"
+
+/**
+ * Shift+M and Shift+Y open the docked month and year lists. A day handles its
+ * own keys, so it asks for them as the popup does.
+ */
+const dockedShortcut = (key: string, shift: boolean) =>
+  !shift
+    ? undefined
+    : key.toLowerCase() === "m"
+      ? DockedDatePickerMessage.PressedShortcut({ view: "month" })
+      : isYearShortcut(key, shift)
+        ? DockedDatePickerMessage.PressedShortcut({ view: "year" })
+        : undefined
+
+/** The keys' names in shortcut tooltips, as the site's keyboard table writes them. */
+const PAGE_UP = "Page up"
+const PAGE_DOWN = "Page down"
+
+/**
+ * A button in a plain tooltip that names its action and its keyboard
+ * shortcut, which the tooltip also gives the button as its description, so
+ * that screen readers read it out (the site's "Affordance for keyboard
+ * shortcuts": "Previous year (Shift+Page up)").
+ */
+const withShortcut = <M, B extends Html.Element<M, any, any, any, any>>(
+  h: Html.H<M>,
+  key: string,
+  button: B,
+  action: string,
+  shortcut: string
+) =>
+  PlainTooltip(h, {
+    key,
+    props: {},
+    view: (tooltip) =>
+      tooltip
+        .anchor(h.span)
+        .children(
+          tooltip.trigger(button),
+          tooltip.positioner(h.div).children(tooltip.popup(h.div).children(`${action} (${shortcut})`))
+        )
+  })
+
 /** The one-letter weekday names M3 shows, for the kit's weekdays in order. */
 const narrowWeekdays = (
   weekdays: ReadonlyArray<{ readonly long: string }>,
@@ -784,6 +835,7 @@ export const DatePickerMessage = UiSchema.TaggedEnum({
   PickedCalendar: { date: Schema.DateTimeUtc },
   RequestedMonthCalendar: { month: Schema.DateTimeUtc },
   ClickedYearMenu: {},
+  PressedYearShortcut: {},
   ClickedYear: { year: Schema.Finite },
   PressedYearKey: { year: Schema.Finite, key: Schema.String },
   PressedEnterOnDay: { date: Schema.DateTimeUtc },
@@ -936,6 +988,16 @@ export const DatePicker = Html.component({
       if ($.model.view === "year") return $.set({ ...$.model, view: "day", motion: "fade" })
       return $.set({ ...$.model, view: "year", focusedYear: yearOf($.model.month), motion: "fade" })
     },
+    // Shift+Y opens the year list and moves focus to the shown year in it.
+    PressedYearShortcut: ($) => {
+      const year = $.model.view === "year" ? $.model.focusedYear : yearOf($.model.month)
+      return $.set({
+        ...$.model,
+        view: "year",
+        focusedYear: year,
+        motion: $.model.view === "year" ? $.model.motion : "fade"
+      }).run(HtmlCommand.focus(YearButton.at(String(year)), silent))
+    },
     ClickedYear: ($, { year }) =>
       $.set({
         ...$.model,
@@ -1032,6 +1094,11 @@ export const DatePicker = Html.component({
         "data-motion": motionAttr(model.motion),
         lang: locale
       })
+      .on(
+        "keydown",
+        ({ key, shift }) => (isYearShortcut(key, shift) ? DatePickerMessage.PressedYearShortcut() : undefined),
+        { preventDefault: true }
+      )
       .children(
         h.div.class("md-date-picker__header").children(
           h.div.class("md-date-picker__headline-group").children(
@@ -1072,24 +1139,42 @@ export const DatePicker = Html.component({
                 : undefined
             return calendar.root(h.div.class("md-date-picker__calendar")).children(
               h.div.class("md-date-picker__selection").children(
-                MenuButton(h)
-                  .ref(YearMenu)
-                  .attr("aria-expanded", model.view === "year" ? "true" : "false")
-                  .on("click", DatePickerMessage.ClickedYearMenu())
-                  .children(
-                    ...menuButtonContent(h),
-                    month.heading(h.span.class("md-date-picker__menu-label")).children(month.title),
-                    menuArrow(h)
-                  ),
+                withShortcut(
+                  h,
+                  "year-menu",
+                  MenuButton(h)
+                    .ref(YearMenu)
+                    .attr("aria-expanded", model.view === "year" ? "true" : "false")
+                    .on("click", DatePickerMessage.ClickedYearMenu())
+                    .children(
+                      ...menuButtonContent(h),
+                      month.heading(h.span.class("md-date-picker__menu-label")).children(month.title),
+                      menuArrow(h)
+                    ),
+                  labels.year,
+                  "Shift+Y"
+                ),
                 model.view === "day"
                   ? h.div
                       .class("md-date-picker__controls")
                       .children(
-                        calendar.previous(
-                          IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                        withShortcut(
+                          h,
+                          "previous-month",
+                          calendar.previous(
+                            IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                          ),
+                          labels.previousMonth,
+                          PAGE_UP
                         ),
-                        calendar.next(
-                          IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true })
+                        withShortcut(
+                          h,
+                          "next-month",
+                          calendar.next(
+                            IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true })
+                          ),
+                          labels.nextMonth,
+                          PAGE_DOWN
                         )
                       )
                   : null
@@ -1121,12 +1206,10 @@ export const DatePicker = Html.component({
                     .children(
                       h.thead(
                         h.tr.class("md-date-picker__weekdays").children(
-                          calendar.weekdays.map((_, index) =>
+                          calendar.weekdays.map((day, index) =>
                             calendar
                               .weekday({
-                                element: h.th
-                                  .class("md-date-picker__weekday")
-                                  .attr("title", calendar.weekdays[index]!.long),
+                                element: h.th.class("md-date-picker__weekday").attr("title", day.long),
                                 index
                               })
                               .children(narrow[index] ?? "")
@@ -1149,10 +1232,12 @@ export const DatePicker = Html.component({
                                           .attr("autofocus", keyOf(date) === focusKey ? "" : undefined)
                                           .on(
                                             "keydown",
-                                            ({ key }) =>
+                                            ({ key, shift }) =>
                                               key === "Enter"
                                                 ? DatePickerMessage.PressedEnterOnDay({ date })
-                                                : undefined,
+                                                : isYearShortcut(key, shift)
+                                                  ? DatePickerMessage.PressedYearShortcut()
+                                                  : undefined,
                                             {
                                               preventDefault: true
                                             }
@@ -2102,50 +2187,88 @@ export const DockedDatePicker = Html.component({
             const slot = h.span.class("md-date-picker__slot")
             const monthGroup = h.div.class("md-date-picker__menu-group").children(
               model.view === "day"
-                ? datePicker.previous(
-                    IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                ? withShortcut(
+                    h,
+                    "previous-month",
+                    datePicker.previous(
+                      IconButton(h, { icon: "chevron_left", label: labels.previousMonth, directional: true })
+                    ),
+                    labels.previousMonth,
+                    PAGE_UP
                   )
                 : slot,
-              MenuButton(h)
-                .ref(MonthMenu)
-                .attrs({
-                  "aria-expanded": model.view === "month" ? "true" : "false",
-                  "aria-label": `${labels.month}: ${monthName(shownMonth, locale, "long")}`,
-                  disabled: model.view === "year" ? "" : undefined
-                })
-                .on("click", DockedDatePickerMessage.ClickedMonthMenu())
-                .children(
-                  ...menuButtonContent(h),
-                  h.span.class("md-date-picker__menu-label").children(monthName(shownMonth, locale, "short")),
-                  menuArrow(h)
-                ),
+              withShortcut(
+                h,
+                "month-menu",
+                MenuButton(h)
+                  .ref(MonthMenu)
+                  .attrs({
+                    "aria-expanded": model.view === "month" ? "true" : "false",
+                    "aria-label": `${labels.month}: ${monthName(shownMonth, locale, "long")}`,
+                    disabled: model.view === "year" ? "" : undefined
+                  })
+                  .on("click", DockedDatePickerMessage.ClickedMonthMenu())
+                  .children(
+                    ...menuButtonContent(h),
+                    h.span.class("md-date-picker__menu-label").children(monthName(shownMonth, locale, "short")),
+                    menuArrow(h)
+                  ),
+                labels.month,
+                "Shift+M"
+              ),
               model.view === "day"
-                ? datePicker.next(IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true }))
+                ? withShortcut(
+                    h,
+                    "next-month",
+                    datePicker.next(
+                      IconButton(h, { icon: "chevron_right", label: labels.nextMonth, directional: true })
+                    ),
+                    labels.nextMonth,
+                    PAGE_DOWN
+                  )
                 : slot
             )
             const yearGroup = h.div.class("md-date-picker__menu-group").children(
               model.view === "day"
-                ? IconButton(h, { icon: "chevron_left", label: labels.previousYear, directional: true })
-                    .attr("disabled", props.min !== undefined && shownYear <= yearOf(props.min) ? "" : undefined)
-                    .on("click", DockedDatePickerMessage.ClickedPreviousYear())
+                ? withShortcut(
+                    h,
+                    "previous-year",
+                    IconButton(h, { icon: "chevron_left", label: labels.previousYear, directional: true })
+                      .attr("disabled", props.min !== undefined && shownYear <= yearOf(props.min) ? "" : undefined)
+                      .on("click", DockedDatePickerMessage.ClickedPreviousYear()),
+                    labels.previousYear,
+                    `Shift+${PAGE_UP}`
+                  )
                 : slot,
-              MenuButton(h)
-                .ref(DockedYearMenu)
-                .attrs({
-                  "aria-expanded": model.view === "year" ? "true" : "false",
-                  "aria-label": `${labels.year}: ${yearName(shownYear, locale)}`,
-                  disabled: model.view === "month" ? "" : undefined
-                })
-                .on("click", DockedDatePickerMessage.ClickedYearMenu())
-                .children(
-                  ...menuButtonContent(h),
-                  h.span.class("md-date-picker__menu-label").children(yearName(shownYear, locale)),
-                  menuArrow(h)
-                ),
+              withShortcut(
+                h,
+                "year-menu",
+                MenuButton(h)
+                  .ref(DockedYearMenu)
+                  .attrs({
+                    "aria-expanded": model.view === "year" ? "true" : "false",
+                    "aria-label": `${labels.year}: ${yearName(shownYear, locale)}`,
+                    disabled: model.view === "month" ? "" : undefined
+                  })
+                  .on("click", DockedDatePickerMessage.ClickedYearMenu())
+                  .children(
+                    ...menuButtonContent(h),
+                    h.span.class("md-date-picker__menu-label").children(yearName(shownYear, locale)),
+                    menuArrow(h)
+                  ),
+                labels.year,
+                "Shift+Y"
+              ),
               model.view === "day"
-                ? IconButton(h, { icon: "chevron_right", label: labels.nextYear, directional: true })
-                    .attr("disabled", props.max !== undefined && shownYear >= yearOf(props.max) ? "" : undefined)
-                    .on("click", DockedDatePickerMessage.ClickedNextYear())
+                ? withShortcut(
+                    h,
+                    "next-year",
+                    IconButton(h, { icon: "chevron_right", label: labels.nextYear, directional: true })
+                      .attr("disabled", props.max !== undefined && shownYear >= yearOf(props.max) ? "" : undefined)
+                      .on("click", DockedDatePickerMessage.ClickedNextYear()),
+                    labels.nextYear,
+                    `Shift+${PAGE_DOWN}`
+                  )
                 : slot
             )
             return h.div
@@ -2191,16 +2314,7 @@ export const DockedDatePicker = Html.component({
                           h.div
                             .class("md-docked-date-picker__popup")
                             .attr("aria-label", label)
-                            .on(
-                              "keydown",
-                              ({ key, shift }) =>
-                                shift && key.toLowerCase() === "m"
-                                  ? DockedDatePickerMessage.PressedShortcut({ view: "month" })
-                                  : shift && key.toLowerCase() === "y"
-                                    ? DockedDatePickerMessage.PressedShortcut({ view: "year" })
-                                    : undefined,
-                              { preventDefault: true }
-                            )
+                            .on("keydown", ({ key, shift }) => dockedShortcut(key, shift), { preventDefault: true })
                         )
                         .children(
                           datePicker
@@ -2231,12 +2345,12 @@ export const DockedDatePicker = Html.component({
                                         .children(
                                           h.thead(
                                             h.tr.class("md-date-picker__weekdays").children(
-                                              datePicker.weekdays.map((_, index) =>
+                                              datePicker.weekdays.map((day, index) =>
                                                 datePicker
                                                   .weekday({
                                                     element: h.th
                                                       .class("md-date-picker__weekday")
-                                                      .attr("title", datePicker.weekdays[index]!.long),
+                                                      .attr("title", day.long),
                                                     index
                                                   })
                                                   .children(narrow[index] ?? "")
@@ -2256,10 +2370,10 @@ export const DockedDatePicker = Html.component({
                                                             .class("md-date-picker__day", "md-interactive")
                                                             .on(
                                                               "keydown",
-                                                              ({ key }) =>
+                                                              ({ key, shift }) =>
                                                                 key === "Enter"
                                                                   ? DockedDatePickerMessage.PressedEnterOnDay({ date })
-                                                                  : undefined,
+                                                                  : dockedShortcut(key, shift),
                                                               { preventDefault: true }
                                                             ),
                                                           date,
